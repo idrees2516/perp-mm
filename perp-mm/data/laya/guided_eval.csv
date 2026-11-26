@@ -1,0 +1,5 @@
+policy,mean_equity,std_equity,sharpe,mean_abs_inv,max_dd
+neutral,0.1016,0.1105,0.9195,24.6140,0.0476
+laya_only,0.2090,0.1895,1.1027,33.6190,0.0573
+vanilla_ppo,0.0124,0.0532,0.2339,20.9170,0.0650
+laya_guided_ppo,0.1239,0.1124,1.1022,29.4810,0.0432

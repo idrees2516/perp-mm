@@ -1,0 +1,2362 @@
+                                                                      Estimation of bid-ask spreads
+                                                                   in the presence of serial dependence
+
+                                                                Xavier Broutya , Matthieu Garcinb,c,∗, Hugo Roccaroa
+arXiv:2407.17401v3 [q-fin.ST] 6 Jan 2025
+
+
+
+
+                                                                                          January 7, 2025
+
+
+
+                                                                                                Abstract
+
+                                                      Starting from a basic model in which the dynamic of the transaction prices is a geometric
+                                                  Brownian motion disrupted by a microstructure white noise, corresponding to the random
+                                                  alternation of bids and asks, we propose moment-based estimators along with their statistical
+                                                  properties. We then make the model more realistic by considering serial dependence: we
+                                                  assume a geometric fractional Brownian motion for the price, then an Ornstein-Uhlenbeck
+                                                  process for the microstructure noise. In these two cases of serial dependence, we propose
+                                                  again consistent and asymptotically normal estimators. All our estimators are compared on
+                                                  simulated and real data with existing approaches, such as Roll, Corwin-Schultz, Abdi-Ranaldo,
+                                                  or Ardia-Guidotti-Kroencke estimators.
+
+                                           Keywords – Bid-ask spread, Binarized Ornstein-Uhlenbeck process, Correlated Rademacher vari-
+                                           ables, Fractional Brownian motion, Hurst exponent, Microstructure noise
+
+
+                                           1     Introduction
+                                           When a simple model is introduced to solve a financial problem, incorporating frictions, namely
+                                           liquidity risk, is one of its most natural extensions. For example, one can think about the design
+                                           of optimal trading strategies mitigating market impacts [3], the definition of risk measures that
+                                           include liquidity risk [11, 5], as well as the extensions of the Black-Scholes model for a non-zero bid-
+                                           ask spread of the underlying, leading to specific arbitrage-free option prices [41, 37] and replication
+                                           techniques [52, 8]. For applying all these methods, the accurate knowledge of the value of the
+                                           bid-ask spread is of paramount importance.
+                                           Thanks to limit order books, the bid-ask spread is publicly displayed for major stock markets
+                                           or is obtained easily as soon as one is able to match high-frequency trades and quote data [44].
+                                           Unfortunately, for many other tradable assets, bid-ask spreads are only latent variables. Investors
+                                           thus need statistical methods to estimate the bid-ask spread in many situations: in over-the-counter
+                                               ∗ Corresponding author: matthieu.garcin@m4x.org.
+                                           a ESILV, 92916 Paris La Défense, France.
+                                           b Léonard de Vinci Pôle Universitaire, Research center, 92916 Paris La Défense, France.
+                                           c This research benefited from the support of the Chaire “Deep Finance Statistics” between QRT, Ecole Polytechnique
+
+                                           and its foundation.
+                                           Acknowledgments: The authors thank Charles-Albert Lehalle as well as the participants of the 2024 Mathematical
+                                           and statistical methods for actuarial sciences and finance conference, Le Havre, 2024 Econophysics colloquium,
+                                           Vienna, 2024 Quantitative methods in finance conference, Sydney, for useful discussions and comments.
+
+
+
+                                                                                                    1
+transactions, illiquid markets such as those of corporate bonds [42], or dark pools [29]. Moreover,
+even in a market with a public limit order book, low-frequency investors may be interested in
+an aggregated bid-ask spread, for example at a one-day time scale, more than in the tick-by-tick
+dynamic of limit order books. This kind of investor thus definitely needs bid-ask spread estimators
+based on time series of prices
+The literature on the estimation of bid-ask spreads from a time series of displayed prices started
+with Roll’s estimator, which is based on the empirical covariance of successive price increments [63].
+The observable price is considered to be the sum of the mid price, that is the average between
+the bid and the ask, and a microstructure noise corresponding to a discrete variable equal to
+−S/2 or S/2, where S is the bid-ask spread. Many alternatives to Roll’s estimator have been
+proposed since, exploring approaches based on high-low ranges instead of cross moments [28] and
+refinements related to overnight price movements [1] or infrequent trading [7]. In this last case,
+when two consecutive observations of the time series of prices are the same because of an absence of
+intermediate trades, a spurious correlation of the microstructure noise appears. A straightforward
+correction of the spread estimator makes it possible to take this simple situation into account [7].
+But a more general serial dependence introduces a bias for all the existing estimators cited above.
+The presence of serial dependence in price returns, although rarely strong, has been documented in
+several empirical studies: in the literature of factor models [30, 45], in statistical studies underlining
+the only existence of such a serial dependence for short time scales of less than 20 minutes [27],
+which can stem from the mean-reversion of the order book imbalance [51], or in the analysis of Hurst
+exponents, which shows that, if this idea is controversial for daily data of major stock indices [65,
+68], it is significant at least at short time scales for FX rates [32, 34]. All these approaches
+designed to quantify serial dependence are based on linear models. Nonlinear models and model-
+free approaches, stemming for example from copula [61, 66] or from information theory [6, 21, 22],
+tend to confirm the presence of serial dependence for many asset classes, depending on the time
+scale and the period of the study. On the other hand, the serial dependence of the sign of the
+trades seems to be a well-established fact, observable at high frequencies [2, 48, 19].
+It is thus difficult to reject the presence of any serial dependence in price returns or in microstructure
+noise. In this context, the introduction of estimators of bid-ask spreads that are robust to the
+existence of this serial dependence is an important issue. This is the purpose of this article. We
+propose several estimators. Some of them are appropriate in the absence of serial dependence.
+Others are built to take into account the presence of serial dependence either of price returns,
+or of trades, or of both. The asymptotic properties of these estimators are presented. A study
+on simulated data shows their relevance compared to classical bid-ask spread estimators. All our
+estimators are quite simple, insofar as they only rely on moments of close price increments, unlike
+classical methods, which use cross moments or high-frequency data summarized in high-low ranges.
+To keep the framework as simple as possible, we have made the choice to depict the serial depen-
+dence of price returns thanks to a model with linear dependence and a low number of parameters,
+namely the fractional Brownian motion (fBm). This model of log-prices is widespread in finance
+and has been much studied, in particular in the context of statistical arbitrage [60, 40, 39, 36]. The
+model for serially dependent trades is derived from an Ornstein-Uhlenbeck process, following the
+classical approach [19].
+In addition to the investigation of estimators of bid-ask spreads in the presence of serial dependence,
+we have also obtained two side results. First, a new estimator of Hurst exponent in the presence of
+microstructure noise, will enrich the literature on the estimation of fractional processes. Second,
+we introduce a decomposition of correlated Rademacher variables using independent variables
+following a more general two-point distribution.
+The rest of the paper is organized as follows. In Section 2, we introduce the various market models
+
+
+                                                    2
+with or without serial dependence. For each of these models, we propose appropriate estimators
+for the bid-ask spread along with their properties. A simulation study and an application to a real
+financial dataset are presented in Section 3. Section 4 concludes.
+
+
+2     Market models and spread estimation
+This section contains all the theoretical results related to the estimators. We present the financial
+framework with various models and their corresponding estimators.
+
+
+2.1   General statement of the problem
+
+We introduce a market model, in which the mid price is not observed and evolves according
+to a stochastic process Pt⋆ , whereas the observed price Pt , since it corresponds to the price of
+transactions, deviates from Pt⋆ by half the bid-ask spread, S. Consistently with most of the
+literature on the subject [63, 28, 1, 7], we assume that the spread is constant over the estimation
+period, which is typically one day, and that buys and sells are equally likely. We thus have the
+following dynamic of prices, for t ≥ 0:
+
+                                     Pt = Pt⋆ (1 + S(Xt − 0.5)),                                  (1)
+
+where Xt ∼ B(1/2) is the trade direction. Considering the logarithmic price pt , equation (1)
+becomes:
+                                       pt = p⋆t + ηt ,                                    (2)
+where ηt = S(Xt − 0.5) describes the microstructure noise and the process p⋆t is the logarithmic
+mid price. Equation (2) is a common approximation in which one neglects the rest of the Taylor
+expansion of the logarithm of equation (1). The smaller the spread, the better the approximation.
+We also note that for short time horizons, the Bachelier model is more relevant than the geometric
+Brownian motion approach, making equation (2) appropriate for describing prices instead of log-
+prices [19, Section 2.1.1].
+The purpose of the paper is the estimation of S based on the time series of observed log-prices. In
+what follows, we mainly introduce four estimators. Each of them corresponds to a particular set of
+assumptions on the dynamic defined in equation (2), regarding the presence or not of serial depen-
+dence. So we successively examine the case where non-overlapping increments of p⋆t are independent
+of each other, and the case where they are correlated, modelled by a log-price following an fBm. In
+addition to this first source of serial dependence, we also investigate the case where the trades are
+autocorrelated, that is where the microstructure noise ηt is autocorrelated, with an exponentially
+decaying autocorrelation function, stemming for instance from a mean-reverting underlying process
+that follows the Ornstein-Uhlenbeck model. Apart from these two serial dependences, we always
+make the following assumption.
+Assumption 1. The processes p⋆t and ηt are independent of each other.
+
+Note that we work with estimators of S 2 instead of S. In some situations, this estimator may be
+negative. As it is usually the case in the literature about spread estimation, we can propose a
+transformation of this estimator intended to obtain a positive spread, such as Sb = max(0, S c2 )1/2 ,
+which is the method adopted in our simulation study in Section 3, or Sb = |S  c2 |1/2 [38, 7]. Both
+these transformations are continuous but non-differentiable in zero. This means that the property
+                                c2 will also apply to the estimator S,
+of consistency of the estimator S                                     b thanks to the continuous
+
+
+                                                  3
+mapping theorem. If we assume that S ̸= 0, we can also extend the property of asymptotic
+               c2 to Sb thanks to the delta method, which only requires the differentiability of the
+normality from S
+above transformation around S [69, Theorem 3.1].
+The estimation of S 2 is based on observations of pt at discrete times. We assume we have n
+observations sampled with a time step τ > 0: p0 , pτ , ..., p(n−1)τ . In what follows, τ is typically
+equal to one minute.
+
+
+2.2     Estimators for various dependence assumptions
+
+In what follows, we successively make several assumptions regarding the presence of serial de-
+pendence and we introduce a bid-ask spread estimator adapted to each model, along with its
+asymptotic properties.
+
+
+2.2.1   Standard zero-autocorrelation market model
+
+The first model we investigate is the simplest and corresponds to the following assumption.
+
+Assumption 2. We assume independence both for the increments of p⋆t , with a Gaussian specifica-
+tion, and for the microstructure noise:
+
+   ▷ p⋆t is a Brownian motion with volatility parameter σ > 0,
+
+   ▷ ηs and ηt are independent of each other as soon as s ̸= t.
+
+The aim of our work is to estimate the parameter S in equation (2), that is the bid-ask spread. We
+propose to address this estimation problem with a moment method. In particular, using the above
+assumptions of serial independence and Gaussian increments of p⋆t , as well as the independence
+between p⋆t and ηt stated in Assumption 1, we get the theoretical variance of the price log-returns,
+whatever τ ≥ 0:
+                                                                   S2
+                             V (Lτ ) = Var(pt+Lτ − pt ) = Lτ σ 2 +    ,                          (3)
+                                                                   2
+where L ∈ J1, nK. Both the parameters σ 2 and S 2 appear in this expression, so that an estimator
+of S 2 alone would require combining the moments at two time scales L and L′ to get rid of σ 2 :
+
+                                                            S2 ′
+                                L′ V (Lτ ) − LV (L′ τ ) =     (L − L).                             (4)
+                                                            2
+
+In order to estimate Var(pt+Lτ − pt ), we use the empirical variance with zero mean and either
+overlapping increments, Vb1 (n, L), or non-overlapping increments, Vb2 (n, L), or strictly disjoint in-
+crements, Vb3 (n, L):
+                                           Pk1 (n,L)−1               2
+                                       1
+                     V1 (n, L) = k1 (n,L) Pi=0
+                    
+                      b                                p(i+L)τ − piτ
+                                       1     k2 (n,L)−1                  2
+                      Vb2 (n, L) = k2 (n,L)  i=0        p(i+1)Lτ − piLτ
+                    
+                                       1
+                                            Pk3 (n,L)−1                      2
+                     Vb3 (n, L) =                      p           −p          ,
+                    
+                                   k3 (n,L)   i=0           (i+(i+1)L)τ   (i+iL)τ
+
+
+where k1 (n, L) = n − L, k2 (n, L) = ⌊(n − 1)/L⌋, and k3 (n, L) = ⌊n/(L + 1)⌋. At first glance,
+these three estimators should have different statistical properties because they are based on the
+empirical variance of either dependent or independent increments. The dependence can stem from
+
+
+                                                    4
+two trade directions which repeat themselves at two opposite bounds of successive increments, like
+in Vb2 (n, L), or also from a common diffusion part in two overlapping increments, like in Vb1 (n, L).
+In order to determine the moments of these three estimators, we thus need the covariance of two
+squared price increments
+
+                               K(u, δ) = E (pu − p0 )2 (p2u−δ − pu−δ )2 ,
+                                                                      
+                                                                                                   (5)
+
+for u ≥ 0 and δ ≤ u, the case δ < 0 corresponding to strictly disjoint increments. This is the
+purpose of Proposition 1, whose proof is postponed in Appendix B.1.
+Proposition 1. Under the market model introduced in equation (2) and Assumptions 1 and 2, the
+covariance K(u, δ) introduced in equation (5), for u ≥ 0, is such that
+                                      2
+                             
+                              V (u)                                if δ ≤ 0
+                   K(u, δ) =     V (u)2 + 2σ 4 δ 2                  if δ ∈ [0, u)
+                                                                  4
+                                 V (u)2 + 2σ 4 u2 + 2σ 2 uS 2 + S4 if δ = u,
+                             
+
+where V is defined in equation (3).
+
+Using Proposition 1, one is then able to determine the first two moments of the three empirical
+variance estimators.
+Proposition 2. Under the market model introduced in equation (2) and Assumptions 1 and 2, we
+have                                 h         i
+                                   E Vbv (n, L) = V (Lτ )
+
+for all v ∈ {1, 2, 3}, whereh V is defined
+                                     i     in equation (3). Moreover, the variance of the empirical
+                                             (L)/k1 (n, L) + O n−2 , where
+                                           2
+                                                                  
+variance estimator is Var Vb1 (n, L) = σ1,1
+
+                            2           2 4                                S4
+                           σ1,1 (L) =     σ L(1 + 2L2 )τ 2 + 2σ 2 Lτ S 2 +    ,
+                                        3                                  4
+                       h          i
+                                      2
+and, if v ∈ {2, 3}, Var Vbv (n, L) = σ1,v (L)/kv (n, L), where
+
+                                 2                                       S4
+                                σ1,v (L) = 2σ 4 L2 τ 2 + 2σ 2 Lτ S 2 +      .
+                                                                         4
+
+The proof of Proposition 2 is postponed in Appendix B.2. It mainly relies on a side property,
+detailed in Appendix A, regarding the decomposition of correlated Rademacher variables in inde-
+pendent variables following a more general two-point distribution.
+We then use these empirical variances to define an estimator for S 2 in this first specification of the
+market model, for L ̸= L′ and v ∈ {1, 2, 3}:
+
+                        2           ′       2  ′b                          
+                                                                 bv (n, L′ ) .
+                        1,v (n, L, L ) =
+                       Sd                        L Vv (n, L) − LV                                   (6)
+                                         L′ − L
+Theorem 1 provides some properties of this estimator of S 2 .
+Theorem 1. Under the market model introduced in equation (2) and Assumptions 1 and 2, the
+           2           ′                                                           ′
+           1,v (n, L, L ) introduced in equation (6), for v ∈ {1, 2, 3} and L and L fixed integers such
+statistic Sd
+            ′                                                2
+that L ̸= L , is an unbiased and consistent estimator of S . When v = 3, it is a strong consistency.
+Moreover,
+                             √ d                     
+                                                        d
+                                   2 (n, L, L′ ) − S 2 −→
+                               n S1,v                       N (0, γ1,v (L, L′ )) ,                  (7)
+
+                                                     5
+         d
+where −→ stands for the convergence in distribution when n → ∞, N (a, b) is the Gaussian distri-
+bution of mean a and variance b, and
+                  4                                                            p                                                
+γ1,v (L, L′ ) = ′         L ′2
+                               ζ v (L)σ 2
+                                        1,v (L) + L2
+                                                     ζ v (L′ 2
+                                                            )σ 1,v (L′
+                                                                       ) − 2LL′
+                                                                                  ζv (L)ζv (L′ )σ
+                                                                                                  1,v (L)σ 1,v (L′
+                                                                                                                   )r1,v (L, L′
+                                                                                                                                )  ,
+               (L − L)2
+                                                                                                           
+with σ1,v (L) defined as in Proposition 2, r1,v (L, L′ ) = limn→∞ corr Vbv (n, L), Vbv (n, L′ ) , and
+(ζ1 (L), ζ2 (L), ζ3 (L)) = (1, L, L+1). In particular, for all fixed m ∈ N\{0, 1}, we have γ1,3 (L, m(L+
+1) − 1) = Γ(L, m(L + 1) − 1), where
+                    4(L′ +1)
+                             n  ′               
+ Γ(L, L′ ) = (L                L′ L L(L+1) − 2L K(Lτ, Lτ ) − V (Lτ )2 + L2 K(L′ τ, L′ τ ) − V (L′ τ )2
+                                                                                                      
+                      ′ −L)2          ′ +1
+                                 ′
+                                                                 o
+                                                   3L′ −4L−1 S 4
+                    −2L′ L −2 LL′−L      2
+                                    +1 S V (Lτ ) +   L′ +1    4     .
+
+The proof of Theorem 1 is postponed in Appendix B.3. The proof of the asymptotic normality
+relies on the application of the multivariate delta method and on the extension of the central
+limit theorem to α-mixing random variables. The obtained expression, in equation (7), requires
+the knowledge of r1,v (L, L′ ). The exact calculation of this correlation is very fastidious and many
+cases are to be taken into account if one wants to be exhaustive, but it does not contain big technical
+difficulties. We thus have decided instead to give a simple example in the theorem, corresponding
+to the case v = 3 and L′ = m(L + 1) − 1, which, in contrast to other choices of v, L, and L′ , leads
+to a quite concise result. For a practical application of Theorem 1 with another choice of v, L, and
+L′ , we suggest either to do the same kind of calculation as the one already detailed in the proof,
+or to replace the theoretical correlation r1,v (L, L′ ) by its counterpart obtained by simulations, or
+even to evaluate by simulations the variance of Sd 2 (n, L, L′ ). In this last approach, the importance
+                                                          1,v
+of the theorem, beyond the knowledge of the exact parameters, is the statement of the Gaussian
+limit.
+We represent in Figure 1 the standard deviation of the estimator of S 2 in the case where m = 2,
+for which:
+                                                                                    S4
+                                                                                     
+                    3                 2
+                                                             2
+                                                                          2
+      Γ(1, 3) = 4 − K(τ, τ ) − V (τ ) + K(3τ, 3τ ) − V (3τ ) − 6 −S V (τ ) +              .
+                    2                                                               4
+
+We see in particular that the estimator is quite accurate whatever the spread, with a standard
+deviation far below the true S 2 , even for only one hour of observations sampled every minute.
+The estimator introduced in equation (6) depends on the selection of the free parameters L and
+L′ . Low values for these two parameters lead to a higher number of price returns included in the
+estimator, so that one is inclined to choose (L, L′ ) = (1, 2) to get a low variance for the estimator
+  2           ′
+Sd1,v (n, L, L ). But in practice, depending on the size and nature of the dataset, this estimator
+might be negativenor have a too big variance.o In this case, one may stack several estimators, using
+for example med Sd     2 (n, 1, L) L ∈ J2, LK , where med is the median and L ≥ 2 is an integer.
+                      1,v
+
+
+
+2.2.2   Market model with autocorrelated price increments
+
+Among the models of serial dependence, the fBm is widespread in finance for depicting log-
+prices [15, 36]. One of the reasons of this popularity stems from its parsimony: a single parameter,
+the Hurst exponent H ∈ (0, 1), is enough to describe serial dependence. The fBm has been intro-
+duced by Mandelbrot and Van Ness as a generalization of the Brownian motion [54] describing a
+non-zero correlation between non-overlapping increments. If H > 1/2 (respectively H < 1/2), the
+
+                                                          6
+Figure 1: Asymptotic standard deviation of the estimator Sd2
+                                                           1,3 (n, 1, 3)
+as a function of the true spread S, for σ = 0.2, τ = 1/(260 × 510)
+corresponding to a one-minute time step, n equal, from bottom to
+top, to 510 (observations during one trading day), 255, 120, 60 (ob-
+servations in one hour). The dotted line corresponds to S 7→ S 2 .
+
+
+
+
+                                   7
+fBm BtH is defined as the fractional integral (resp. derivative) of order H − 1/2 (resp. 1/2 − H) of
+a Brownian motion Bt :
+                                        Z ∞
+                                 1                    H−1/2         H−1/2
+                                                                          
+                    BtH =           1
+                                              (t − s)+     − (−s)+         dBs .
+                            Γ H + 2 −∞
+
+An equivalent
+              definition of the fBm states that BtH is the only Gaussian process such that B0H = 0,
+     H
+E Bt = 0 for all t, and with the following variance of an increment between times s and t:
+
+                                    E (BtH − BsH )2 = |t − s|2H .
+                                                   
+
+The direct consequence of this last equation is that the covariance between two increments is
+                                      1
+          E (BtH − BsH )(BvH − BuH ) = (|u − t|2H + |v − s|2H − |v − t|2H − |u − s|2H ),
+           
+                                      2
+for all s, t, u, v ∈ R. In the case of non-overlapping increments, this covariance is positive if
+H > 1/2, negative if H < 1/2, and equal to zero otherwise.
+Several extensions of the fBm have been proposed, introducing stationarity [23, 24, 31, 33, 35, 22],
+replacing the Gaussian distribution by a more general one, in particular the stable distribution [64,
+70, 4, 55], or considering a time-varying Hurst exponent following either a deterministic function [58,
+14, 26, 67, 16, 32] or a stochastic process [10, 17, 34, 53, 9]. These extensions offer the possibility
+to define more complex serial dependences. However, since price returns with serial dependence
+have not been studied yet in the literature devoted to the estimation of bid-ask spreads, we focus
+in this paper on the sole fBm.
+In this problem of bid-ask spread estimation, we more precisely study the situation where log-prices
+and microstructure noise still follow equation (2) and Assumption 1. In addition, we impose the
+following assumption.
+Assumption 3. We assume that the only serial dependence is for the increments of p⋆t , with an fBm
+specification:
+
+   ▷ p⋆t = σBtH , where σ > 0 and BtH is an fBm of Hurst exponent H ∈ (0, 1),
+   ▷ ηs and ηt are independent of each other as soon as s ̸= t.
+
+Using Assumptions 1 and 3, the theoretical variance of the price log-returns becomes, whatever
+τ ≥ 0,
+                                                                       S2
+                            V (Lτ ) = Var(pt+Lτ − pt ) = (Lτ )2H σ 2 +    ,                       (8)
+                                                                       2
+where L ∈ J1, nK. The parameters σ 2 , H, and S 2 all appear in equation (8) but, following the same
+rationale as in Section 2.2.1, we can at least get rid of σ 2 by combining several moments. This
+leads to the following estimator of S 2 , for v ∈ {1, 2, 3}:
+
+                   2           ′              2     
+                                                       ′2H b            2H b       ′
+                                                                                      
+                  Sd
+                   2,v (n, L, L , H) =                L   V v (n, L) − L  V v (n, L  )  .               (9)
+                                         L′2H − L2H
+This estimator depends on H. Forcing H = 1/2 leads to the estimator of the zero-autocorrelation
+model, introduced in equation (6). But if the time series really follows Assumptions 1 and 3, the
+                         2          ′
+standard estimator Sd   1,v (n, L, L ) is biased. Indeed, with these assumptions, the variance of the
+log-price increment of duration Lτ increases by the amount ((Lτ )2H − Lτ )σ 2 and the estimator of
+                            ′ 2H      ′2H
+S 2 by the bias 2σ 2 τ 2H L L L′−LL
+                                 −L       , which is equal to 4σ 2 τ 2H (1 − 22H−1 ) in the case where L = 1
+
+                                                      8
+and L′ = 2, which is the one leading to the lowest bias. It is worth noting that Roll’s estimator
+suffers from exactly the same bias. Indeed, starting from the expected value and variance of
+Roll’s estimator [43], one can easily show that the bias described above is −4 times the covariance
+of successive increments [63]. To conclude about this bias, our basic estimator of Section 2.2.1
+and Roll’s estimator tend to overestimate (respectively underestimate) S 2 when H < 1/2 (resp.
+H > 1/2). The bias even explodes for very low values of H. This is our first observation that
+negative autocorrelation is the situation for which the need of new bid-ask spread estimators is the
+most striking. It will later be confirmed, in particular in the simulation study, in Section 3.
+Since the true Hurst exponent is unknown, we can first estimate H then plug this estimator in
+equation (9). The estimation of H can also rely on the mixing of various empirical variances.
+Indeed, using equation (8), we note that
+                            V (2Lτ ) − V (Lτ ) = σ 2 (Lτ )2H (22H − 1)
+                        
+
+                           V (4Lτ ) − V (2Lτ ) = σ 2 (2Lτ )2H (22H − 1),
+which naturally leads to the following estimator of H:
+
+                                 b L = 1 log2 Vv (n, 4L) − Vv (n, 2L) .
+                                              b            b
+                                 H                                                                    (10)
+                                       2      Vbv (n, 2L) − Vbv (n, L)
+
+                                                         2           ′ b
+In order to determine the asymptotic properties of Sd    2,v (n, L, L , HL′′ ), we first need to study
+the function K introduced in equation (5) and the first two moments of the empirical variance
+estimators. This is the purpose of Propositions 3 and 4, whose proof is postponed in Appendix C.1
+and C.2.
+Proposition 3. Under the market model introduced in equation (2) and Assumptions 1 and 3, the
+covariance K(u, δ) introduced in equation (5), for u ≥ 0, is such that
+                     
+                      V (u)2 + 2c(δ/u)2 u4H σ 4                  if δ ∈ (−∞, 0) ∪ (0, u)
+          K(u, δ) =     V (u)2 + 2c(0)2 u4H σ 4 − c(0)u2H σ 2 S 2 if δ = 0
+                        V (u)2 + 2u4H σ 4 + 2u2H σ 2 S 2 + S 4 /4 if δ = u,
+                     
+                                                                                   
+                                                           2H            2H      2H
+where V is defined in equation (8) and c(x) = 21 |2 − x| − 2 |1 − x| + |x|            .
+
+Proposition 4. Under the market model introduced in equation (2) and Assumptions 1 and 3, we
+have                                 h         i
+                                   E Vbv (n, L) = V (Lτ )
+for all v ∈ {1, 2, 3}, whereh V is defined
+                                     i     in equation (8). Moreover, the variance of the empirical
+variance estimator is Var Vb1 (n, L) = σ2,12
+                                             (L)/k1 (n, L) + o(n−1 ) when H ∈ (0, 3/4), where
+
+                              2                                             S4
+                             σ2,1 (L) = 2(Lτ )4H σ 4 − (2Lτ )2H σ 2 S 2 +      .
+                                                                            4
+                            h          i
+                                             2                                           2          2
+For v ∈ {2, 3}, we have Var Vb2 (n, L) = σ2,2    (L)/k2 (n, L)+ξ2 (L, k2 (n, L)), where σ2,2 (L) = σ2,1 (L)
+and
+                                     k−2
+                        4(Lτ )4H σ 4 X                            O(k 4H−4 ) if H ̸= 3/4
+                                                               
+                                               2
+            ξ2 (L, k) =                  c(−i)   (k − 1 − i) =
+                            k2                                    O(ln(k)/k) else,
+                                     i=0
+        h          i
+                        2
+and Var Vb3 (n, L) = σ2,3  (L)/k3 (n, L) + ξ3 (L, k3 (n, L)), where
+
+                              2                                             S4
+                             σ2,3 (L) = 2(Lτ )4H σ 4 + 2(Lτ )2H σ 2 S 2 +
+                                                                            4
+
+                                                    9
+and
+                                   k−2           2
+                      4(Lτ )4H σ 4 X                                 O(k 4H−4 ) if H ̸= 3/4
+                                                                   
+                                              i+1
+        ξ3 (L, k) =                    c −i −        (k − 1 − i) =
+                          k 2                  L                     O(ln(k)/k) else.
+                                   i=0
+
+
+We can now use these properties on the variance estimator to establish the asymptotic behaviour
+of the bid-ask spread estimator, in the case where log-prices follow a fractional dynamics. It is
+the purpose of Theorem 2, in which we get different results, depending on whether H is known or
+estimated.
+Theorem 2. Under the market model introduced in equation (2) and Assumptions 1 and 3, the
+            2           ′            2         ′ b
+            2,v (n, L, L , H) and S2,v (n, L, L , HL′′ ) introduced in equations (9) and (10), for v ∈
+statistics Sd                      d
+{1, 2, 3} and L, L , and L fixed integers such that L ̸= L′ , are consistent estimators of S 2 . In
+                     ′        ′′
+
+            2           ′
+addition, Sd2,v (n, L, L , H) is unbiased. Moreover, when H ≤ 3/4,
+
+                          √ d                      
+                                                      d
+                              2 (n, L, L′ , H) − S 2 −→
+                           n S2,v                       N (0, γ2,v (L, L′ , H)) ,
+
+where                                       h
+               γ2,v (L, L′ , H)   =          L′4H ζv (L)σ2,v
+                                             4
+                                       (L′2H −L2H )2
+                                                          2
+                                                             (L) + L4H ζv (L′ )σ2,v
+                                                                                 2
+                                                                                    (L′ )
+                                           p                                            i
+                                −2(LL′ )2H ζv (L)ζv (L′ )σ2,v (L)σ2,v (L′ )r2,v (L, L′ ) .
+                                                                                              
+with σ2,v (L) defined as in Proposition 4, r2,v (L, L′ ) = limn→∞ corr Vbv (n, L), Vbv (n, L′ ) , and
+(ζ1 (L), ζ2 (L), ζ3 (L)) defined as in Theorem 1. We also have, for H ≤ 1/2,
+                                                                                                     !
+            √ d                       
+                                         d                                4
+             n S2,v         b 1 ) − S 2 −→
+                2 (n, 1, 2, H              N           0,                                     T
+                                                                                         4W       ΣW ,      (11)
+                                                            (V (4τ ) − 2V (2τ ) + V (τ ))
+                                  p
+where, for i, j ∈ J1, 3K, Σij =       ζv (2i−1 )ζv (2j−1 )σ2,v (2i−1 )σ2,v (2j−1 )r2,v (2i−1 , 2j−1 ) and
+                                                                  2                
+                                              (V (4τ ) − V (2τ ))
+                       W =  2V (2τ ) (V (2τ ) − V (4τ ) − V (τ )) + 2V (4τ )V (τ )  .
+                                                                  2
+                                               (V (τ ) − V (2τ ))
+
+The proof of Theorem 2 is postponed in Appendix C.3. The main difference with the proof of
+Theorem 1 is that serial dependence prevents us from using the central limit theorem. Fortunately,
+fBm’s inference is a well-known subject and asymptotic distributions are established for H ≤
+3/4 [25]. We thus use a central limit theorem for dependent variables, which is only valid if two
+distant observations of the process are asymptotically independent. This property does not hold for
+the fBm, as underlined in the pioneering literature on this model [54, Section 5.2], but considering
+discrete variations of this process, possibly variations of order higher than 1, makes it possible
+to restrict this dependence and thus to build an asymptotic theory [59, 47, 49, 25]. We show
+in the proof that adding to the fBm a microstructure noise following Assumptions 1 and 3 does
+not prevent the empirical variances to converge toward Gaussian variables, but their parameters
+obviously depend on this microstructure noise.
+                                                              2           ′
+The asymptotic distribution provided in Theorem 2 for Sd      2,v (n, L, L , H), that is when H is known,
+is very general. This contrasts with the case of Sd2
+                                                   2,v (n, 1, 2, H1 ), that is when H is to be estimated.
+                                                                 b
+Indeed, in this case, for conciseness, we have focussed on a particular choice for (L, L′ , L′′ ), namely
+
+
+                                                         10
+                                2           ′                                          2           ′ b
+                                2,v (n, L, L , H) is unbiased, it is not the case for S2,v (n, L, L , HL′′ ),
+(1, 2, 1). In addition, though Sd                                                     d
+which is only asymptotically unbiased.
+                                                       2           ′           2            ′ b
+These different properties of the two estimators, Sd   2,v (n, L, L , H) and S2,v (n, L, L , HL′′ ), naturally
+                                                                             d
+raise the question of the sensitivity of the spread estimator to any divergence between the true
+Hurst exponent and its estimate. For this purpose, we present in Figure 2 the impulse response of
+the spread estimator. Starting from the theoretical variances of the price increments V (τ ), V (2τ ),
+and V (4τ ), we consider an impulse x for one of the observed log-prices. This leads to the response
+2x2 /kv (n, L) in the variance Vbv (n, L). Using equations (9) and (10), this leads to the responses
+displayed in Figure 2 for the estimators H        2
+                                           b 1 , Sd                       2
+                                                  2,v (n, 1, 2, H) and S2,v (n, 1, 2, H1 ). Interestingly, the
+                                                                        d             b
+response of the spread estimator is stronger for low values of H when H is known, but it is much
+stronger for high values of H when H is to be estimated. This will be confirmed in the simulation
+study, in Section 3, in which one observes explosive estimates for the spread when both H = 0.7
+and S > 0.5%, whereas one does not observe such a phenomenon for H = 0.3.
+
+
+
+
+                Figure 2: Estimated Hurst exponent (top left graph), estimated
+                spread when H is known (top right), when the estimated H is
+                plugged in the spread’s estimator (bottom left and bottom right,
+                detail), determined theoretically for an impulse in an observation.
+                Each curve in the four graphs corresponds to a Hurst exponent be-
+                tween 0.1 to 0.9 (from bottom to top), with a step of 0.1 (the black
+                curve is for H = 0.5). Other parameters are S = 0.5%, σ = 0.2,
+                τ = 1/(260 × 510), L = 1, n = 60 (observations in one hour).
+
+
+
+
+                                                     11
+2.2.3   Market model with autocorrelated trades
+
+When dealing with a serial dependence for the microstructure noise, the literature reports an
+exponentially decaying autocorrelation in high frequency [19, Section 2.1.3][2, 48]. To explain this
+autocorrelation, we can refer to a framework where a microstructure noise ηet is the discrete-valued
+counterpart of a hidden continuous process ηt⋆ , using the sign function:
+
+                                             ηet = sgn (ηt⋆ ) S.                                  (12)
+
+The exponential autocorrelation of ηet can stem from the specification of ηt⋆ as an Ornstein-
+Uhlenbeck process,
+                                    dηt⋆ = −θηt⋆ dt + ΞdWt ,                             (13)
+where Wt is a standard Brownian motion, θ > 0 is the strength of the mean-reversion, and Ξ > 0 is
+the magnitude of the diffusion. Proposition 5 provides the exact autocorrelation of such a binarized
+Ornstein-Uhlenbeck process.
+Proposition 5. The autocorrelation of the process ηet introduced in equation (12) is, for 0 ≤ s < t:
+                                                               −1/2 
+                                           2
+                               ηs , ηet ) = arctan e2θ(t−s) − 1
+                         corr (e                                         .
+                                           π
+
+The proof of Proposition 5 is postponed in Appendix D.1. A more practical expression is obtained
+by applying a first-order Taylor expansion to the expression in Proposition 5, which shows that
+the autocorrelation of the process ηet has asymptotically an exponential decay:
+
+                                                      t−s→∞ 2 −θ(t−s)
+                                   corr (e
+                                         ηs , ηet )     ∼       e       .
+                                                            π
+This legitimizes working with a microstructure noise ηt having an exponential autocorrelation, as
+exposed in Assumption 4.
+Assumption 4. We assume that the only serial dependence is for the microstructure noise, with an
+exponentially decaying autocorrelation:
+
+   ▷ p⋆t is a Brownian motion with volatility parameter σ > 0,
+                                                             
+   ▷ ηs and ηt are correlated, with a correlation exp − |t−s|
+                                                          λ     , where λ > 0.
+
+Using Assumptions 1 and 4, the theoretical variance of the price log-returns becomes, whatever
+τ ≥ 0,
+                                                      S2
+                                                                       
+                                                                      Lτ
+                V (Lτ ) = Var(pt+Lτ − pt ) = Lτ σ 2 +      1 − exp −         ,            (14)
+                                                      2                λ
+where L ∈ J1, nK. Like in Section 2.2.2, combining several moments can make σ 2 disappear, leading
+to an estimator of S 2 , for v ∈ {1, 2, 3}, which depends on the other parameter of the model, λ, or
+on the convenient notation ρ = e−τ /λ :
+                                                                               
+                                                 2 L′ Vbv (n, L) − LVbv (n, L′ )
+                              2          ′
+                             3,v (n, L, L , ρ) =
+                            Sd                                                    .             (15)
+                                                  L′ (1 − ρL ) − L (1 − ρL′ )
+
+Like in Section 2.2.2, we can show that forcing ρ = 0 in equation (15) leads to the standard
+           2           ′
+estimator Sd
+           1,v (n, L, L ) introduced in equation (6). But, if trades are really correlated, introducing
+
+
+                                                       12
+                                                                              2           ′
+the estimator of equation (15) is required since the standard estimator Sd    1,v (n, L, L ) is biased. For
+L = 1 and L′ = 2, this bias is equal to −S 2 (2ρ − ρ2 ) ≤ 0 and is the same for Roll’s estimator.
+                                            2          ′
+We will see in the simulation study that Sd3,v (n, L, L , ρ) is the only tested estimator that does not
+underestimate S 2 .
+In practice however, λ and thus ρ are unknown. Considering that
+            (                            2      2
+               2V (Lτ ) − V (2Lτ ) = S2 1 − ρL
+                                         2       2         2     2       2
+               2V (2Lτ ) − V (4Lτ ) = S2 1 − ρ2L      = S2 1 − ρL    1 + ρL ,
+
+we obtain the following estimator of ρL :
+                                    v
+                                    u
+                                    u 2Vbv (n, 2L) − Vbv (n, 4L)
+                              ρL = t
+                              c                                    − 1,                               (16)
+                                         2Vbv (n, L) − Vbv (n, 2L)
+
+where the absolute value is only intended to keep the square root defined. Plugging equation (16)
+                                                                       ′′
+                                             2           ′ d   L′′ )1/L ) of S 2 that does not depend on
+into equation (15) leads to an estimator Sd  3,v (n, L, L , (ρ
+unknown parameters of the model. The most natural choice for L′ and L′′ is (L′ , L′′ ) = (2L, L)
+leading to
+                                                                               2
+                                                 2 2Vbv (n, L) − Vbv (n, 2L)
+    Sd2               L 1/L ) =
+     3,v (n, L, 2L, (ρ )                                                                          2 . (17)
+                     c
+                                 r                                 r
+                                 2 2Vbv (n, L) − Vbv (n, 2L) −         2Vbv (n, 2L) − Vbv (n, 4L)
+
+                                                                                                       ′′
+                                                      2           ′          2           ′ d   L′′ )1/L ),
+In order to determine the asymptotic properties of Sd 3,v (n, L, L , ρ) and S3,v (n, L, L , (ρ
+                                                                            d
+we study the function K, introduced in equation (5), and the first two moments of the empirical
+variance estimators. This is the purpose of Propositions 6 and 7.
+Proposition 6. Under the market model introduced in equation (2) and Assumptions 1 and 4, the
+covariance K(u, δ) introduced in equation (5), for u ≥ 0, is such that
+                                2
+                        
+                         V (u)                                        if δ ≤ 0
+                                                4
+                          V (u)2 + 2δ 2 σ 4 + S4 e−2(u−δ)/λ − e−2u/λ 
+                                                                     
+             K(u, δ) =
+                          +δσ 2 S 2 2e−(u−δ)/λ − e−δ/λ − e−(2u−δ)/λ    if δ ∈ [0, u],
+                        
+
+where V is defined in equation (14).
+
+The proof of Proposition 6 is postponed in Appendix D.2.
+We note that despite the non-zero autocorrelation between the trades, K(u, δ) does not depend on
+δ when δ ≤ 0. It is a consequence of the short-range dependence of the process, stemming from
+the exponential decay of the autocorrelation of the trades.
+Proposition 7. Under the market model introduced in equation (2) and Assumptions 1 and 4, we
+have                                 h         i
+                                   E Vbv (n, L) = V (Lτ )
+for all v ∈ {1, 2, 3}, whereh V is defined
+                                      i    in equation (14). Moreover, the variance of the empirical
+variance estimator is Var V1 (n, L) = σ 2 (L)/k1 (n, L) + O n−2 , where
+                                                                   
+                              b
+                                            3,1
+
+                                               4
+                              2L2 τ 2 σ 4 + S4 1 − e−2Lτ /λ + 2Lτ σ 2 S 2 1 − e−Lτ /λ
+                2
+                                                                                     
+               σ3,1 (L)   =
+                                                                 4
+                              + 23 τ 2 σ 4 (L − 1)L(2L − 1) + S2 e−2Lτ/λ fL 2τ
+                                                                                         
+                                                                              λ −L+     1
+                              +2τ σ 2 S 2 2e−Lτ /λ fL′ λτ − fL′ − λτ − e−2Lτ /λ fL′ λτ ,
+                                                                                      
+
+
+                                                    13
+and where fLh(x) = (exi− exL )/(1 − ex ) and fL′ (x) = (ex − LexL − ex(L+1) )/(1 − ex )2 . If v ∈ {2, 3},
+we have Var Vbv (n, L) = σ 2 (L)/kv (n, L), where
+                               3,v
+
+
+                                             S4                                      
+                  2
+                 σ3,v (L) = 2L2 τ 2 σ 4 +         1 − e−2Lτ /λ + 2Lτ σ 2 S 2 1 − e−Lτ /λ .
+                                             4
+
+The proof of Proposition 7 is postponed in Appendix D.3. When the autocorrelation of the trades
+is negligible, that is when λ → 0, we obtain Proposition 2 as a limit case of Proposition 7. Finally,
+Theorem 3 gathers the asymptotic properties of the estimator of S 2 , which depend on whether the
+parameter λ is known or estimated.
+Theorem 3. Under the market model introduced in equation (2) and Assumptions 1 and 4, the
+                                                              ′′
+             2           ′             2           ′ dL′′ )1/L ) introduced in equations (15) and (16), for
+statistics Sd3,v (n, L, L , ρ) and S3,v (n, L, L , (ρ
+                                     d
+v ∈ {1, 2, 3} and L, L′ , and L′′ fixed integers such that L′ ̸= L, are consistent consistent estimators
+                                     ′
+of S 2 . In addition, Sd 2
+                         3,v (n, L, L , ρ) is unbiased. Moreover,
+
+                            √ d                           
+                                    2 (n, L, L′ , ρ) − S 2 −→ d
+                              n S3,v                             N (0, γ3,v (L, L′ , ρ)) ,             (18)
+
+where
+                                                              h
+            γ3,v (L, L′ , ρ)   =                4
+                                     (L′ (1−ρL )−L(1−ρL′ ))2
+                                                             L′2 ζv (L)σ3,v
+                                                                        2
+                                                                            (L) + L2 ζv (L′ )σ3,v
+                                                                                              2
+                                                                                                  (L′ )
+                                             p                                           i
+                                     −2LL′ ζv (L)ζv (L′ )σ3,v (L)σ3,v (L′ )r3,v (L, L′ ) ,
+                                                                                              
+with σ3,v (L) defined as in Proposition 7, r3,v (L, L′ ) = limn→∞ corr Vbv (n, L), Vbv (n, L′ ) , and
+(ζ1 (L), ζ2 (L), ζ3 (L)) defined as in Theorem 1. We also have, for ρ > 0,
+                         √ d                                
+                                                               d
+                                               L )1/L ) − S 2 −→ N 0, WT ΣW ,
+                                2 (n, L, 2L, (ρ
+                                                                           
+                           n S3,v             c                                                           (19)
+                                  p
+where, for i, j ∈ J1, 3K, Σij =      ζv (2i−1 L)ζv (2j−1 L)σ3,v (2i−1 L)σ3,v (2j−1 L)r3,v (2i−1 L, 2j−1 L),
+W = ∇h(V (Lτ ), V (2Lτ ), V (4Lτ )), and
+
+                                                           2(2x − y)2
+                                   h : (x, y, z) 7→     √        √         .                              (20)
+                                                      (2 2x − y − 2y − z)2
+
+The proof of Theorem 3 is postponed in Appendix D.4. Since the microstructure noise is α-
+mixing, it is very close to the proof of Theorem 1, with a multivariate central limit theorem and
+an application of the delta method. Like in Theorem 2, for the model with autocorrelated price
+increments, our estimator of S 2 is only unbiased when the dependence parameter, that is ρ or λ, is
+known. In practice, we estimate it, and the estimator of S 2 is then only asymptotically unbiased.
+
+
+2.2.4   Fully autocorrelated market model
+
+Combining the two kinds of serial dependence introduced in Sections 2.2.2 and 2.2.3, we obtain a
+more general and realistic framework.
+Assumption 5. We assume that there is a serial dependence both for the increments of p⋆t and for
+ηt :
+
+   ▷ p⋆t = σBtH , where σ > 0 and BtH is an fBm of Hurst exponent H ∈ (0, 1),
+
+                                                         14
+                                                              
+    ▷ ηs and ηt are correlated, with a correlation exp − |t−s|
+                                                           λ     , where λ > 0.
+
+Using Assumptions 1 and 5, we obtain the theoretical variance of the price log-returns,
+
+                                                        S2
+                                                                           
+                                                2H 2                     Lτ
+              V (Lτ ) = Var(pt+Lτ − pt ) = (Lτ ) σ +         1 − exp −          ,
+                                                         2                λ
+
+for τ ≥ 0 and L ∈ J1, nK. The parameters S, σ 2 , H, and λ all appear in the equation and are
+not directly observed. If one uses the standard estimator introduced in equation (6), there will
+obviously be a bias and a specific estimator is thus required.
+Like in the three other frameworks introduced above, it may be possible to get rid of σ 2 by
+combining variances of several time scales. One might also define estimators for H and λ, leading
+to an estimator of S based on these intermediate estimators. To avoid the problems induced by this
+errors-in-variables approach, we instead propose to estimate the four parameters together with a
+numerical optimization, consisting in the minimization of (V (lτ ) − Vbv (n, l))2 for various resolutions
+l:
+                                                               L                                             2
+
+    2 ,σ 2 ,H
+                                                              X
+                                                                        2H 2   S2        −Lτ /λ
+                                                                                                 
+   Sd
+    4,v
+        d
+        4,v
+            d 4,v , λ
+                    d 4,v   (n, L) =           argmin              (Lτ )  σ  +      1 − e          − bv (n, l) .
+                                                                                                     V
+                                     S 2 ≥0,σ 2 >0,H∈(0,1),λ>0                 2
+                                                          l=1
+
+
+
+3     An application to data
+We now study the estimators introduced in Section 2.2 in various simulated market situations:
+without serial dependence, with correlated increments of the mid price, or with correlated trades.
+These estimators will be compared to other existing estimators, which have not been designed to
+tackle serial dependence. The case of infrequent trading will also be considered. Last, we also
+consider a short application to real data.
+
+
+3.1    Alternative estimation methods
+
+In his pioneering work on bid-ask spread estimation, Roll proposes an estimator of S 2 based on
+the covariance of successive price increments [63]:
+                                          n−3
+                                      4 X
+                        Roll2 = −
+                                                                            
+                                              p(i+1)τ − piτ p(i+2)τ − p(i+1)τ ,
+                                    n − 2 i=0
+
+where pt is the close price in an interval [t − τ, t], like in Section 2. This estimator of the squared
+spread may be negative and one can use a classical transformation, such as the one we use in this
+section for the estimators introduced in Section 2.2: Sb = max(0, Roll2 )1/2 . Roll’s estimator is based
+on an independence of the mid price and the trades, that is Assumption 1, as well as on an absence
+of serial correlation regarding p⋆t . Indeed, with these assumptions, Cov(pt+τ − pt , pt+2τ − pt+τ ) =
+−S 2 /4. Roll’s hypothesis are more general than Assumption 2, since they don’t require that
+successive increments are independent, but only uncorrelated. In fact, our estimators are still
+consistent if the independence is replaced by an absence of correlation in Assumption 2, but our
+stricter framework is useful for obtaining an asymptotic distribution of estimators.
+Adding the Gaussian hypothesis, that is working exactly with Assumptions 1 and 2, Corwin and
+Schultz propose an approach not based on moments but on the distribution of the range covered
+by a Brownian motion in a given time interval [28]. The difference between this estimator and
+
+                                                     15
+Roll’s is of the same kind, in the most common framework of volatility estimation, as the difference
+between Parkinson volatility [57, 56] and realised bipower variation [13, 12]. For the time interval
+[t, t + τ ], we define the high and low prices: ht,t+τ = maxs∈[t,t+τ ] ps and lt,t+τ = mins∈[t,t+τ ] ps .
+We also introduce ot , the corresponding open price, which will be useful later for AGK1 estimator.
+One then considers the squared high-low difference for two time intervals:
+                                                  2                          2
+                           βt = (ht,t+τ − lt,t+τ ) + (ht+τ,t+2τ − lt+τ,t+2τ )
+                                                     2
+                           γt = (ht,t+2τ − lt,t+2τ ) .
+
+Then, thanks to a numerical optimization, one solves the following equation in ϵt :
+                                                          r
+                  2
+                    
+                      2
+                             √                  √                      βt   βt
+            0 = ϵt 2κ2 (1 − 2) + κ1 + ϵt 2κ2 ( 2 − 1) ϵ2t (κ22 − κ1 ) +    +    − γt ,
+                                                                        2     2
+                                                                      q
+where κ1 = 4 ln(2) and κ2 = 8/π. Then, noting αt = −κ2 ϵt + ϵ2t (κ22 − κ1 ) + β2t , one obtains
+                              p
+
+the following estimator for the spread, in the interval [t, t + 2τ ]:
+                                                       2 (eαt − 1)
+                                               CSt =               .
+                                                         1 + eαt
+One can then average these estimators to cover all the data available in a day:
+                                                          n−3
+                                                      1 X
+                                             CS =             CSiτ .
+                                                    n − 2 i=0
+
+However, overnight effects may bias this estimator. To filter these effects, Abdi and Ranaldo
+propose an estimator extending the two previous ones [1]. Like CS, it is based on the high-
+low range, more precisely on the mid-range mt,t+τ = (ht,t+τ + lt,t+τ )/2. Like Roll’s estimator,
+the spread is obtained as a covariance of price increments in successive intervals [t, t + τ ] and
+[t + τ, t + 2τ ], where one does not consider the close but either the mid-range price or the close:
+                                   n−3
+                               4 X
+                  AR2 = −
+                                                                                   
+                                       p(i+1)τ − miτ,(i+1)τ m(i+1)τ,(i+2)τ − p(i+1)τ .
+                             n − 2 i=0
+
+This estimator of S 2 relies on Assumptions 1 and 2 and thus includes the Gaussian aspect, unlike
+Roll’s.
+In a more recent work, an estimator based on a covariance, like Roll and AR, has been proposed
+to handle infrequent trading [7]. Indeed, if there is no trade between two consecutive observation
+dates, the corresponding prices are on the same side (bid or ask) and this creates a spurious
+correlation of the microstructure noise. The proposed estimator is then
+                                  Pn−3                                                     
+        2                     −8 i=0 m(i+1)τ,(i+2)τ − o(i+1)τ o(i+1)τ − piτ
+  AGK1 = Pn−3                                                                                                    ,
+               i=0 1o(i+1)τ ̸=h(i+1)τ,(i+2)τ 1o(i+1)τ ̸=l(i+1)τ,(i+2)τ   1 − 1piτ =h(i+1)τ,(i+2)τ =l(i+1)τ,(i+2)τ
+
+where the denominator is a correction term in case of infrequent or non-existent trading and where
+x is a centred version of the variable x, with the mean calculated only on time intervals with
+frequent trading. In the simulations of Section 3.2, we have considered continuous trading, but the
+framework of infrequent trading is also studied in Section 3.3.
+In the same article, the authors propose an other estimator for S, combining in a more complex
+way, open, high, low, and close prices [7]. The authors call this estimator EDGE (efficient discrete
+generalized estimator) and we will note it AGK2 in what follows.
+
+                                                        16
+3.2   Comparison of the methods on simulated data
+
+We simulate 10,000 daily price trajectories of a stock. Each day lasts 8 hours and consists of 28,800
+seconds. The price, simulated each second, follows equation (2) and is thus the sum of a Brownian
+motion (model 1) or an fBm (model 2) with a microstructure noise. The volatility parameter at
+a daily time scale is 3%. The microstructure noise is a series of independent variables, except in
+model 3, where it derives from an Ornstein-Uhlenbeck process, like in equations (12) and (13). We
+note that this last model leads to a non-asymptotic correlation structure which is slightly different
+from Assumption 4, but, as will be showed, this does not prevent the corresponding estimator to
+perform well in this situation. The parameter θ in this model is set to 0.01 at a one-second time
+scale. This means that the correlation between two trades falls below 50% for a lag of 35 seconds.
+From this time series of prices generated at a one-second frequency, we build time series sampled
+every minute. This means that, for each non-overlapping one-minute interval, corresponding to the
+duration τ , we determine the open, high, low, and close prices from the simulated high-frequency
+time series, observed with time steps τ /60. The estimators put forward in Section 2.2 only use the
+480 one-minute close prices generated for each trajectory.
+In what follows, we observe the output of four estimators introduced in Section 2.2, Sb1,1 , Sb2,1 , Sb3,1 ,
+and Sb4,1 , in the version where the parameters H and λ are estimated for Sb2,1 and Sb3,1 , as well as the
+four benchmark estimators presented in Section 3.1. Thanks to the 10,000 simulated trajectories,
+we can display the bias, standard deviation, and quadratic risk related to each estimator.
+We also make a bootstrap-based statistical test, to determine whether the true spread value S
+is plausible according to the empirical distribution of estimated spreads. More precisely, we use
+a Gaussian distribution for the estimated spread, as asymptotically suggested by Section 2. The
+mean and variance of this distribution, for each estimator, are respectively the average and the
+empirical variance of the estimates. The null hypothesis is that, under this distribution based on
+estimates, the true spread is indeed S. If it is rejected, it means that the true spread is an outlier
+in the distribution of the estimates, so that the estimator is unable to find the true spread or leads
+to an erroneous perception of what the true spread is. Relevant estimators have to accept the null
+hypothesis.
+We first study model 1, the baseline situation in which there is no serial dependence. The results
+are gathered in Table 1. Among our estimators, the most (respectively least) accurate, regarding
+both the bias and the variance, is Sb1,1 (resp. Sb4,1 ). This result is not surprising since Sb1,1 has
+specifically been design for this model. Among the benchmark estimators, Roll has the lowest
+bias, AGK2 the lowest variance, and AR the lowest quadratic risk. All the estimators are relevant,
+according to our statistical test, except AGK2 and even more CS. These estimators lead to an
+overconfidence in the estimates because of a significant bias, with respect to the small variance.
+The same property is observed for AGK2 and CS whatever the model evaluated in our study.
+We now study the reaction of estimators to the presence of serial dependence in the increments
+of mid prices. We consider negative and positive autocorrelations, namely a Hurst exponent of
+0.3 in Table 2 and 0.7 in Table 3. As explained in Section 2.2.2, we can see in the tables that
+most of the estimators tend to overestimate (respectively underestimate) the true spread when
+H < 1/2 (resp. H > 1/2). When H = 0.3, the estimator we have introduced to face this situation,
+Sb2,1 , is an exception and it even has the smallest bias. As discussed in the study of the impulse
+response in Section 2.2.2, it is less performing for H = 0.7. Overall, AGK1 (for H = 0.3), AR (for
+H = 0.7), and, among our estimators and whatever H ∈ {0.3, 0.7}, Sb1,1 have the lowest quadratic
+risk. Nevertheless, most estimators have to be discarded for H = 0.3, according to the statistical
+test, which shows that only Sb2,1 , Sb4,1 , and AGK1 are relevant.
+
+
+
+                                                    17
+Estimator       Bias        Standard dev.        Quadratic risk   test spread = S (p-value)
+CS          −3.2 × 10−4       6.0 × 10−5          1.0 × 10−7        Rejected (1.1 × 10−7 )
+AR          −9.2 × 10−6       5.1 × 10−5          2.6 × 10−9        Accepted (8.6 × 10−1 )
+Roll        −6.6 × 10−7       2.9 × 10−4          8.2 × 10−8        Accepted (1.0 × 100 )
+AGK1         1.2 × 10−4       1.3 × 10−4          3.1 × 10−8        Accepted (3.8 × 10−1 )
+AGK2         1.2 × 10−4      4.3 × 10−5           1.6 × 10−8        Rejected (4.7 × 10−3 )
+Sb1,1        3.9 × 10−6      1.8 × 10−4           3.1 × 10−8        Accepted (9.8 × 10−1 )
+Sb2,1       −1.8 × 10−4       5.7 × 10−4          3.5 × 10−7        Accepted (7.5 × 10−1 )
+Sb3,1        3.1 × 10−4       9.2 × 10−4          9.5 × 10−7        Accepted (7.3 × 10−1 )
+Sb4,1       −1.0 × 10−3       1.9 × 10−3          4.8 × 10−6        Accepted (5.9 × 10−1 )
+
+Table 1: For S = 0.5% and 10,000 simulated trajectories of one trading day using model
+1, bias, standard deviation, and quadratic risk of the estimators. The last column is the
+output of the bootstrap statistical test of relevance of the spread, with a confidence of
+95% (corresponding p-value in parenthesis).
+
+
+Estimator       Bias        Standard dev.        Quadratic risk   test spread = S (p-value)
+CS           2.0 × 10−3       1.7 × 10−4          4.1 × 10−6         Rejected (< 10−10 )
+AR           1.0 × 10−3       2.2 × 10−4          1.1 × 10−6        Rejected (5.7 × 10−6 )
+Roll         1.8 × 10−3       5.2 × 10−4          3.5 × 10−6        Rejected (4.7 × 10−4 )
+AGK1         3.4 × 10−4       2.4 × 10−4          1.8 × 10−7        Accepted (1.5 × 10−1 )
+AGK2         6.8 × 10−4      1.4 × 10−4           4.8 × 10−7        Rejected (1.6 × 10−6 )
+Sb1,1        2.2 × 10−3      3.7 × 10−4           5.1 × 10−6        Rejected (1.8 × 10−9 )
+Sb2,1       −1.3 × 10−4       2.4 × 10−3          5.9 × 10−6        Accepted (9.6 × 10−1 )
+Sb3,1        6.3 × 10−3       2.2 × 10−3          4.4 × 10−5        Rejected (4.7 × 10−3 )
+Sb4,1        9.6 × 10−4       2.5 × 10−3          7.3 × 10−6        Accepted (7.0 × 10−1 )
+
+Table 2: For S = 0.5%, H = 0.3, and 10,000 simulated trajectories of one trading day
+using model 2, bias, standard deviation, and quadratic risk of the estimators. The last
+column is the output of the bootstrap statistical test of relevance of the spread, with a
+confidence of 95% (corresponding p-value in parenthesis).
+
+
+Estimator       Bias        Standard dev.        Quadratic risk   test spread = S (p-value)
+CS          −2.7 × 10−4       2.5 × 10−5           7.2 × 10−8        Rejected (< 10−10 )
+AR          −8.9 × 10−6      1.1 × 10−5           2.0 × 10−10       Accepted (4.1 × 10−1 )
+Roll        −2.3 × 10−5       2.6 × 10−4           6.8 × 10−8       Accepted (9.3 × 10−1 )
+AGK1         2.1 × 10−4       1.2 × 10−4           5.9 × 10−8       Accepted (9.2 × 10−2 )
+AGK2         2.1 × 10−4       2.1 × 10−5           4.3 × 10−8        Rejected (< 10−10 )
+Sb1,1       −4.3 × 10−5      1.4 × 10−4           2.2 × 10−8        Accepted (7.6 × 10−1 )
+Sb2,1       −2.8 × 10−4       1.0 × 10−3           1.1 × 10−6       Accepted (7.8 × 10−1 )
+Sb3,1       −3.5 × 10−4       3.5 × 10−4           2.4 × 10−7       Accepted (3.1 × 10−1 )
+Sb4,1       −9.1 × 10−4       1.6 × 10−3           3.3 × 10−6       Accepted (5.7 × 10−1 )
+
+Table 3: For S = 0.5%, H = 0.7, and 10,000 simulated trajectories of one trading day
+using model 2, bias, standard deviation, and quadratic risk of the estimators. The last
+column is the output of the bootstrap statistical test of relevance of the spread, with a
+confidence of 95% (corresponding p-value in parenthesis).
+
+
+                                            18
+In model 3, the trades are positively correlated. As one can see in Table 4, this leads to a negative
+bias. This underestimation is thus observed for any kind of positive serial correlation, that is for
+both trades and increments of mid prices. In Table 4, Sb3,1 is the only exception, with a slightly
+positive bias, which is also the lowest in absolute value. It also has the lowest quadratic risk
+among all the estimators. Regarding the statistical test, all the estimators are rejected, except
+Sb2,1 , Sb3,1 , and Sb4,1 . Among the benchmark estimators, the covariance-based Roll estimator is the
+least inaccurate.
+
+     Estimator        Bias        Standard dev.        Quadratic risk   test spread = S (p-value)
+     CS           −3.1 × 10−3      1.3 × 10−4           9.8 × 10−6         Rejected (< 10−10 )
+     AR           −2.0 × 10−3       1.4 × 10−4          3.9 × 10−6         Rejected (< 10−10 )
+     Roll         −1.6 × 10−3       3.1 × 10−4          2.8 × 10−6        Rejected (2.0 × 10−7 )
+     AGK1         −3.5 × 10−3       1.8 × 10−4          1.3 × 10−5         Rejected (< 10−10 )
+     AGK2         −2.9 × 10−3       2.0 × 10−4          8.2 × 10−6         Rejected (< 10−10 )
+     Sb1,1        −1.3 × 10−3      2.2 × 10−4           1.6 × 10−6        Rejected (2.3 × 10−8 )
+     Sb2,1        −2.4 × 10−3       1.3 × 10−3          7.4 × 10−6        Accepted (7.9 × 10−2 )
+     Sb3,1         3.3 × 10−4       1.1 × 10−3          1.4 × 10−6        Accepted (7.7 × 10−1 )
+     Sb4,1        −1.7 × 10−3       2.0 × 10−3          6.9 × 10−6        Accepted (3.7 × 10−1 )
+
+     Table 4: For S = 0.5% and 10,000 simulated trajectories of one trading day using model
+     3, bias, standard deviation, and quadratic risk of the estimators. The last column is the
+     output of the bootstrap statistical test of relevance of the spread, with a confidence of
+     95% (corresponding p-value in parenthesis).
+
+In practical applications, determining whether there is serial dependence or not and whether this
+serial dependence applies to the series of mid-price increments or to the microstructure noise
+requires an additional statistical work. But our estimator obtained by numerical optimization,
+Sb4,1 , seems to behave satisfyingly, whatever the model, according to all the above tables, since the
+statistical test does not lead to its rejection.
+In all the above analysis, we have considered a true spread equal to 0.5%. We now study the
+sensitivity of the results to a variation of this true spread. For models 1, 2, and 3, we analyse
+the simulated bias and standard deviation of several estimators for spreads equal to 0.1%, 0.25%,
+0.5%, 0.75%, and 1%.
+For model 1, Sb1,1 has a very low bias, whatever the spread, as one can see in Figure 3. Its
+standard deviation is a bit large, compared to other estimators, but AGK2 (respectively CS)
+overestimates (resp. underestimates) the true spread, with a low standard deviation which would
+lead to overconfidently rejecting the true value of S. The larger the spread, the larger the absolute
+bias of CS and AGK2 . We can also note that, when one looks at the ordinates axis, the amplitude
+of the deviation is small, compared to the other generating models.
+The results for model 2 are gathered in Figure 4. When H = 0.3, Sb2,1 has a small bias. Its standard
+deviation is large, compared to that of Sb1,1 , CS, and AGK2 . These three other estimators however
+largely overestimate the true spread, with a narrow standard deviation that wrongly makes the
+true spread implausible. We also note that, whatever the model, the larger the spread, the lower
+the bias.
+When H = 0.7, Sb2,1 tends to largely deviate from S when S increases. It thus seems to be
+relevant only for S ≤ 0.5%. The estimator Sb4,1 , which shows some erratic behaviour, caused by
+the numerical optimization, has the advantage to keep a limited deviation from S when S increases.
+Last, when the data are generated by model 3, Sb2,1 is the only of the four evaluated estimators to
+
+
+                                                  19
+Figure 3: Deviation of the estimators with respect to the true spread:
+the solid line is the bias, the dotted lines the bias ± the standard
+deviation of each estimator. The simulated dynamic is model 1 (left)
+or model 3 (right). The curves correspond, from the darker to the
+lighter, to Sb3,1 (right graph only), Sb1,1 , CS, AGK2 .
+
+
+
+
+Figure 4: Deviation of the estimators with respect to the true spread:
+the solid line is the bias, the dotted lines the bias ± the standard
+deviation of each estimator. The simulated dynamic is model 2, with
+H = 0.3 (left) or H = 0.7 (right). The curves correspond, from the
+darker to the lighter, to Sb2,1 , Sb1,1 , CS, AGK2 . The curves in red
+correspond to Sb4,1 .
+
+
+
+
+                                 20
+have the true spread in a reasonable confidence interval around the average estimate, as one can see
+in Figure 3. Its bias also decreases for larger spreads, whereas the deviation of the other estimators
+from the true spreads becomes more pronounced. This disadvantageous effect is even stronger for
+CS and AGK2 than for Sb1,1 , which is not supposed to handle correctly serial dependence.
+
+
+3.3   Simulations for infrequent trading
+
+For simulating illiquidity in the market, namely infrequent trading, we consider that the price at
+time t, which is observed every second as in Section 3.2, is the same as at the previous time step
+t−τ /60 with a probability 1−π liqu , because of an absence of trading event. The continuous trading
+simulated in Section 3.2 corresponds to π liqu = 1. For this study, we focus on the generating model
+1.
+The results are displayed in Figure 5. We observe that some estimators that use high and low
+prices are strongly impacted by infrequent trading. CS estimator behaves particularly poorly in
+this situation and requires continuous trading to lead to satisfying results. AR estimator, which
+mixes high and low with close prices, is less affected by illiquidity but it requires π liqu to be greater
+than 0.4, to limit the estimation error. AGK1 and AGK2 , though they also use high and low
+prices, contain an explicit correction term for infrequent trading and thus behave satisfyingly in
+this situation.
+
+
+
+
+               Figure 5: For a spread S = 0.1% and a probability π liqu of observation
+               of the price in the grid of step τ /60, estimates using high-low ranges
+               (dotted lines, from the lighter to the darker: CS, AR, AGK1 , AGK2 )
+               and estimates using only one-minute close prices (solid lines, from
+               the lighter to the darker: Roll, Sb1,1 ).
+
+Only very low probabilities π liqu of trading events, sampled every second, are able to bias the close
+price sampled at the lower one-minute frequency. Consequently, Roll and Sb1,1 estimators are quite
+robust to illiquidity. These two estimators lead to satisfying results even for π liqu = 0.1, and,
+
+
+                                                   21
+among all the six estimators displayed in Figure 5, Sb1,1 is the closest to the true spread, whatever
+π liqu . This experiment illustrates the benefit of using estimators that do not use high and low
+prices when the market is illiquid.
+
+
+3.4    Application to real data
+
+For the real-life application, we consider the 40 constituents of the French stock index CAC 40.
+Our dataset includes open, high, low, and close prices in one-minute intervals, as well as bid-ask
+spreads sampled every five minutes. All the data are in the interval between the 19th September
+2022 and the 31st March 2023. Using the intraday transaction prices, we estimate the daily spread
+using the standard estimators introduced in Section 3.1 and the new estimators introduced in
+Section 2.2. We compare these estimates with the true bid-ask spread, which is approximated as
+the daily average of the intraday bid-ask spreads.
+We assess the performance of each estimator using either the root mean square error (RMSE) or
+the mean absolute percentage error (MAPE). For an estimator Zbi,j of the spread Si,j , for a given
+day i ∈ J1, Nday K and stock j ∈ J1, 40K, these quantities are computed as
+                                      v
+                                      u 1 NX
+                                      u         day h                      i2
+                          RMSEj = t                   log Zbi,j − log (Si,j )
+                                         Nday i=1
+
+and                                                    
+                                             Nday   bi,j − log (Si,j )
+                                        1    X log Z
+                           MAPEj =                                        .
+                                       Nday i=1          log (Si,j )
+
+We note that we calculate the RMSE and the MAPE not for the spread itself but for its logarithm.
+This approach has already been used to avoid overweighting small (repectively large) spreads in
+MAPE (resp. RMSE) [7].
+Table 5 displays the average errors over all the stocks. Three estimators have an average MAPE
+lower than 10%, including Sb1,1 , the best in average for all the evaluated estimators, and Sb2,1 , the
+second best. A challenge in this application, compared to the simulation study, is that we don’t
+know if a potential serial dependence stems from prices or from microstructure noise. Therefore,
+deciding to use Sb2,1 or Sb3,1 is a difficult task without a deeper preliminary empirical study of the
+dataset. We also have excluded Sb4,1 from this study, since simulations showed it was less relevant
+than Sb2,1 and Sb3,1 .
+
+                          Estimator     Average RMSE       Average MAPE
+                          Sb1,1             0.613              6.06%
+                          Sb2,1             0.685              7.01%
+                          Roll              0.725              7.01%
+                          AR                1.049             11.47%
+                          AGK1              1.158             12.69%
+                          AGK2              1.158             12.76%
+                          Sb3,1             1.321             14.88%
+                          CS                1.629             20.21%
+
+      Table 5: Average RMSE and MAPE over the 40 constituents of the CAC 40 index, for
+      various spread estimators.
+
+
+                                                    22
+Though results are encouraging for Sb2,1 and Sb3,1 , the simple estimator Sb1,1 , which does not correct
+serial dependence, is even better. We however believe that Sb2,1 and Sb3,1 may be more relevant than
+Sb1,1 in some practical frameworks. Indeed, beyond the aggregated view, Sb2,1 is for example the best
+estimator for 8 single stocks, according to RMSE (same result for MAPE). More importantly, we
+have considered very liquid stocks at a time scale at which it is difficult to observe serial dependence.
+We prepare another article presenting a detailed empirical evaluation of these estimators using data
+at a much higher frequency.
+We also observe that the performance of the estimator depends on the total market capitalization
+for each stock. For a stock j, we define Rjcapi as the rank of the market capitalization for stock
+j among the 40 constituents of the CAC 40. The lowest capitalization has the rank 1. We also
+          RMSE                  MAPE
+define Rj,k      (respectively Rj,k  ), with k ∈ J1, 8K, as the rank of RMSEj (resp. MAPEj )
+for estimator k among all the 8 estimators. The lowest error has the rank 1. We quantify the
+dependence between the performance of an estimator and the capitalization using a nonlinear
+approach, namely Spearman’s rank correlation: SpearmanRMSE (respectively SpearmanMAPE ) is
+the correlation between Rjcapi and Rj,k
+                                      RMSE           MAPE
+                                            (resp. Rj,k   ) over j ∈ J1, 40K. Results are gathered
+in Table 6. Positive (respectively negative) values indicate that the corresponding estimator is
+relatively more accurate for small (resp. large) capitalizations. The estimators AGK1 and to a
+lesser extent Sb1,1 seem to be a good choice whatever the capitalization, but Sb2,1 , Sb3,1 , and AGK2
+improve their relative accuracy for smaller capitalizations, whereas we observe the opposite for
+Roll, AR, and CS.
+
+                           Estimator     SpearmanRMSE       SpearmanMAPE
+                           Sb1,1              0.09               0.21
+                           Sb2,1              0.54               0.55
+                           Roll               -0.30              -0.42
+                           AR                 -0.47              -0.55
+                           AGK1               -0.03              0.03
+                           AGK2               0.31               0.23
+                           Sb3,1              0.53               0.53
+                           CS                 -0.59              -0.59
+
+     Table 6: Spearman’s rank correlation coefficient between the market capitalization and
+     either the RMSE or the MAPE over the 40 constituents of the CAC 40 index and the 8
+     spread estimators.
+
+Finally, Figure 6 displays the evolution during 6 month of the estimated spreads for two different
+stocks. We focus on the stock RMS (Hermès), which is one of the highest capitalizations of the
+CAC 40 index, and on the stock EN (Bouygues), one of the lowest capitalizations in this index.
+We only represent the four more relevant estimators according to Table 5, that is Sb1,1 , Sb2,1 , Roll,
+and AR. These four estimators are quite erratic. We thus represent the average during the last 10
+days of these estimators. We see from this graph that AR and, to a lesser extent, Roll estimators
+are significantly lower than the two others in the case of EN, while we cannot disqualify Roll’s
+estimator so obviously in the case of RMS. It thus confirms that other spread estimators than the
+very classical ones are useful, in particular for low-capitalization stocks.
+
+
+
+
+                                                   23
+               Figure 6: Evolution of the spread for the stocks RMS (left) and EN
+               (right). In black is the true spread (solid line) and its 10-day average
+               (dotted line). The other curves are 10-day averages of the following
+               estimators: Sb1,1 (dark blue), Sb2,1 (light blue), Roll (light green), and
+               AR (dark green).
+
+
+4    Conclusion
+We have proposed four kinds of estimators of bid-ask spreads, based on variances of increments of
+observed prices, at several time scales. The first kind of estimator is suitable in the absence of serial
+dependence. The other estimators are adapted to serial dependence either of the price returns, with
+a model based on an fBm, or of the trades, with a binarized Ornstein-Uhlenbeck process. Beyond
+the theoretical properties of these estimators, such as the consistency and asymptotic Gaussianity,
+simulations show the good performance of each of these estimators in the context for which it has
+been built, compared to classical bid-ask spread estimators. An application to real data with liquid
+stocks, observed at a low frequency, shows that estimators intended to filter serial dependence are
+more accurate, with respect to more classical estimators, when the market capitalization is smaller.
+This stirs up the intuition that one should favour these estimators in a less liquid environment.
+Future developments could consist in adapting bid-ask spread estimators based on the high-low
+range to serial dependence. Moreover, in the perspective of building time series of bid-ask spreads
+at a high frequency, a natural extension of our work would consist in considering also a dependence
+between trades and price increments, as suggested by tick-by-tick data [62, 46].
+
+
+References
+ [1] F. Abdi and A. Ranaldo. A simple estimation of bid-ask spreads from daily close, high, and
+     low prices. Review of financial studies, 30(12):4437–4480, 2017.
+ [2] Y. Aı̈t-Sahalia, P.A. Mykland, and L. Zhang. Ultra high frequency volatility estimation with
+     dependent microstructure noise. Journal of econometrics, 160(1):160–175, 2011.
+ [3] R. Almgren and N. Chriss. Optimal execution of portfolio transactions. Journal of risk,
+     3:5–40, 2001.
+ [4] A. Ammy-Driss and M. Garcin. Efficiency of the financial markets during the COVID-19 crisis:
+     time-varying parameters of fractional stable dynamics. Physica A: statistical mechanics and
+     its applications, 609:128335, 2023.
+
+                                                   24
+ [5] T. Angelidis and A. Benos. Liquidity adjusted value-at-risk based on the components of the
+     bid-ask spread. Applied financial economics, 16(11):835–851, 2006.
+ [6] F.M. Aparicio and A. Escribano. Information-theoretic analysis of serial dependence and
+     cointegration. Studies in nonlinear dynamics & econometrics, 3(3):119–140, 1998.
+ [7] D. Ardia, E. Guidotti, and T.A. Kroencke. Efficient estimation of bid-ask spreads from open,
+     high, low, and close prices. Journal of financial economics, 161:103916, 2024.
+ [8] M. Avellaneda and A. Paras. Dynamic hedging portfolios for derivative securities in the
+     presence of large transaction costs. Applied mathematical finance, 1(2):165–194, 1994.
+ [9] A. Ayache and F. Bouly. Moving average multifractional processes with random exponent:
+     lower bounds for local oscillations. Stochastic processes and their applications, 146:143–163,
+     2022.
+[10] A. Ayache and M.S. Taqqu. Multifractional processes with random exponent. Publicacions
+     matematiques, 49(2):459–486, 2005.
+[11] A. Bangia, F.X. Diebold, T. Schuermann, and J.D. Stroughair. Modeling liquidity risk, with
+     implications for traditional market risk measurement and management. In Risk management:
+     The state of the art, pages 3–13. Springer, 2002.
+[12] O.E. Barndorff-Nielsen, S.E. Graversen, J. Jacod, and N. Shephard. Limit theorems for
+     bipower variation in financial econometrics. Econometric theory, 22(4):677–719, 2006.
+[13] O.E. Barndorff-Nielsen and N. Shephard. Power and bipower variation with stochastic volatil-
+     ity and jumps. Journal of financial econometrics, 2(1):1–37, 2004.
+[14] A. Benassi, D. Roux, and S. Jaffard. Elliptic Gaussian random processes. Revista matemática
+     iberoamericana, 13(1):19–90, 1997.
+[15] C. Bender, T. Sottinen, and E. Valkeila. Fractional processes as models in stochastic finance.
+     In G. Di Nunno and B. Øksendal, editors, Advanced mathematical methods for finance, pages
+     75–103. Springer, Berlin, Heidelberg, 2011.
+[16] S. Bianchi and A. Pantanella. Pointwise regularity exponents and market cross-correlations.
+     International review of business research papers, 6(2):39–51, 2010.
+[17] S. Bianchi and A. Pantanella. Pointwise regularity exponents and well-behaved residuals in
+     stock markets. International journal of trade, economics and finance, 2(1):52–60, 2011.
+[18] P. Billingsley. Probability and measure. John Wiley & sons, 1995.
+[19] J.-P. Bouchaud, J. Bonart, J. Donier, and M. Gould. Trades, quotes and prices: financial
+     markets under the microscope. Cambridge university press, 2018.
+[20] R.C. Bradley. Basic properties of strong mixing conditions. A survey and some open questions.
+     Probability surveys, 2:107–144, 2005.
+[21] X. Brouty and M. Garcin. A statistical test of market efficiency based on information theory.
+     Quantitative finance, 23(6):1003–1018, 2023.
+[22] X. Brouty and M. Garcin. Fractal properties, information theory, and market efficiency. Chaos,
+     solitons & fractals, 180:114543, 2024.
+[23] P. Cheridito, H. Kawaguchi, and M. Maejima. Fractional Ornstein-Uhlenbeck processes. Elec-
+     tronic journal of probability, 8:1–14, 2003.
+
+                                                25
+[24] A. Chronopoulou and F.G. Viens. Estimation and pricing under long-memory stochastic
+     volatility. Annals of finance, 8(2):379–403, 2012.
+[25] J.-F. Coeurjolly. Estimating the parameters of a fractional Brownian motion by discrete
+     variations of its sample paths. Statistical inference for stochastic processes, 4:199–227, 2001.
+
+[26] J.-F. Coeurjolly. Identification of multifractional Brownian motion. Bernoulli, 11(6):987–1008,
+     2005.
+[27] R. Cont. Empirical properties of asset returns: stylized facts and statistical issues. Quantitative
+     finance, 1(2):223–236, 2001.
+[28] S.A. Corwin and P. Schultz. A simple way to estimate bid-ask spreads from daily high and
+     low prices. Journal of finance, 67(2):719–760, 2012.
+[29] M.A. Crisafi and A. Macrina. Simultaneous trading in ‘lit’ and dark pools. International
+     journal of theoretical and applied finance, 19(08):1650055, 2016.
+[30] E.F. Fama and K.R. French. Multifactor explanations of asset pricing anomalies. Journal of
+     finance, 51(1):55–84, 1996.
+[31] P. Flandrin, P. Borgnat, and P.-O. Amblard. From stationarity to self-similarity, and back:
+     Variations on the Lamperti transformation. In Processes with long-range correlations: Theory
+     and applications, pages 88–117. Springer, 2003.
+[32] M. Garcin. Estimation of time-dependent Hurst exponents with variational smoothing and
+     application to forecasting foreign exchange rates. Physica A: statistical mechanics and its
+     applications, 483:462–479, 2017.
+[33] M. Garcin. Hurst exponents and delampertized fractional Brownian motions. International
+     journal of theoretical and applied finance, 22(05):1950024, 2019.
+
+[34] M. Garcin. Fractal analysis of the multifractality of foreign exchange rates. Mathematical
+     methods in economics and finance, 13-14(1):49–73, 2020.
+[35] M. Garcin. A comparison of maximum likelihood and absolute moments for the estimation
+     of Hurst exponents in a stationary framework. Communications in nonlinear science and
+     numerical simulation, 114:106610, 2022.
+
+[36] M. Garcin. Forecasting with fractional Brownian motion: a financial perspective. Quantitative
+     finance, 22(8):1495–1512, 2022.
+[37] S. Gerhold and I.C. Gülüm. Consistency of option prices under bid-ask spreads. Mathematical
+     finance, 30(2):377–402, 2020.
+
+[38] R.Y. Goyenko, C.W. Holden, and C.A. Trzcinka. Do liquidity measures measure liquidity?
+     Journal of financial economics, 92(2):153–181, 2009.
+[39] P. Guasoni, Y. Mishura, and M. Rásonyi. High-frequency trading with fractional Brownian
+     motion. Finance and stochastics, 25:277–310, 2021.
+[40] P. Guasoni, Z. Nika, and M. Rásonyi. Trading fractional Brownian motion. SIAM journal on
+     financial mathematics, 10(3):769–789, 2019.
+[41] O. Guéant and J. Pu. Option pricing and hedging with execution costs and market impact.
+     Mathematical finance, 27(3):803–831, 2017.
+
+
+                                                  26
+[42] O. Guéant and J. Pu. Mid-price estimation for European corporate bonds: a particle filtering
+     approach. Market microstructure and liquidity, 4(01n02):1950005, 2018.
+[43] L. Harris. Statistical properties of the Roll serial covariance bid/ask spread estimator. Journal
+     of finance, 45(2):579–590, 1990.
+
+[44] C.W. Holden and S. Jacobsen. Liquidity measurement problems in fast, competitive markets:
+     Expensive and cheap solutions. Journal of finance, 69(4):1747–1785, 2014.
+[45] C.W. Holden and A. Subrahmanyam. News events, information acquisition, and serial corre-
+     lation. Journal of business, 75(1):1–32, 2002.
+[46] W. Huang, C.-A. Lehalle, and M. Rosenbaum. Simulating and analyzing order book data:
+     The queue-reactive model. Journal of the American statistical association, 110(509):107–122,
+     2015.
+[47] J. Istas and G. Lang. Quadratic variations and estimation of the local Hölder index of a Gaus-
+     sian process. Annales de l’institut Henri Poincaré (B) probability and statistics, 33(4):407–436,
+     1997.
+
+[48] J. Jacod, Y. Li, and X. Zheng. Statistical properties of microstructure noise. Econometrica,
+     85(4):1133–1174, 2017.
+[49] J.T. Kent and A.T.A. Wood. Estimating the fractal dimension of a locally self-similar Gaussian
+     process by using increments. Journal of the royal statistical society, series B (methodological),
+     pages 679–699, 1997.
+[50] A.N. Kolmogorov and Y.A. Rozanov. On strong mixing conditions for stationary Gaussian
+     processes. Theory of probability & its applications, 5(2):204–208, 1960.
+[51] C.-A. Lehalle and E. Neuman. Incorporating signals into optimal trading. Finance and
+     stochastics, 23:275–311, 2019.
+
+[52] H.E. Leland. Option pricing and replication with transactions costs. Journal of finance,
+     40(5):1283–1301, 1985.
+[53] D. Loboda, F. Mies, and A. Steland. Regularity of multifractional moving average processes
+     with random Hurst exponent. Stochastic processes and their applications, 140:21–48, 2021.
+
+[54] B.B. Mandelbrot and J.W. van Ness. Fractional Brownian motions, fractional noises and
+     applications. SIAM review, 10(4):422–437, 1968.
+[55] F. Mies and M. Podolskij. Estimation of mixed fractional stable processes using high-frequency
+     data. Annals of statistics, 51(5):1946–1964, 2023.
+
+[56] P. Molnár. Properties of range-based volatility estimators. International review of financial
+     analysis, 23:20–29, 2012.
+[57] M. Parkinson. The extreme value method for estimating the variance of the rate of return.
+     Journal of business, 53(1):61–65, 1980.
+[58] R.F. Peltier and J. Lévy Véhel. Multifractional Brownian motion: definition and preliminary
+     results. Rapport de recherche de l’INRIA, 2645, 1995.
+[59] J.-M. Poggi and M.-C. Viano. An estimate of the fractal index using multiscale aggregates.
+     Journal of time series analysis, 19(2):221–233, 1998.
+
+
+                                                  27
+[60] J.P. Ramos-Requena, J.E. Trinidad-Segovia, and M.A. Sánchez-Granero. Introducing Hurst
+     exponent in pair trading. Physica A: statistical mechanics and its applications, 488:39–45,
+     2017.
+[61] B. Rémillard, N. Papageorgiou, and F. Soustra. Copula-based semiparametric models for
+     multivariate time series. Journal of multivariate analysis, 110:30–42, 2012.
+
+[62] C.Y. Robert and M. Rosenbaum. A new approach for the dynamics of ultra-high-frequency
+     data: The model with uncertainty zones. Journal of financial econometrics, 9(2):344–366,
+     2011.
+[63] R. Roll. A simple implicit measure of the effective bid-ask spread in an efficient market.
+     Journal of finance, 39(4):1127–1139, 1984.
+[64] G. Samorodnitsky and M.S. Taqqu. Stable non-Gaussian random processes. Chapman &
+     Hall/CRC, 1994.
+[65] M.A. Sánchez Granero, J.E. Trinidad Segovia, and J. Garcı́a Pérez. Some comments on Hurst
+     exponent and the long memory processes on capital markets. Physica A: statistical mechanics
+     and its applications, 387(22):5543–5551, 2008.
+[66] M.S. Smith. Copula modelling of dependence in multivariate time series. International journal
+     of forecasting, 31(3):815–833, 2015.
+[67] S.A. Stoev and M.S. Taqqu. How rich is the class of multifractional Brownian motions?
+     Stochastic processes and their applications, 116(2):200–221, 2006.
+[68] S. Tzouras, C. Anagnostopoulos, and E. McCoy. Financial time series modeling using the
+     Hurst exponent. Physica A: statistical mechanics and its applications, 425:50–68, 2015.
+[69] A.W. van der Vaart. Asymptotic statistics. Cambridge university press, 2000.
+
+[70] A. Weron, K. Burnecki, S. Mercik, and K. Weron. Complete description of all self-similar
+     models driven by Lévy stable noise. Physical review E, 71(1):016113, 2005.
+
+
+A Useful lemmas
+We are first interested in discrete random variables Y1 , ..., Yn following a two-point distribution
+with values in {−1, 1}. If P(Y1 = 1) = p, we note Y ∼ D{−1,1} (p). In the case where p = 1/2,
+this distribution is simply the Rademacher distribution, in which case E[Y1 ] = 0 and Var(Y1 ) = 1.
+The aim of the following lemma is to decompose a set of correlated Rademacher variables in
+independent two-point variables. The correlation structure allowed by the lemma encompasses
+independent variables, like in Sections 2.2.1 and 2.2.2, as well as time series with an exponentially
+decaying correlation, like in Sections 2.2.3 and 2.2.4.
+Lemma 1. Let Y1 , ..., Yn be n variables in D{−1,1} (1/2) with correlation corr(Yi , Yj ) = ρi,j , such
+that ρk,i = ρk,j ρj,i for i ≤ j ≤ k. Let’s introduce n − 1 variables Zi ∼ D{−1,1} ((1 + ρi,i−1 )/2),
+for i ∈ J2, nK, such that the n variables Qn Y1 , Z2 , ..., Zn are mutually independent. Then, the vectors
+(Y1 , ..., Yn )T and (Y1 , Y1 Z2 , ..., Y1 j=2 Zj )T have the same distribution.
+
+Before proving Lemma 1, it is worth noting that the variable Zi has the following moments:
+E[Zi2k+1 ] = ρi,i−1 and E[Zi2k ] = 1, for k ∈ Z.
+
+
+
+                                                   28
+                        Qi
+Proof. Let Yi′ = Y1 j=2 Zj . We have Yi ∼ D{−1,1} (1/2) and Yi′ ∼ D{−1,1} (p), with p to be
+determined. The expected value of a variable in D{−1,1} (p) is 2p − 1. By independence, we
+              Qi                Qi
+have E[Y1 j=2 Zj ] = E[Y1 ] j=2 E[Zj ] = 0, so that p = 1/2. Therefore, Yi and Yi′ have the
+same marginal distribution. We now focus on the dependence structure. Let i ≤ j. Then, due
+to the particular moments of the distribution, the correlation between Yi′ and Yj′ is equal to
+                                                             Qi      Qj             Qj
+E[Yi′ Yj′ ], which, using the independence, is equal to E[Y12 k=2 Zk2 k=i+1 Zk ] = k=i+1 E[Zk ] =
+Qj
+  k=i+1 ρk,k−1 . This last product is equal to ρj,i by assumption, which is precisely the correlation
+between Yi and Yj .
+
+In the next lemma, we will use the decomposition of the n variables Y1 , ..., Yn in products of n
+independent variables. This lemma provides a cokurtosis of two random variables mixing correlated
+Gaussian variables and correlated two-point variables. It will be useful for determining the variance
+of the empirical variance of price log-returns in the four specifications studied in this paper.
+                              2
+Lemma 2. Let Ga , Gb ∼ N (0, σG ) of correlation ρG , Y1 , Y2 , Y3 and Y4 be four Rademacher variables
+independent of Ga and Gb , with corr(Yi , Yj ) = ρi,j , such that ρk,i = ρk,j ρj,i for i ≤ j ≤ k. We
+define                 −                                                  
+                         K      = E (Ga + Y2 − Y1 )2 (Gb + Y4 − Y3 )2 
+                         K+ = E (Ga + Y3 − Y1 )2 (Gb + Y4 − Y2 )2 .
+Then, we get
+                 K−   =   (1 + 2ρ2G )σG
+                                      4
+                                        + 2σG2
+                                               (2 − ρ4,3 − ρ2,1 )
+                                                          2
+                          +4(1 − ρ2,1 )(1 − ρ4,3 ) + 4ρG σG (ρ3,1 − ρ4,1 − ρ3,2 + ρ4,2 )
+and
+            K+    =               4
+                      (1 + 2ρ2G )σG     2
+                                    + 2σG (2 − ρ4,2 − ρ3,1 )
+                                                              2
+                      +4(1 − ρ4,2 − ρ3,1 + ρ4,3 ρ2,1 ) + 4ρG σG (ρ4,3 − ρ3,2 − ρ4,1 + ρ2,1 ).
+                                                                    p
+Proof. Using the Cholesky decomposition, we write Gb = ρG Ga + 1 − ρ2G Gb,a , where Gb,a ∼
+       2
+N (0, σG ) is independent of Ga . As a consequence,
+                                     p                                  h        i
+         E G2a G2b   = ρ2G E G4a + 2ρG 1 − ρ2G E G3a E [Gb,a ] + (1 − ρ2G )E G2a E G2b,a
+                     = (1 + 2ρ2G )σG4
+                                      ,
+where we used the Gaussian assumption, which leads to a kurtosis of 3. We also have, for j ≥ i,
+using the decomposition in a product of independent variables, as in Lemma 1, and the assumption
+on the product of correlations,
+                                                       2 
+                                              Qj
+               E (Yi − Yj )2 = E Yi2 1 − k=i+1 Zk
+                                              Qj                Qj       
+                                = E Yi2 1 − 2 k=i+1 E [Zk ] + k=i+1 E Zk2
+                                          Qj
+                                = 2 − 2 k=i+1 ρk,k−1
+                                = 2(1 − ρj,i ),
+as well as, using a standard expansion of the product,
+                       
+                         E[(Y2 − Y1 )(Y4 − Y3 )] = ρ3,1 − ρ4,1 − ρ3,2 + ρ4,2
+                         E[(Y3 − Y1 )(Y4 − Y2 )] = ρ4,3 − ρ3,2 − ρ4,1 + ρ2,1
+and                                                                         
+            E (Y2 − Y1 )2 (Y4 − Y3 )2 = E Y14 (1
+                                                 − Z2 )2 (1 − Z4)2 Z32 Z22     
+                                       = E Y14 E (1 − Z2 )2 Z22 E (1 − Z4 )2 E Z32
+                                       = E (1 − Z2 )2 E (1 − Z4 )2
+                                       = 4(1 − ρ2,1 )(1 − ρ4,3 )
+
+                                                  29
+and, similarly,
+                                                                                      
+                  E (Y3 − Y1 )2 (Y4 − Y2 )2 =      E Y14 (Z3 Z2 − 1)2 (Z4 Z3 − 1)2 Z22
+                                             =          − Z3 Z2 )(1 − Z4 Z3 )]
+                                                   4E [(1                               
+                                             =     4E 1 − Z4 Z3 − Z3 Z2 + Z4 Z32 Z2
+                                             =     4(1 − ρ4,3 ρ3,2 − ρ3,2 ρ2,1 + ρ4,3 ρ2,1 )
+                                             =     4(1 − ρ4,2 − ρ3,1 + ρ4,3 ρ2,1 ).
+Using all these preliminary results, the zero mean and the independence between the Gaussian and
+the two-point variables, we get
+              K− = E G2a G2b + E G2a E (Y4− Y3 )2 + E G2b E (Y2 − Y1 )2
+                                                                              
+
+                        +E (Y2 − Y1 )2 (Y4 − Y3 )2 + 4E [Ga Gb ] E [(Y2 − Y1 )(Y4 − Y3 )]
+                    = (1 + 2ρ2G )σG 4
+                                      + 2σG2
+                                             (2 − ρ4,3 − ρ2,1 )
+                                                        2
+                        +4(1 − ρ2,1 )(1 − ρ4,3 ) + 4ρG σG (ρ3,1 − ρ4,1 − ρ3,2 + ρ4,2 )
+and                                                                         
+            K+     =   E G2a G2b + E G2a E (Y4− Y2 )2 + E G2b E (Y3 − Y1 )2
+                       +E (Y3 − Y1 )2 (Y4 − Y2 )2 + 4E [Ga Gb ] E [(Y3 − Y1 )(Y4 − Y2 )]
+                   =               4
+                       (1 + 2ρ2G )σG     2
+                                     + 2σG (2 − ρ4,2 − ρ3,1 )
+                                                               2
+                       +4(1 − ρ4,2 − ρ3,1 + ρ4,3 ρ2,1 ) + 4ρG σG (ρ4,3 − ρ3,2 − ρ4,1 + ρ2,1 ).
+
+
+
+
+B     Proofs for the standard zero-autocorrelation market model
+
+B.1    Proof of Proposition 1
+
+Proof. Thanks to Assumptions 1 and 2, K(u, δ)16/S 4 is equal to the quantity K+ when δ > 0 or
+                                                       2
+K− when δ ≤ 0, as displayed in Lemma 2, with σG
+                                              2
+                                                = 4uσ
+                                                    S 2 and with correlation parameters which
+depend on the value of δ.
+We start with the case δ < 0, corresponding to strictly disjoint increments and thus to ρG = 0 and,
+for all i ̸= j, ρi,j = 0. The corresponding cokurtosis of Lemma 2 is K− = σG 4     2
+                                                                               + 4σG  + 4, so that
+                                 K(u, δ)    =    u2 σ 4 + uσ 2 S 2 + S 4 /4
+                                            =    V (u)2 .
+
+When δ = 0, increments do not overlap but have a bound in common, so that the only difference
+with the previous case is ρ3,2 = 1. This difference has no impact on K− and thus we still have
+K(u, δ) = V (u)2 .
+When δ ∈ (0, u), we have strictly overlapping increments and thus ρG = δ/u and, for all i ̸= j,
+ρi,j = 0. In this case, the relevant cokurtosis in Lemma 2 is K+ = (1 + 2δ 2 /u2 )σG
+                                                                                   4     2
+                                                                                     + 4σG + 4, so
+that
+                             K(u, δ) = (u2 + 2δ 2 )σ 4 + uσ 2 S 2 + S 4 /4
+                                       = V (u)2 + 2δ 2 σ 4 .
+
+Finally, when δ = u, that is when the increments are the same, we have ρG = 1, ρ2,1 = ρ4,3 = 1,
+and ρi,j = 0 for other values of (i, j) with i ̸= j. Then, K+ = 3σG
+                                                                  4      2
+                                                                    + 12σG + 8 and
+                           K(u, δ)   = 3u2 σ 4 + 3uσ 2 S 2 + S 4 /2
+                                     = V (u)2 + 2u2 σ 4 + 2uσ 2 S 2 + S 4 /4.
+
+
+
+                                                    30
+B.2    Proof of Proposition 2
+
+Proof. The result on the first moment is a straightforward consequence of the linearity of the
+expectation and of equation (3).
+For v = 3, using the stationarity of the increments, the second moment is
+                                                                                                  
+                              k3 (n,L)−1                k3 (n,L)−1
+    h          i        1         X                          X                                     
+  E Vb3 (n, L)2 =                         K(Lτ, Lτ ) + 2            K(Lτ, (i − j + (i − j + 1)L)τ )  .
+                   k3 (n, L)2      i=0
+                                         
+                                                                   j=i+1
+                                                                                                   
+                                                                                            (21)
+All the terms in each sum are equal, so that we just have to count the number of terms in each:
+                     h            i
+                    E Vb3 (n, L)2   = k3 (n,L)K(Lτ,Lτ )+kk33(n,L)(k
+                                                            (n,L)2
+                                                                    3 (n,L)−1)K(Lτ,0)
+
+                                                                                      4
+                                                          2σ 4 L2 τ 2 +2σ 2 Lτ S 2 + S4
+                                         =   V (Lτ )2 +              k3 (n,L)             ,
+
+which, by subtracting V (Lτ )2 , leads to the variance.
+For v = 2, we have the same kind of double sum as in equation (21), except that k3 (n, L) is to be
+replaced by k2 (n, L):
+                                                                                             
+                                  k2 (n,L)−1                 k2 (n,L)−1
+      h           i         1         X                           X                           
+     E Vb2 (n, L)2 =                           K(Lτ, Lτ ) + 2            K(Lτ, (i − j + 1)Lτ )  , (22)
+                       k2 (n, L)2    i=0
+                                             
+                                                                       j=i+1
+                                                                                              
+
+with the terms K(Lτ, (i − j + 1)Lτ ) all equal to K(Lτ, 0). We thus get a very similar result as in
+the case v = 3:
+                              h          i 2σ 4 L2 τ 2 + 2σ 2 Lτ S 2 + S 4
+                                                                        4
+                          Var Vb2 (n, L) =                                 .
+                                                       k2 (n, L)
+
+For v = 1, the same kind of decomposition as in equation (21) leads to k1 (n, L)2 terms, k1 (n, L)
+of which corresponding to synchronized increments and thus to K(Lτ, Lτ ), 2(k1 (n, L) − l) terms
+corresponding to overlapping increments with a duration of overlap being equal to (L − l)τ , all the
+other terms corresponding to non-overlapping increments and thus to K(Lτ, 0):
+      h           i                                       PL−1
+                           1
+    E Vb1 (n, L)2   = k1 (n,L)2   k1 (n, L)K(Lτ, Lτ ) + l=1 2(k1 (n, L) − l)K(Lτ, (L − l)τ )
+                                                      PL−1                               
+                        + k1 (n, L)2 − k1 (n, L) − l=1 2(k1 (n, L) − l) K(Lτ, 0)
+                                                                                     4
+                                                                                         
+                                       1
+                    = V (Lτ )2 + k1 (n,L) 2   k1 (n, L) 2σ 4 L2 τ 2 + 2σ 2 Lτ S 2 + S4
+                              PL−1                                 
+                        +4σ 4 m=1 (k1 (n, L) − L + m)m2 τ 2
+                                                                           4          PL−1       
+                                       1
+                    = V (Lτ )2 + k1 (n,L)    2σ 4 L2 τ 2 + 2σ 2 Lτ S 2 + S4 + 4σ 4 τ 2 m=1 m2
+                                      
+                                 1
+                       +O k1 (n,L)   2
+                                                                                                      
+                              2        1     2 4             2 2         2      2   S4             1
+                    = V (Lτ ) + k1 (n,L)     3 σ  L(1   + 2L  )τ   +  2σ   Lτ S   + 4    + O   k1 (n,L)2   .
+                                                                                                           (23)
+Noting that k1 (n, L) = n − L, we get the expected result.
+
+
+B.3    Proof of Theorem 1
+
+Proof. The absence of bias is a direct consequence of Proposition 2 and equation (4).
+
+                                                      31
+The increments of p in Vb3 (n, L) being independent of each other, Vb3 (n, L) converges almost surely
+toward V (Lτ ), by the strong law of large numbers. We obtain a similar result for Vb3 (n, L′ ) toward
+V (L′ τ ). The continuous mapping theorem applied with g : (x, y) 7→ 2(L′ x−Ly)/(L′ −L) thus leads
+                                      2           ′            ′               ′       ′
+to the almost sure convergence of Sd  1,3 (n, L, L ) toward 2(L V (Lτ ) − LV (L τ ))/(L − L), which is
+            2
+equal to S , according to equation (4).
+                                   2           ′
+Regarding the convergence of Sd    1,v (n, L, L ) for v ∈ {1, 2}, we first note, using Proposition 2,
+that Vbv (n, L) converges in probability toward V (Lτ ) because its asymptotic quadratic risk is zero.
+                                                                             2           ′
+Then, using also the continuous mapping theorem, one concludes that Sd       1,v (n, L, L ) converges in
+                       2
+probability toward S .
+For the convergence in distribution, we first note that Vb1 (n, L) (respectively Vb2 (n, L), Vb3 (n, L)) is a
+sum of L-dependent (resp. 1-dependent, 0-dependent) identically distributed variables. Therefore,
+following the formalism of [18, Theorem 27.4] whatever v ∈ {1, 2, 3}, Vbv (n, L) is trivially a sum
+of an α-mixing sequence, with αn = 0 for n sufficiently large, so that the central limit theorem
+applies:
+                        √                       
+                                                    d                  2
+                                                                             
+                           n Vbv (n, L) − V (Lτ ) −→ N 0, ζv (L)σ1,v     (L) .
+
+Its multivariate version, applied to the vector (Vbv (n, L), Vbv (n, L′ ))T , also holds, because this vector
+is a sum of vectors which are also dependent at a finite range only and thus α-mixing (the case
+v = 3 and L′ = m(L + 1) − 1, presented in the last part of the proof, shows how the sum of vectors
+can be decomposed in such a way as to get rid of the dependence):
+                                              !               !
+                        √         Vbv (n, L)         V (Lτ )          d
+                          n                    −                    −→ N2 (0, Σ) ,                       (24)
+                                 Vbv (n, L′ )       V (L′ τ )
+
+where N2 is the bivariate Gaussian distribution and
+                                 2
+                                                          p                                  ′            ′
+                                                                                                              
+                         ζ   (L)σ     (L)                   ζ   (L)ζ   (L′ )σ     (L)σ     (L  )r    (L, L  )
+                           v      1,v                         v      v        1,v      1,v       1,v
+  Σ=      p                                                                                                     .
+            ζv (L)ζv (L′ )σ1,v (L)σ1,v (L′ )r1,v (L, L′ )                 ζv (L′ )σ1,v
+                                                                                    2
+                                                                                       (L′ )
+Then, we want to apply the delta method with the function g. The gradient of g is
+                                                             ′ 
+                                                       2       L
+                                       ∇g(x, y) = ′                   .
+                                                    L −L       −L
+                                      
+We also have g Vbv (n, L), Vbv (n, L′ ) = Sd 2           ′                                           ′
+                                             1,v (n, L, L ) and, after equation (4), g (V (Lτ ), V (L τ )) =
+S 2 . Therefore,
+                                √ d                   
+                                                         d
+                                    2 (n, L, L′ ) − S 2 −→
+                                 n S1,v                    N (0, γ1,v (L, L′ )) ,
+with
+                                        T
+                                  L′                 L′
+                                                        
+           ′             4
+ γ1,v (L, L )   =    (L′ −L)2                Σ
+                                 −L                 −L
+                                                                                     p                                             
+                =        4
+                     (L′ −L)2    L′2 ζv (L)σ1,v
+                                            2
+                                                (L) + L2 ζv (L′ )σ1,v
+                                                                  2
+                                                                      (L′ ) − 2LL′    ζv (L)ζv (L′ )σ1,v (L)σ1,v (L′ )r1,v (L, L′ ) .
+
+This proves equation (7).
+We now focus on the case v = 3, L′ = m(L + 1) − 1. We start by applying the central limit theorem
+to the vector
+                                 (n/M )−1
+                           !                  Pm−1                                     2 !
+                                            1
+             Vb3 (n, L)        M X          m    j=0   p(j+iM +(j+1)L)τ − p(j+iM +jL)τ
+                             =                                                      2      , (25)
+     Vb3 (n, m(L + 1) − 1)     n    i=0           p(i+(i+1)(M −1))τ − p(i+i(M −1))τ
+
+                                                              32
+in which, for the convenience of the notation and without any consequence on the result of the
+central limit theorem, we assume that n is a multiple of M , where we note M = m(L+1) the number
+of time steps between two starts of consecutive low-frequency increments in Vb3 (n, m(L + 1) − 1).
+In the above vector, we have split the n/(L + 1) disjoint increments appearing in Vb3 (n, L) in n/M
+groups of m consecutive disjoint increments, so that each group overlaps with a single increment
+appearing in Vb3 (n, m(L + 1) − 1). More precisely, noting Ai,j = p(j+iM +(j+1)L)τ − p(j+iM +jL)τ and
+Bi,j = p(j+1+iM +(j+1)L)τ −p(j+iM +(j+1)L)τ , a low-frequency increment is the sum of the successive
+non-overlapping increments, with one bound in common, Ai,0 , Bi,0 , Ai,1 , Bi,1 , ..., Bi,m−2 , Ai,m−1 .
+We are thus interested in the vector
+                                                Pm−1 2              
+                                               1
+                                              m     j=0 Ai,j
+                              Yi =  Pm−1            Pm−2        2  ,
+                                          j=0 Ai,j +     j=0 Bi,j
+
+for i ∈ J0, (n/M ) − 1K. The vector defined in equation (25) is the sum of all the Yi , which are
+all independent to each other and identically distributed. We note ΣY the covariance matrix of a
+vector Yi . We are looking for an expression of the covariance ΣY12 between the two components of
+Yi :                                                                        2 
+                                          m−1         m−1          m−2
+                                     1   X           X            X
+                   ΣY12 = ΣY21 = Cov         A2 ,       Ai,j ′ +     Bi,j ′   .
+                                                                                 
+                                       m j=0 i,j       ′            ′
+                                                                j =0          j =0
+
+Since Ai,j is independent from Ai,j ′ for j ′ ̸= j and from Bi,j ′ for j ′ ∈/ {j − 1, j}, since E(Ai,j ) =
+E(Bi,j ) = 0, and since the Ai,j (respectively the Bi,j ) are identically distributed, the covariance can
+be simplified to the following expression, for any i and any j such that the variables are defined,
+ ΣY12   =   Cov(A2i,j , A2i,j ) + m−1     2      2      m−1     2      2
+                                   m Cov(Ai,j , Bi,j ) + m Cov(Ai,j , Bi,j−1 )
+            +2 m Cov(Ai,j , Bi,j−1 Bi,j ) + 2 m Cov(Ai,j , Ai,j Bi,j ) + 2 m−1
+              m−2              2                m−1         2                        2
+                                                                              m Cov(Ai,j , Ai,j Bi,j−1 )
+              m−1              2                m−1         2
+            +2 m Cov(Ai,j , Bi,j Ai,j+1 ) + 2 m Cov(Ai,j , Bi,j−1 Ai,j−1 ),
+where
+                                      Cov(A2i,j , A2i,j ) = K(Lτ, Lτ ) − V (Lτ )2 ,
+whose expression is provided in Proposition 1,
+                          Cov(A2i,j , Bi,j
+                                       2
+                                           ) = Cov(A2i,j , Bi,j−1
+                                                            2
+                                                                  ) = Cov(η.2 , η.2 ) = 0,
+noting that the square of the random variable η., which has a value in {−S/2, S/2}, is a constant
+(equal to S 2 /4),
+                   Cov(A2i,j , Bi,j−1 Bi,j )     = Cov(η.2 + η.+Lτ
+                                                                2
+                                                                     − 2η. η.+Lτ , −η. η.+Lτ )
+                                                 = 2 Var(η. η.+Lτ )
+                                                                            4
+                                                 = 2E(η.2 )2 − 2E(η. )4 = S8 ,
+because E(η. ) = 0 and η. and η.+Lτ are independent and identically distributed,
+   Cov(A2i,j , Bi,j Ai,j+1 )    = Cov(A2i,j , Bi,j−1 Ai,j−1 )
+                                = Cov(η.2 + η.+Lτ
+                                               2
+                                                    − 2η. η.+Lτ , (−η.+Lτ + η.+(L+1)τ )η.+(L+1)τ ) = 0,
+for similar reasons, and, noting A⋆i,j = p⋆(j+iM +(j+1)L)τ − p⋆(j+iM +jL)τ ,
+
+            Cov(A2i,j , Ai,j Bi,j )    =    Cov(A2i,j , Ai,j Bi,j−1 )
+                                       =    Cov((A⋆i,j − η. + η.+Lτ )2 , −(A⋆i,j − η. + η.+Lτ )η.+Lτ )
+                                       =    −2 Var(A⋆i,j η.+Lτ ) − 2 Var(η. η.+Lτ )
+                                       =    −2E((A⋆i,j )2 )E(η.+Lτ
+                                                                2
+                                                                      ) − 2E(η.2 )E(η.+Lτ
+                                                                                      2
+                                                                                          )
+                                               2   S2      S4       S2             S4
+                                       =    −σ Lτ 2 − 8 = − 2 V (Lτ ) + 8 .
+
+                                                           33
+Finally, with all these intermediary calculations, we get:
+                                                                   2                
+                                                       S4                         S4
+                 ΣY12    = K(Lτ, Lτ ) − V (Lτ )2 + m−2
+                                                    m 4   + 4 m−1
+                                                               m   − S
+                                                                      2 V (Lτ ) + 8
+                                                                                  4
+                                                                                                (26)
+                         = K(Lτ, Lτ ) − V (Lτ )2 − 2 m−1 2
+                                                      m S V (Lτ ) +
+                                                                    3m−4 S
+                                                                     m    4 .
+
+Using Proposition 2, we also find that the diagonal terms of ΣY are
+                                                 1
+                                        ΣY11 =     K(Lτ, Lτ ) − V (Lτ )2
+                                                                         
+                                                                                                (27)
+                                                 m
+and
+                             ΣY22 = K((M − 1)τ, (M − 1)τ ) − V ((M − 1)τ )2 .                   (28)
+We can then apply the multivariate central limit theorem to the average vector defined in equa-
+tion (25) and whose expected value is provided by Proposition 2:
+               r                       !                      !
+                  n         Vb3 (n, L)             V (Lτ )         d
+                                                                  −→ N2 0, ΣY .
+                                                                             
+                                          −
+                 M       V3 (n, M − 1)
+                         b                     V ((M  −  1)τ )
+
+Then, we apply the delta method in the same way as in the general case and we have:
+                 r                                                       
+                     n d                       
+                                                 d
+                          2 (n, L, M − 1) − S 2 −→         γ1,3 (L, M − 1)
+                         S1,3                       N 0,                     ,
+                    M                                             M
+
+with
+                                                T        
+                                                           
+ γ1,3 (L,M −1)              4           M −1       M −1
+                 =      (M −1−L)2                     ΣY
+       M
+                   n                     −L           −L
+                      (M −1)2                     2
+                                                                                                  
+                 =      m     K(Lτ, Lτ ) − V (Lτ )    + L2 K((M − 1)τ, (M − 1)τ ) − V ((M − 1)τ )2
+                                                                                     o
+                                                                             3m−4 S 4
+                   −2(M − 1)L K(Lτ, Lτ ) − V (Lτ )2 − 2 m−1  m S 2
+                                                                   V (Lτ ) +  m    4
+                                                                                             4
+                                                                                         (M −1−L)2
+                    1
+                 = M   Γ(L, M − 1),
+
+where we used equations (26), (27), and (28). This proves the last result of the theorem.
+
+
+C      Proofs for the market model with autocorrelated price incre-
+       ments
+
+C.1    Proof of Proposition 3
+
+Proof. Like in the proof of Proposition 1, K(u, δ)16/S 4 is equal to the quantity K+ when δ > 0
+or K− when δ ≤ 0, as displayed in Lemma 2, but with parameters adapted to Assumption 3:
+        2H 2
+ 2
+σG = 4u S 2 σ and ρG = c(δ/u).
+Like in the proof of Proposition 1, we study four possible cases, depending on the value of δ. We
+start with the case δ < 0, corresponding to strictly disjoint increments and thus, for all i ̸= j, to
+ρi,j = 0. The corresponding cokurtosis of Lemma 2 is K− = (1 + 2ρ2G )σG  4     2
+                                                                           + 4σG + 4 so that
+
+                             K(u, δ)     = (1 + 2ρ2G )u4H σ 4 + u2H σ 2 S 2 + S 4 /4
+                                         = V (u)2 + 2ρ2G u4H σ 4 .
+
+
+
+                                                           34
+When δ = 0, the only difference with the previous case is ρ3,2 = 1. This difference leads to
+K− = (1 + 2ρ2G )σG
+                 4              2
+                   + 4(1 − ρG )σG + 4 and thus
+
+                    K(u, δ)    = (1 + 2ρ2G )u4H σ 4 + (1 − ρG )u2H σ 2 S 2 + S 4 /4
+                               = V (u)2 + 2ρ2G u4H σ 4 − ρG u2H σ 2 S 2 .
+
+When δ ∈ (0, u), we have, for all i ̸= j, ρi,j = 0 and we use the cokurtosis K+ = (1+2ρ2G )σG
+                                                                                            4    2
+                                                                                              +4σG +4
+of Lemma 2. We thus get the same result as in the case δ < 0: K(u, δ) = V (u)2 + 2ρ2G u4H σ 4 .
+Finally, when δ = u, that is when the increments are the same, we have ρG = 1, ρ2,1 = ρ4,3 = 1,
+and ρi,j = 0 for other values of (i, j) with i ̸= j. Then, K+ = 3σG
+                                                                  4      2
+                                                                    + 12σG + 8 and
+
+                        K(u, δ)   = 3u4H σ 4 + 3u2H σ 2 S 2 + S 4 /2
+                                  = V (u)2 + 2u4H σ 4 + 2u2H σ 2 S 2 + S 4 /4.
+
+
+
+
+C.2    Proof of Proposition 4
+
+Proof. Like in the proof of Proposition 2, the result on the first moment is immediate.
+Regarding the second moment, we start with the case v = 2. Following equation (22) together
+with Proposition 3, we find
+     h           i             Pk2 (n,L)−1 
+                          1
+   E Vb2 (n, L)2   = k2 (n,L)2   i=0         V (Lτ )2 + 2(Lτ )4H σ 4 + 2(Lτ )2H σ 2 S 2 + S 4 /4
+                          Pk2 (n,L)−1                                                              o
+                      +2 j=i+1         V (Lτ )2 + 2c(i − j + 1)2 (Lτ )4H σ 4 − 2c(0)(Lτ )2H σ 2 S 2
+                                       4H   4             2H   2   2   4
+                   = V (Lτ )2 + 2(Lτ ) σ +2(1−c(0))(Lτ
+                                                 k2 (n,L)
+                                                          ) σ S +S /4
+
+                            )4H σ 4 Pk2 (n,L)−2
+                     + 4(Lτ
+                        k2 (n,L)2    i=0        c(−i)2 (k2 (n, L) − 1 − i).
+
+In addition, we can bound the following positive quantity
+                                  k−2                         k−2
+                              1 X           2               1X
+                                      c(−i)   (k − 1 − i) ≤       c(−i)2 ,
+                              k 2 i=0                       k i=0
+
+which, noting that c(−k) = O(k 2H−2 ) when k → ∞ [25, Lemma 1], is O(k 4H−3 /k) = o(1/k) if
+H < 3/4, O(log(k)/k) if H = 3/4, and O(k 4H−4 ) if H > 3/4. This leads to the result displayed in
+Proposition 4 for v = 2.
+For v = 3, using equation (21), we only have to modify the values at which the function c is
+considered, compared to the case v = 2, in particular, c(0) disappears because increments are
+strictly disjoint:
+               h           i                    4H 4
+                                                             )2H σ 2 S 2 +S 4 /4
+             E Vb3 (n, L)2   = V (Lτ )2 + 2(Lτ ) σ +2(Lτ
+                                                       k3 (n,L)
+                                      )4H σ 4 Pk3 (n,L)−2                  2
+                               + 4(Lτ
+                                  k3 (n,L)2    i=0         c −i − i+1    L      (k3 (n, L) − 1 − i).
+
+Noting that |c(−i − (i + 1)/L)| < |c(−i)| for i ≥ 0, we can use the same bound as in the case v = 2
+and we thus obtain the result displayed in Proposition 4.
+For v = 1, since K(u, δ) is not a constant in δ when δ ≤ 0, we have to modify the decomposition
+of equation (23) to make a distinction between non-overlapping increments: we thus incorporate
+
+
+                                                  35
+2(k1 (n, L) − L − l pairs of increments of the type (puτ − p0 , p2uτ +lτ − puτ +lτ ), with l ≥ 0. Therefore
+        h           i                                         PL−1
+                                1
+      E Vb1 (n, L)2    = k1 (n,L) 2   k1 (n, L)K(Lτ, Lτ ) + 2 l=1 (k1 (n, L) − l)K(Lτ, (L − l)τ )
+                                Pk1 (n,L)−L                                 
+                            +2 l=0           (k1 (n, L) − L − l)K(Lτ, −lτ )
+                                           4H   4         2H   2   2   4                      2H
+                                                                                                   σ2 S 2
+                      = V (Lτ )2 + 2(Lτ ) σ +2(Lτ ) σ S +S k/4−(1−L/k
+                                                                1 (n,L)
+                                                                         1 (n,L))2c(0)(Lτ )
+
+                                4H 4 P
+                                       k1 (n,L)−L
+                        + 4(Lτ ) σ
+                           k1 (n,L)2   1−L        (k1 (n, L) − L − l)c(−l)2 .
+
+We can write the same argument as in the cases v ∈ {2, 3} to bound the sum of the c(−l)2 and
+finally, when H ∈ (0, 3/4), we can write
+                  h         i 2(Lτ )4H σ 4 − (2Lτ )2H σ 2 S 2 + S 4 /4    
+                                                                                1
+                                                                                      
+              Var V1 (n, L) =
+                    b                                                  +o               ,
+                                            k1 (n, L)                       k1 (n, L)
+thus leading to Proposition 4.
+
+
+C.3    Proof of Theorem 2
+
+Proof. The absence of bias in the case where H is known is a direct consequence of Proposition 4
+and of the fact that, according to equation (8), S 2 = 2(L′2H V (Lτ ) − L2H V (L′ τ ))/(L′2H − L2H ).
+                               2          ′          2           ′ b
+We prove the consistency of Sd2,v (n, L, L , H) and S2,v (n, L, L , HL′′ ) for v ∈ {1, 2, 3} in the same
+                                                    d
+way as we did for Theorem 1: following Proposition 4, Vbv (n, L) converges in probability toward
+V (Lτ ) because its asymptotic quadratic risk is zero; then, the continuous mapping theorem con-
+cludes.
+Regarding the convergence in distribution of Sd   2 (n, L, L′ , H) or Sd 2 (n, L, L′ , H
+                                                                                       b ′′ ), we first es-
+                                                    2,v                    2,v           L
+tablish it for Vbv (n, L). Like in the proof of Theorem 1, and noting ∆ the operator transforming
+the process in an increment of duration Lτ , the variables (∆ηiτ )i form an α-mixing sequence,
+with αn = 0 for n sufficiently large, because of Assumption 3. The sequence (∆p⋆iτ )i , also has
+an α-mixing property, which can be proved in this Gaussian case by the equivalent maximal cor-
+relation mixing, with an α dominated by the correlation [50, Theorem 2]. The variables ∆p⋆iτ
+and ∆ηiτ being independent to each other (Assumption 1) and mixing, (∆p⋆iτ , ∆ηiτ )i and thus
+((∆p⋆iτ + ∆ηiτ )2 )i are mixing sequences with a parameter α lower than the sum of the α of each
+of the two components [20, Theorem 5.1]. In other words, since αn = 0 for ∆ηiτ and n sufficiently
+large, the mixing condition of (∆p⋆iτ + ∆ηiτ )2 is the same as the one of ∆p⋆iτ or of (∆p⋆iτ )2 . As
+a consequence, a central limit theorem holds for Vbv (n, L), whatever v, exactly in the same con-
+ditions as if the ηiτ were replaced by 0, that is as soon as H < 3/4 [25, Proposition 1]. This
+asymptotic property on Vbv (n, L) also holds for vectors corresponding to various lags, such as
+(Vbv (n, L), Vbv (n, L′ ), Vbv (n, L′′ ), Vbv (n, 2L′′ ), Vbv (n, 4L′′ ))T [25, Proposition 3].
+                                                               2           ′          2           ′ b
+Finally, we conclude about the convergence in distribution of Sd
+                                                               2,v (n, L, L , H) and S2,v (n, L, L , HL′′ )
+                                                                                     d
+using the delta method. In particular, when H is known, the framework is very similar to the
+one developed in the proof of Theorem 1, except that we consider the function g : (x, y) 7→
+2(L′2H x − L2H y)/(L′2H − L2H ), whose gradient is
+                                                         ′2H 
+                                                 2          L
+                               ∇g(x, y) = ′2H                         .
+                                          L      − L2H     −L2H
+
+Finally, we get
+                        √ d                      
+                                                    d
+                            2 (n, L, L′ , H) − S 2 −→
+                         n S2,v                       N (0, γ2,v (L, L′ , H)) ,
+
+                                                    36
+with                                               h
+              γ2,v (L, L′ , H)    =            4
+                                                    L′4H ζv (L)σ2,v
+                                         (L′2H −L2H )2
+                                                                 2
+                                                                    (L) + L4H ζv (L′ )σ2,v2
+                                                                                             (L′ )
+                                                   p                                             i
+                                         −2(LL′ )2H ζv (L)ζv (L′ )σ2,v (L)σ2,v (L′ )r2,v (L, L′ ) .
+
+In the case where H is unknown, we focus on (L, L′ , L′′ ) = (1, 2, 1). Let h(x, y, z) = log2 ((z−y)/(y−
+x)). In equation (10), we have added an absolute value, which will not be required asymptotically
+for the delta method, because the limit of (Vbv (n, 4L) − Vbv (n, 2L))/(Vbv (n, 2L) − Vbv (n, L)) is strictly
+positive. We first remark that xlog y = y log x , so that 2h(x,y,z) = (z − y)/(y − x). The delta method
+will be applied to the mapping
+                                                                                     
+                   g(x, y, z) = 2 2h(x,y,z) x − 1h(x,y,z) y / 2h(x,y,z) − 1h(x,y,z)
+                              = 2(zx − y 2 )/(z − 2y + x),
+whose gradient is
+                                                            (z − y)2
+                                                                         
+                                            2        2y(y − z − x) + 2zx  ,
+                        ∇g(x, y, z) =
+                                      (z − 2y + x)2
+                                                            (x − y)2
+
+and to the vector (Vbv (n, 1), Vbv (n, 2), Vbv (n, 4))T , which is such that
+                                                              
+                                     Vbv (n, 1)            V (τ )
+                         √                                         d
+                           n  Vbv (n, 2)  −  V (2τ )  −→ N3 (0, Σ) ,                              (29)
+                                                 
+                                     Vbv (n, 4)           V (4τ )
+
+where N3 is the trivariate Gaussian distribution. The delta method directly leads to equation (11).
+
+
+
+
+D Proofs for the market model with autocorrelated trades
+
+D.1    Proof of Proposition 5
+
+Proof. The solution of equation (13) is
+                                                      Ξ
+                                               ηt⋆ = √ e−θt We2θt .
+                                                      2θ
+Noting that E[e                ηt ] = S 2 , the autocorrelation of the discrete-valued process is
+              ηt ] = 0 and Var[e
+                      corr (e
+                            ηs , ηet )   = E[sgn(ηs⋆ ηt⋆ )]
+                                         = P (We2θt We2θs > 0) − P (We2θt We2θs < 0)                    (30)
+                                         = 1 − 2P (We2θt We2θs < 0) ,
+by complementarity. For x > 0 and 0 < u < v, we have
+                                                                        
+                                                    −Wu
+                  P(Wu Wv < 0|Wu = x) = P W√vv−u          < √−x
+                                                             v−u
+                                                                 W u = x
+                                                      
+                                         = N √−x   v−u
+                                                         ,
+
+where N is the standard Gaussian cdf. Now, if x < 0, we get
+                                                                         
+                                                     −Wu
+                   P(Wu Wv < 0|Wu = x) = P W√vv−u          > √−x
+                                                              v−u
+                                                                  W u = x
+                                                       
+                                                     x
+                                         = N √v−u         .
+
+                                                         37
+                                                                           = ((v/u) − 1)−1/2 , gu
+By the law of total probability, we can thus write the following, noting α √
+           √ pdf of variance u, and applying a change of variable y = −x/ u in the first integral
+the Gaussian
+and y = x/ u in the second:
+                               R0           √        R +∞      √
+             P(Wu Wv < 0)    = −∞ N (αx/ u)gu (x)dx + 0 N (−αx/ u)gu (x)dx
+                                 R +∞
+                             = 2 0 N (−αy)g1 (y)dy
+                             = 21 + π1 arctan(−α),
+
+where we prove the last line with Lemma 1 in [36]. Using equation (30) and replacing u and v by
+e2θs and e2θt , we thus conclude that
+                                                                     
+                                               2              1
+                                   ηs , ηet ) = arctan √
+                             corr (e                                    .
+                                               π         e2θ(t−s) − 1
+
+
+
+
+D.2    Proof of Proposition 6
+
+Proof. Like in the proof of Propositions 1 and 3, K(u, δ)16/S 4 is equal to the quantity K+ when
+δ > 0 or K− when δ ≤ 0, as displayed in Lemma 2, with parameters adapted to Assumption 4:
+          2
+ 2
+σG = 4uσ
+       S 2 and correlations depending on δ.
+
+When δ ∈ (0, u], we have overlapping increments and ρG = δ/u, ρ2,1 = ρ4,3 = e−(u−δ)/λ , ρ3,1 =
+ρ4,2 = e−u/λ , ρ3,2 = e−δ/λ , and ρ4,1 = e−(2u−δ)/λ . In this case, the relevant cokurtosis in Lemma 2
+is                            
+                             2
+                     1 + 2 uδ 2 σG        1 − e−u/λ
+                                                    
+        K+ =                     4     2
+                                   + 4σG
+                   +4 1 − 2e−u/λ + e−2(u−δ)/λ + 4 uδ σG      2e−(u−δ)/λ − e−δ/λ − e−(2u−δ)/λ
+                                                         2
+                                                                                               
+
+and we finally get
+                        2
+                           
+                 1 + 2 uδ 2 u2 σ 4 + uσ 2 S 2 1 − e−u/λ
+                                                        
+ K(u, δ) =
+                   4
+               + S4 1 − 2e−u/λ + e−2(u−δ)/λ + δσ 2 S 2 2e−(u−δ)/λ − e−δ/λ − e−(2u−δ)/λ
+                                                                                      
+                                     4
+          = V (u)2 + 2δ 2 σ 4 + S4 e−2(u−δ)/λ − e−2u/λ + δσ 2 S 2 2e−(u−δ)/λ − e−δ/λ − e−(2u−δ)/λ .
+                                                                                                
+
+
+In the case of non-overlapping increments, that is for δ ≤ 0, we have ρG = 0, ρ2,1 = ρ4,3 =
+e−u/λ , ρ3,1 = ρ4,2 = e−(u−δ)/λ , ρ3,2 = eδ/λ , and ρ4,1 = e−(2u−δ)/λ . In this case, the relevant
+                                                                    2
+cokurtosis in Lemma 2 is K− = σG           1 − e−u/λ + 4 1 − e−u/λ , which more simply writes
+                                  4     2
+                                                     
+                                    + 4σG
+                    2
+  2
+ σG + 2(1 − e−u/λ ) . We thus get K(u, δ) = V (u)2 .
+
+
+D.3    Proof of Proposition 7
+
+Proof. Like in the proof of Propositions 2 and 4, the result on the first moment is immediate.
+For v = 3 and v = 2, using respectively equation (21) and equation (22), along with Proposition 6,
+the terms K(Lτ, (i − j + 1)Lτ ) or K(Lτ, (i − j + (i − j + 1))Lτ ) being all equal to K(Lτ, 0), we get
+    h         i 2δ 2 σ 4 + S 4 e−2(u−δ)/λ − e−2u/λ  + δσ 2 S 2 2e−(u−δ)/λ − e−δ/λ − e−(2u−δ)/λ 
+                            4
+ Var Vv (n, L) =
+      b                                                                                           ,
+                                                     kv (n, L)
+
+
+
+                                                 38
+with u = δ = Lτ , thus leading to
+                  h        i 2L2 τ 2 σ 4 + S 4 1 − e−2Lτ /λ  + 2Lτ σ 2 S 2 1 − e−Lτ /λ 
+                                            4
+              Var Vv (n, L) =
+                  b                                                                       ,
+                                                      kv (n, L)
+
+For v = 1, since K(u, δ) = K(u, 0) for δ ≤ 0, we can use the same decomposition as in equation (23):
+   h           i                                       PL−1
+                         1
+ E Vb1 (n, L)2   = k1 (n,L)2    k1 (n, L)K(Lτ, Lτ ) + m=1 2(k1 (n, L) − L + m)K(Lτ, mτ )
+                                                   PL−1                            
+                     + k1 (n, L)2 − k1 (n, L) − l=1 2(k1 (n, L) − l) K(Lτ, 0)
+                                                                    4                                       
+                                     1
+                                            k1 (n, L) 2L2 τ 2 σ 4 + S4 1 − e−2Lτ /λ + 2Lτ σ 2 S 2 1 − e−Lτ /λ
+                                                                                   
+                 = V (Lτ )2 + k1 (n,L)  2
+                         PL−1                         h                 4
+                     +2 m=1 (k1 (n, L) − L + m) 2m2 τ 2 σ 4 + S4 e−2Lτ /λ e2mτ /λ − 1
+                                                                                          
+
+                      +mτ σ 2 S 2 2e−(L−m)τ /λ − e−mτ /λ − e−(2L−m)τ /λ
+                                                                            
+
+                                               PL−1                    PL−1
+Subtracting V (Lτ )2 and noting that m=1 exm = fL (x) and m=1 mexm = fL′ (x), we get the
+variance of Vb1 (n, L):
+     h          i                                   4
+                            1
+                                     2L2 τ 2 σ 4 + S4 1 − e−2Lτ /λ + 2Lτ σ 2 S 2 1 − e−Lτ /λ
+                                                                                            
+ Var Vb1 (n, L) = k1 (n,L)
+                                     PL−1              4      PL−1
+                        +4τ 2 σ 4 m=1 m2 + S2 e−2Lτ /λ m=1 e2mτ /λ − 1
+                                                                                  
+                                      PL−1                                                               
+                        +2τ σ 2 S 2 m=1 m 2e−(L−m)τ /λ − e−mτ /λ − e−(2L−m)τ /λ + O k1 (n,L)          1
+                                                                                                          2
+                                                    4
+                            1
+                                     2L2 τ 2 σ 4 + S4 1 − e−2Lτ /λ + 2Lτ σ 2 S 2 1 − e−Lτ /λ
+                                                                                            
+                    = k1 (n,L)
+                                                            4
+                        + 23 τ 2 σ 4 (L − 1)L(2L − 1) + S2 e−2Lτ /λ fL 2τ
+                                                                                      
+                                                                           λ −L+1                    
+                        +2τ σ 2 S 2 2e−Lτ /λ fL′ λτ − fL′ − λτ − e−2Lτ /λ fL′ λτ                1
+                                                                                  
+                                                                                        + O k1 (n,L)2   .
+
+Noting that k1 (n, L) = n − L, we get the expected result.
+
+
+D.4    Proof of Theorem 3
+
+Proof. The absence of bias in the case where λ is known is a direct consequence of Proposition 7
+and of equation (14).
+                                                                                ′′
+                               2           ′          2           ′ d   L′′ )1/L ) for v ∈ {1, 2, 3} in the
+We prove the consistency of Sd 3,v (n, L, L , ρ) and S3,v (n, L, L , (ρ
+                                                     d
+same way as we did for Theorem 1: following Proposition 7, Vbv (n, L) converges in probability
+toward V (Lτ ) because its asymptotic quadratic risk is zero; then, the continuous mapping theorem
+concludes.
+Regarding the convergence in distribution, since the sequence of observed prices is α-mixing, with
+αn exponentially decaying, we can apply the central limit theorem [18, Theorem 27.4], with an
+expression similar to equation (24) for the vector (Vbv (n, L), Vbv (n, L′ ))T . Our estimator of S 2 , in
+the case where ρ is known, is obtained with a function
+
+                                                        2(L′ x − Ly)
+                                  g : (x, y) 7→
+                                                  L′ (1 − ρL ) − L(1 − ρL′ )
+
+applied to (Vbv (n, L), Vbv (n, L′ )). This function g is the same as the one introduced in the proof of
+                                                                  ′
+Theorem 1, up to the factor (L′ − L)/(L′ (1 − ρL ) − L(1 − ρL )). Therefore, obtaining γ3,v (L, L′ , ρ)
+from the expression of γ1,v (L, L′ ) is straightforward. This proves equation (18).
+
+
+                                                       39
+When ρ > 0 is unknown, we can write, for n large enough, the estimator of equation (17) as
+Sd2
+  3,v (n, L) = h(Vv (n, L), Vv (n, 2L), Vv (n, 4L)), where h is defined in equation (20) and omit the
+                 b          b           b
+absolute values introduced in equation (17). Once again, starting from the multivariate central
+limit theorem of the vector (Vbv (n, L), Vbv (n, 2L), Vbv (n, 4L))T , as in equation (29), we can apply the
+delta method for the function h, leading to the result displayed in Theorem 3.
+
+
+
+
+                                                    40
+

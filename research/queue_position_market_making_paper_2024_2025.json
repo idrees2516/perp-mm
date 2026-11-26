@@ -1,0 +1,56 @@
+[
+  {
+    "url": "https://arxiv.org",
+    "name": "Navigating the Fill Probability vs. Post-Fill Returns Trade-Off",
+    "snippet": "Nov 23, 2025 — The fill probability/subsequent return trade-off means that the trader may inadvertently submit orders to the shorter of the bid and ask queues ... Read more",
+    "host_name": "arxiv.org",
+    "rank": 0,
+    "date": "Nov 23, 2025",
+    "favicon": ""
+  },
+  {
+    "url": "https://ink.library.smu.edu.sg",
+    "name": "Queuing uncertainty of limit orders",
+    "snippet": "by BZ YUESHEN · 2025 · Cited by 5 — This paper studies the liquidity provision in limit order markets , the most prevalent market structures of finan- cial securities trading. The ... Read more 22 pages",
+    "host_name": "ink.library.smu.edu.sg",
+    "rank": 1,
+    "date": "",
+    "favicon": ""
+  },
+  {
+    "url": "https://hftbacktest.readthedocs.io",
+    "name": "Queue-Based Market Making in Large Tick Size Assets",
+    "snippet": "The significance of queue position is well-known in microstructure trading, particularly in assets with large tick sizes. This is because larger tick assets ... Read more",
+    "host_name": "hftbacktest.readthedocs.io",
+    "rank": 2,
+    "date": "",
+    "favicon": ""
+  },
+  {
+    "url": "https://www.mdpi.com",
+    "name": "Dynamic Modeling of Limit Order Book and Market Maker",
+    "snippet": "by F Xie · 2025 · Cited by 1 — Based on Markov queue theory, this paper proposes the dynamic model of the limit order and the optimal strategy of the market maker. The model uses a state ... Read more",
+    "host_name": "www.mdpi.com",
+    "rank": 3,
+    "date": "",
+    "favicon": ""
+  },
+  {
+    "url": "https://www.transacted.io",
+    "name": "Market Making Strategies Explained",
+    "snippet": "Sep 22, 2022 — Alternatively, a market maker could place their orders further into the LOB queue (lower bid and higher ask). This strategy, known as ask/bid-, ... Read more",
+    "host_name": "www.transacted.io",
+    "rank": 4,
+    "date": "Sep 22, 2022",
+    "favicon": ""
+  },
+  {
+    "url": "https://business.columbia.edu",
+    "name": "A model for queue position valuation in a limit order book",
+    "snippet": "Jan 1, 2017 — Our model offers predictions of order value at different positions in the queue as a function of market primitives, and can be empirically ... Read more",
+    "host_name": "business.columbia.edu",
+    "rank": 5,
+    "date": "Jan 1, 2017",
+    "favicon": ""
+  }
+]

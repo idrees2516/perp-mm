@@ -1,0 +1,2005 @@
+                                                            Optimal Liquidation of Perpetual Contracts
+
+                                                                   Ryan Donnellya , Junhan Linb , Matthew Lorigc
+
+                                                                         a
+                                                                             King’s College London, United Kingdom
+
+                                                                         b
+                                                                             King’s College London, United Kingdom
+
+                                                                             c
+                                                                                 University of Washington, Seattle, WA
+arXiv:2601.10812v1 [q-fin.MF] 15 Jan 2026
+
+
+
+
+                                            Abstract
+
+
+                                            An agent holds a position in a perpetual contract with payoff function ψ and attempts to
+                                            liquidate the position while managing transaction costs, inventory risk, and funding rate pay-
+                                            ments. By solving the agent’s stochastic control problem we obtain a closed-form expression
+                                            for the optimal trading strategy when the payoff function is given by ψ(s) = s. When the
+                                            payoff function is non-linear we provide approximations to the optimal strategy which apply
+                                            when the funding rate parameter is small or when the length of the trading interval is small.
+                                            We further prove that when ψ is non-linear, the short time approximation can be written
+                                            in terms of the closed-form trading strategy corresponding to the case of the ideneity payoff
+                                            function.
+                                            Keywords: algorithmic trading, price impact, perpetual contract
+
+
+
+                                            1. Introduction
+
+
+                                            In this paper we investigate how an agent optimally liquidates a position in a perpetual
+                                            contract before some fixed maturity date. The challenge facing the agent is to determine the
+                                            optimal trading strategy whilst her trades are subject to market impact, risk associated with
+                                            price changes of the inventory she is holding, and the cashflow payments which are made
+                                            between parties that have a non-zero position in the perpetual contract.
+
+                                            Our model captures two distinct components to market impact: temporary price impact,
+                                            which refers to the immediate effect on the transaction price as a trade consumes liquidity
+
+                                                Email addresses: ryan.f.donnelly@kcl.ac.uk (Ryan Donnelly), junhan.1.lin@kcl.ac.uk (Junhan
+                                            Lin), mlorig@uw.edu (Matthew Lorig)
+
+
+                                                                                                  1
+and penetrates through the available orders in the limit order book (LOB), and permanent
+price impact, which constitutes a long lasting persistent shift in the asset’s mid-price that
+subsequently affects the transaction prices of all future trades. Previous research on LOB
+structures and market impact can be found in for example Eisler et al. (2012), Cont et al.
+(2014), and Xu et al. (2018). Our research bridges the literature on perpetual contracts with
+that of the optimal execution problem. Liquidation of large inventory with market impacts
+has developed from the early models of Bertsimas and Lo (1998) and Almgren and Chriss
+(2001) to more recent contributions such as Cartea and Jaimungal (2016), Horst et al. (2022),
+and Fouque et al. (2022).
+
+A perpetual contract (sometimes referred to as a perpetual future or perpetual swap) is a
+financial derivative that gives exposure to an underlying asset without owning the asset itself.
+This exposure occurs through the exchange of cash flows over time between the long and short
+positions. The magnitude and direction of this cash flow, called the funding rate, depends
+on the price of the underlying asset and the price of the perpetual contract itself. Perpet-
+ual contracts are traded extremely actively in cryptocurrency markets, with daily turnovers
+measured in the billions of USD, so transaction costs and market impact are economically
+significant. Hence, optimal trading of perpetual contracts is crucial for agents who seek to
+liquidate their large positions. Trading decisions must balance immediate market impact
+costs, long-lasting price impact, ongoing funding payments, inventory risk control as well as
+a terminal liquidation penalty.
+
+Previous work which studies perpetual contracts has largely been related to pricing and hedg-
+ing. In Angeris et al. (2023), model-free expressions for the funding rate together with repli-
+cation strategies are derived. In Ackerer et al. (2025) the authors derive no-arbitrage pricing
+formulas for several types of perpetual contracts including linear, inverse, and quanto con-
+tracts. Along similar lines, He et al. (2022) and Dai et al. (2025) introduce no-arbitrage
+bounds for perpetual contract prices, the former including the effects of transaction costs and
+the latter further incorporating the popular clamping function on the funding mechanism.
+Most of the existing research regarding perpetual contracts focuses on pricing and hedging
+with little work having been conducted in the context of optimal liquidation.
+
+In this work we divide the analysis into two sections, one in which the funding rate depends
+linearly on the spot price, and one where the exposure is an arbitrary function.1 When the
+funding rate is a linear function of spot, we classify the agent’s value function in terms of the
+solution to a system of ordinary differential equations (ODEs) (Proposition 1) and solve for
+
+   1
+    A perpetual contract with non-linear dependence of the funding rate is often called an everlasting option,
+see Bankman-Fried and White (2021).
+
+
+                                                      2
+the optimal trading strategy in closed form (Theorem 2). The explicit form of the solution
+allows us to see directly how the trading strategy depends on remaining inventory and the
+current funding rate. When the payoff function is non-linear we derive multiple trading
+strategies which are asymptotically optimal with respect to certain model parameters. The
+first applies when the funding rate parameter is small and we observe that this approximation
+arises from a perturbation of the Almgren–Chriss optimal strategy (Theorem 6). The next
+two approximations (Theorem 8 and Theorem 9) apply when the time horizon is short, and
+we demonstrate the effectiveness of these strategies compared to the Almgren-Chriss strategy
+for different payoff functions.
+
+The remainder of the paper is structured as follows. In Section 2 we propose a trading model
+for the perpetual contract and formulate an optimal stochastic control problem faced by the
+agent. In Section 3 we obtain an optimal trading strategy in closed form when the payoff
+function is the identity function and conduct some analysis of the optimal strategy. In Section
+4 we consider an arbitrary payoff function and compute various approximations to the optimal
+strategy when the funding rate parameter or the length of trading interval are small. We also
+compare the performances of different approximations which applicable for short maturity
+through simulations. Section 5 concludes, and longer proofs are deferred to the appendix.
+
+
+
+2. Model
+
+
+2.1. Dynamics
+
+In this section we outline the dynamics of the assets involved in the trading problem which
+will include price impact effects. Additionally we describe the dynamics of the inventory and
+cash processes of the agent. Let T > 0 be finite and represent the length of the trading
+horizon so that all processes are defined on [0, T ]. We denote by S = (St )t∈[0,T ] the value of
+the underlying spot price which will determine the funding rate of the perpetual contract.
+We denote by P ν = (Ptν )t∈[0,T ] the (controlled) midprice of the perpetual contract which can
+be directly traded by the agent and which is subject to price impact effects of trading. We
+let Qν = (Qνt )t∈[0,T ] denote the (controlled) inventory that the agent holds in the perpetual
+contract, and the control ν = (νt )t∈[0,T ] represents the rate at which the agent trades (positive
+and negative values of νt represent buying and selling of the perpetual contract, respectively).
+The dynamics of the controlled inventory are
+                                                    Z t
+                                         ν
+                                       Qt = Q0 +        νu du ,                                 (1)
+                                                    0
+
+
+
+
+                                                3
+for some given initial inventory Q0 ∈ R. The spot and perpetual prices are given by
+                                         Z t
+                               St = S0 +      σ dWuS ,                                                (2)
+                                         Z0 t           Z t
+                                ν
+                              Pt = P0 +       b νu du +     η dWuP ,                                  (3)
+                                                 0              0
+
+for given initial prices S0 , P0 ∈ R, where W S = (WtS )t∈[0,T ] and W P = (WtP )t∈[0,T ] are Brow-
+nian motions with constant correlation ρ ∈ (−1, 1). The term b νu with b ≥ 0 constant
+represents a permanent price impact effect due to the agent’s trading of the perpetual con-
+tract. These trades will also incur a temporary price impact which is modeled by setting the
+transaction price process of trades equal to Pbν = (Pbtν )t∈[0,T ] which is given by
+
+                                              Pbtν = Ptν + k νt ,                                     (4)
+
+for k > 0 a constant. This transaction price represents the price that the agent pays (receives)
+per unit of the perpetual contract when buying (selling) at rate νt . Trading at a faster rate
+means the agent engages in transactions at less favourable prices compared to a slower rate.
+Further discussion of permanent and temporary price impact can be found in Cartea et al.
+(2015).
+
+The cash holdings of the agent are affected by the agent’s own trades as well as the funding
+rate. We assume that the funding rate, equal to β (Ptν − ψ(St )), is paid continuously by
+the long side of the contract to the short side, where β > 0 is a constant and ψ : R → R,
+referred to as the payoff function, is continuous.2 We denote the agent’s cash process by
+X ν = (Xtν )t∈[0,T ] and set it equal to
+                                        Z t
+                          Xtν = X0 −          Pbuν νu + β Qνu (Puν − ψ(Su )) du ,                     (5)
+                                         0
+
+for a given initial cash value X0 ∈ R. In many perpetual contracts, the funding rate is further
+modified by a clamping function so that the associated cash flows never exceeds some value
+in either the positive or negative direction. We do not consider this added complexity for
+tractability reasons.
+
+Throughout this work we employ the complete filtered probability space (Ω, P, (Ft )t∈[0,T ] )
+where (Ft )t∈[0,T ] is the standard augmentation of the natural filtration generated by (W S , W P ).
+
+   2
+    The most common payoff function is the identity. When the payoff function is non-linear the perpetual
+contract is sometimes referred to as an everlasting option, see Bankman-Fried and White (2021) and Ackerer
+et al. (2025).
+
+
+
+                                                      4
+2.2. Performance Criterion
+
+The agent wishes to maximize the expected value of her terminal wealth subject to an in-
+ventory risk control and liquidation penalty. When trading according to the strategy ν, her
+performance is given by
+                                                                    Z T         
+               ν                             ν    ν   ν      ν             ν 2
+             H (t, x, q, p, s) = Et,x,q,p,s XT + QT (PT − α QT ) − ϕ     (Qu ) du ,     (6)
+                                                                            t
+
+where Et,x,q,p,s [·] represents expectation conditional on Xtν = x, Qνt = q, Ptν = p and St = s.
+The term XTν is the value in her cash account at time T and QνT PTν is the mark to market
+value of her remaining inventory. The term α (QνT )2 with α > 0 constant represents a penalty
+of having to liquidate her remaining inventory. Finally, ϕ ≥ 0 acts as a risk control term
+which penalizes holding large amounts of inventory for long periods of time.
+
+The agent’s value function is given by
+
+                             H(t, x, q, p, s) = sup H ν (t, x, q, p, s) ,                   (7)
+                                                 ν∈A
+
+where the set of admissible trading strategies is
+                                                         Z T         
+                                                                2
+                 A = ν : ν is (Ft )t∈[0,T ] -adapted and E     νt dt < ∞ .                  (8)
+                                                                  0
+
+
+
+The control problem posed in (7) has the associated Hamilton-Jacobi-Bellman (HJB) partial
+differential equation (PDE):
+
+            ∂t H + sup {Lν H} − ϕ q 2 = 0 ,        H (T, x, q, p, s) = x + q (p − α q) ,    (9)
+                    ν
+
+where the operator Lν is given by
+                                    
+                                                          1         1
+  L = − (p + k ν) ν + β q (p − ψ (s)) ∂x + ν ∂q + b ν ∂p + σ 2 ∂ss + η 2 ∂pp + ρ σ η ∂sp .
+   ν
+                                                          2         2
+                                                                                       (10)
+
+
+3. Identity Payoff Function
+
+
+In this section we consider the special case of payoff function ψ(s) = s and derive the optimal
+trading strategy in closed form. To this end, it is convenient to introduce the process Z =
+(Ztν )t∈[0,T ] defined by Ztν = Ptν − St along with an associated state variable z = p − s.
+Additionally, we assume 2 α > b which ensures that solutions to ODEs appearing in subsequent
+results do not blow up.
+
+                                                  5
+Proposition 1 (Value Function for Identity Payoff Function). Suppose ψ(s) = s and
+define the constant Σ by Σ2 = σ 2 + η 2 − 2 ρ σ η. Suppose the functions h0 , h1 , h2 , and h3
+satisfy the system of ODEs
+
+                                                   h′0 + Σ2 h2 = 0 ,          h0 (T ) = 0 ,
+                                                          2
+                         ′         1
+                       h1 − ϕ +          b (1 + h3 ) + 2 h1 = 0 ,             h1 (T ) = −α ,
+                                  4k                                                           (11)
+                                             1
+                                     h′2 +     (2 b h2 + h3 )2 = 0 ,          h2 (T ) = 0 ,
+                                            4k
+                        1
+             h′3 − β +     (b (1 + h3 ) + 2 h1 ) (2 b h2 + h3 ) = 0 ,         h3 (T ) = 0 .
+                       2k
+Then the solution to (9) is
+
+                      H(t, x, q, p, s) = x + q p + h(t, q, p − s) ,                            (12)
+
+                           h(t, q, z) = h0 (t) + h1 (t) q 2 + h2 (t) z 2 + h3 (t) q z .        (13)
+
+
+Proof Assuming (11) holds, (12) can be seen to solve the HJB equation (9) by direct substi-
+tution.
+
+
+The form of the value function in (12) shows that a dimensional reduction occurs. The excess
+value function of the agent, h, only depends on the two variables p and s through their
+difference. At the time of writing, we are unable to solve the system of ODEs (11) in closed
+form, even through the application of symbolic computer algebra systems. However, we are
+able to compute the optimal trading strategy in closed-form which appears in Theorem 2.
+This allows us to write the solution to (11) in terms of definite integrals of known functions
+which can be easily computed numerically.
+
+
+Theorem 2 (Optimal Trading Strategy for Identity Payoff Function). Suppose ψ(s) =
+s. Then the optimal trading speed in feedback form is given by
+                                                                           
+                ∗                1                    1
+               ν (t, q, p, s) =      (ξ(t) + π(t)) q + (ξ(t) − π(t)) (p − s) ,                 (14)
+                                4k                    b
+where the function ξ and π are given by
+                                C e−2 ω (T −t) − 1
+                       ξ(t) = a                    ,                                           (15)
+                                C e−2 ω (T −t) + 1
+                                4 k ϕ (Ce−ω (T −t) + 1) (1 − e−ω (T −t) )
+                       π(t) = −
+                                          a (C e−2 ω (T −t) + 1)
+                                                                                               (16)
+                                               e−ω (T −t)
+                                       +                      (C + 1) (b − 2 α) ,
+                                           C e−2 ω (T −t) + 1
+
+                                                     6
+where
+                         p                          a + b − 2α             a
+                   a=2    k (b β + ϕ) ,       C=               ,     ω=      .                (17)
+                                                    a − b + 2α            2k
+
+Moreover, the solution provided in (12) is indeed the value function as defined in (7).
+
+
+Proof For a proof see Appendix A.
+
+
+The optimal trading strategy (14) in Theorem 2 shows how the trading speed is affected by
+the remaining inventory q and (scaled) funding rate z = p − s at time t. By noting that
+ξ(t) < 0 for all t and inspecting the ODEs for the functions f and g introduced in the proof
+of Theorem 2, we see that the coefficients of q and z = p − s in (14) are negative for all
+t ∈ [0, T ). A negative coefficient on q is typical for optimal liquidation problems when the
+unaffected price of the traded asset (given by (3)) is a martingale and when impact effects do
+not outweigh the terminal penalty (ensured by the assumption 2 α > b). This is a result of
+the agent’s desire to minimize the risk associated with holding inventory through time and
+the penalty associated with terminal inventory holdings. A negative coefficient on z = p − s
+(except at t = T where the coefficient is zero) is due to the agent’s desire to decrease the
+cost of paying the funding rate in a long position or to increase the profit from receiving the
+funding rate in a short position.
+
+In Figure 1 we plot the (normalized) density of the inventory process for each value of t along
+with the optimal Almgren-Chriss inventory liquidation path which assumes there is no funding
+rate. This is done for three different values of the initial funding rate which are positive, zero,
+and negative in the left, middle, and right panels, respectively. Note that when the initial
+funding rate is zero (middle panel) the agent behaves similar to the Almgren-Chriss strategy
+on average when early in the trading period, but then ends up holding higher inventory on
+average before finally speeding up liquidation towards the end of the trading period. This is
+due to the impact effects of the agents trades on the perpetual price and the resulting change
+in the funding rate. When the funding rate is zero, the agent is not rewarded or penalized for
+holding inventory and so she liquidates as normal. Once their initial liquidating trades have
+impacted the price, the funding rate will tend to be negative and the agent is rewarded by
+holding positive inventory. Subsequently, when there is little time left until the agent must
+liquidate, she speeds up her trading because there is little benefit left in receiving the funding
+rate and she wishes to avoid the terminal liquidation penalty.
+
+In the following proposition we show that when the effect of temporary impact is small, the
+agent attempts to maintain a relationship between her inventory and the funding rate.
+
+                                                7
+Figure 1: Cross sectional density plots of inventory when trading according to the optimal strategy given in
+(14). The thick dotted curve shows the Almgren-Chriss liquidation strategy. Thin curves represent the 5th
+and 95th percentile and the mean. In each panel, the initial spot price is S0 = 100, but the initial perpetual
+price is P0 = 101 (left), P0 = 100 (middle), and P0 = 99 (right). Parameter values are T = 1, k = 0.1, b = 0.1,
+α = 100, ϕ = 0.5, β = 5, σ = 1, η = 1, ρ = 0.3.
+
+
+Proposition 3. Let ν ∗ be the optimal trading strategy for the identity payoff function given
+in (14). Define a stochastic process A = (At )t∈[0,T ] by
+
+                                                            ∗         ∗
+                                      At = (b β + 2 ϕ) Qνt + β Ztν .                                      (18)
+
+Then the following limit holds
+                                               Z T      
+                                                     2
+                                          lim E     At dt = 0 .                                           (19)
+                                          k→0      0
+
+
+
+Proof For a proof see Appendix A.
+
+
+Proposition 3 gives a rule of thumb that the agent can follow if the market state would not
+result in significant costs due to trading. Namely, she should trade in such a way that she
+maintains the process A defined in (18) to be close to zero. This is similar to other results in
+portfolio optimization or algorithmic trading in which there is an optimal long-term inventory
+position which balances risk and return (see for example Cartea et al. (2020)). However, after
+observing the funding rate it is not a direct task of computing the desired inventory which
+is a multiple of Zt and submitting the appropriate trade which attains that inventory value,
+because the trade itself impacts the value of the funding rate.
+
+                                                                              ∗
+In Figure 2 we show a sample path of the processes A and Qν for several values of the
+temporary price impact parameter k. Note that as k decreases the whole path of A tends to
+
+                                                       8
+          20                                                 10
+
+                                                              8
+          10
+                                                              6
+
+                                                              4
+           0
+                                                              2
+
+         -10                                                  0
+
+                                                              -2
+         -20
+               0    1      2       3      4       5                0   1       2     3       4      5
+
+
+
+
+Figure 2: Sample paths of the process A defined in Proposition 3 (left panel) and inventory (right panel) for
+various values of temporary price impact parameter k. Other parameter values are T = 5, b = 0.1, α = 100,
+ϕ = 0.5, β = 5, σ = 1, η = 1, ρ = 0.3.
+
+
+become zero (except at times t = 0 and t = T ). Indeed, Figure 3 shows the cross sectional
+density of A for three values of k which shows this convergence. The right panel of Figure 2
+shows that for moderate values of temporary price impact the inventory tends to “chase” the
+value which is optimal for small impact, but for large values of impact this is too costly to
+perform.
+
+
+
+4. Arbitrary Payoff Function
+
+
+In this section we consider the payoff function ψ to be arbitrary with some mild technical
+restrictions given below. The associated HJB equation (9) no longer admits the dimensional
+reduction which appears in (12), but we still apply the excess value ansatz which takes the
+form
+
+                            Hψ (t, x, q, p, s; β) = x + q p + hψ (t, q, p, s; β) ,                      (20)
+
+where we have emphasized that the value function depends on the payoff function ψ and
+funding parameter β. By substitution in (9) the excess value function hψ satisfies
+                                                           
+                     1
+             ∂t hψ +    σ ∂ss hψ + η ∂pp hψ + 2 ρ σ η ∂sp hψ − ϕ q 2
+                          2         2
+                     2
+                                                                                 (21)
+                                            2
+                −β q (p − ψ(s)) + sup −k v + (∂q hψ + b (q + ∂p hψ )) ν = 0 ,
+                                          ν
+
+
+
+
+                                                      9
+Figure 3: Cross sectional density plots of the process A defined in Proposition 3. The temporary price impact
+parameter in each panel is k = 2 · 10−1 (left), k = 2 · 10−3 (middle), k = 2 · 10−5 (right). Other parameter
+values are T = 5, b = 0.1, α = 100, ϕ = 0.5, β = 5, σ = 1, η = 1, ρ = 0.3.
+
+
+with terminal condition hψ (T, q, p, s; β) = −α q 2 . The supremum in equation (21) is attained
+at
+                                                                
+                                ∗      1
+                               ν =         ∂q hψ + b (q + ∂p hψ ) ,                        (22)
+                                      2k
+
+which upon substitution into (21) gives
+                                                           
+                     1
+             ∂t hψ +      2          2
+                        σ ∂ss hψ + η ∂pp hψ + 2 ρ σ η ∂sp hψ − ϕ q 2
+                     2
+                                                                        2                             (23)
+                                               1
+                            −β q (p − ψ(s)) +      ∂q hψ + b (q + ∂p hψ ) = 0 .
+                                              4k
+
+
+In order to prove the validity of the expansion given below, we make the following technical
+assumptions.
+
+Assumption 4.          i) ψ ∈ C 4 (R) with all derivatives bounded.
+ ii) Given initial states x, q, p and s, there exist positive constants ϵ∗ , β ∗ , and K that satisfy
+     the following uniform boundedness condition: for every ϵ ∈ (0, ϵ∗ ) and β ∈ (0, β ∗ ) if ν is
+     an admissible control such that
+
+                               Hψν (0, x, q, p, s; β) + ϵ ≥ Hψ (0, x, q, p, s; β) ,
+
+     then for every t ∈ [0, T ]
+
+                                                E[(Qνt )2 ] ≤ K .
+
+                                                     10
+Part i) of Assumption 4 is made for technical convenience in proving the asymptotic conver-
+gence of our proposed strategies and can likely be weakened to include more payoff functions,
+but we want to focus on the derivation and interpretation of such strategies rather than clas-
+sifying their effectiveness in full generality. Likewise, part ii) of Assumption 4 is a technical
+assumption which assists in the proofs of our convergence results. The interpretation of this
+assumption is that the underlying processes satisfy a type of uniform boundedness condition
+with respect to the control when controls are restricted to being close to optimal. Similar
+assumptions about boundedness and regularity are made in other works that derive approxi-
+mations to optimal trading strategies such as in Ekren and Muhle-Karbe (2019) and Cartea
+et al. (2020). This assumption implies a similar boundedness condition for Ptν because price
+impact is linear, and St satisfies is trivially because it does not depend on the control.
+
+The following theorem gives an approximation of the value function which has an error that
+vanishes to second order with respect to the funding rate parameter β.
+
+
+
+Theorem 5 (Asymptotic Approximation of Value Function). The excess value func-
+tion hψ admits the following approximation:
+i) Expansion:
+
+                hψ (t, q, p, s; β) = b
+                                     hψ (t, q, p, s; β) + R(t, q, p, s; β) ,                     (24)
+
+                hψ (t, q, p, s; β) = h0 (t, q) + β h1,ψ (t, q, p, s) + β 2 h2,ψ (t, q, p, s) ,
+                b                                                                                (25)
+
+such that
+
+                                             1
+                                       lim       R(t, q, p, s; β) = 0,                           (26)
+                                       β↓0 β 2
+
+
+
+
+ii) Zero and First Order Terms: The functions h0 and h1,ψ may be taken as
+
+                                h0 (t, q) = γ(t) q 2 ,                                           (27)
+
+                        h1,ψ (t, q, p, s) = γ0,ψ (t, s) q + γ1 (t) q p + γ2 (t) q 2 ,            (28)
+
+
+
+
+                                                      11
+where the functions γ, γ0,ψ , γ1 and γ2 are given as
+                   aCe e−2 ωe (T −t) − 1 b
+                                         − ,
+                   e
+          γ(t) =                                                                                                   (29)
+                   2Ce e−2 ωe (T −t) + 1 2
+                   Z T e −eω (T −u)
+                       Ce             + eωe (T −u)
+   γ0,ψ (t, s) =                                  E[ψ(Su )|St = s] du ,                                            (30)
+                    t e e−eω (T −t) + eωe (T −t)
+                      C
+                   e e−eω (T −t) + 1) (e−eω (T −t) − 1)
+                  (C
+         γ1 (t) =                                       ,                                                          (31)
+                        ω
+                        e (C e e−2 ωe (T −t) + 1)
+                      −b e−2 ωe (T −t)
+                                              
+         γ2 (t) =                               4ωeC                    e (1 − eωe (T −t) )
+                                                    e (T − t) − 2 (1 − C)
+                  2ω  e e−2 ωe (T −t) + 1)2
+                   e (C
+                                                                                                                  (32)
+                             e2                −e
+                                                ω (T −t)             e (T −t)
+                                                                    2ω             e2          −2 ω
+                                                                                                  e (T −t)
+                        + 2(C − C)
+                                e (1 − e                   ) + (1 − e           ) − C (1 − e                 ) ,
+
+where
+                                   p                a + b − 2α
+                                                  e=e                                   ea
+                            a=2     kϕ,           C            ,                 ω
+                                                                                 e=        .                       (33)
+                                                    a − b + 2α
+                            e
+                                                    e                                   2k
+iii) Second Order Terms: The function h2,ψ may be taken as
+
+        h2,ψ (t, q, p, s) = λ0 (t, s) + λ1 (t, s) q + λ2 (t) q 2 + λ3 (t)q p + λ4 (t, s) p + λ5 (t) p2 ,           (34)
+
+where λ0 has at most quadratic growth in s, and λ1 and λ4 have at most linear growth in s.
+
+
+Proof For a proof see Appendix B.
+
+
+With an approximation to the value function in hand through Theorem 5, one can substitute
+this approximation into the candidate feedback control (22), which is well defined because
+it is continuously differentiable, and collect terms according to powers of β. The following
+theorem indicates the result of the computation and shows that truncating after terms of
+order greater than one in β results in performance which is accurate to second order.
+
+
+Theorem 6 (Asymptotic Approximation of Optimal Trading Speed). Let νb be a feed-
+back control given by
+
+                                  νb(t, q, p, s; β) = ν0 (t, q) + β ν1 (t, q, p, s) ,                              (35)
+
+with
+                                       1
+                         ν0 (t, q) =     (b + 2 γ(t)) q ,                                                          (36)
+                                      2k                                                
+                                       1                                               
+                    ν1 (t, q, p, s) =      γ0,ψ (t, s) + γ1 (t) p + 2 γ2 (t) + b γ1 (t) q .                        (37)
+                                      2k
+
+                                                            12
+                                   
+Then νbt = νb t, Qtνb, Ptνb, St ; β is an admissible control. Defining hψνb by the relation
+
+                           Hψνb (t, x, q, p, s; β) = x + q p + hνψb (t, q, p, s; β) ,                 (38)
+
+νb is asymptotically optimal to second order with respect to β. Specifically
+
+                                 hψ (t, q, p, s; β) − hνψb (t, q, p, s; β)
+                              lim                                          = 0.                       (39)
+                             β→0                   β2
+
+
+Proof For the proof see Appendix B.
+
+
+Inspection of the strategy in (35) and comparison to other results in optimal execution give
+an interpretation for its structure. The term ν0 (t, q) representing the order zero contribution
+is the Almgren-Chriss strategy, which is to be expected since we are considering an expansion
+with respect to the funding parameter β. The first order correction contains two contributions.
+The first is 21k (γ0,ψ (t, s) + γ1 (t) p) which satisfies
+                                           Z T e −eω (T −u)
+        1                             1        Ce            + eωe (T −u)
+          γ0,ψ (t, s) + γ1 (t) p = −                                      E[p − ψ(Su )|St = s] du .
+       2k                            2k     t  e e−eω (T −t) + eωe (T −t)
+                                               C
+This has an analogous form to execution strategies with an alpha signal, where the signal
+here is the quantity p − ψ(s) (see for example Cartea and Jaimungal (2016) and Neuman and
+Voß (2022)). The remaining term 21k 2 γ2 (t) + b γ1 (t) q represents how the agent unwinds
+                                                       
+
+the additional inventory which is acquired by taking advantage of the signal p − ψ(s).
+
+In a similar vein to Theorem 5, the following result gives an approximation of the value
+function when the time remaining until maturity is small.
+
+
+
+Theorem 7 (Asymptotic Approximation of Value Function). The excess value func-
+tion hψ admits the following approximation:
+
+              hψ (t, q, p, s; T ) = e
+                                    hψ (t, q, p, s; T ) + R(t,
+                                                          e q, p, s; T ) ,                            (40)
+
+              hψ (t, q, p, s; T ) = e
+              e                                      h1,ψ (q, p, s) + (T − t)2 e
+                                    h0 (q) + (T − t) e                         h2,ψ (q, p, s) ,       (41)
+
+such that
+
+                                              1 e
+                                       lim       R(t, q, p, s; T ) = 0,                               (42)
+                                        T ↓0 T 2
+
+
+
+
+                                                      13
+                   h0 , e
+where the function e    h1,ψ and e
+                                 h2,ψ are given as
+
+        h0 (q) = −α q 2 ,
+        e                                                                                 (43)
+                    (b − 2α)2
+                                
+ h1,ψ (q, p, s) =
+ e                            − ϕ q 2 − β (p − ψ(s)) q,                                   (44)
+                       4k
+                  b − 2 α (b − 2 α)2
+                                                                                      
+                                                   2    β     b − 2α               2 ′′′
+ h2,ψ (q, p, s) =
+ e                                   − 2ϕ − bβ q +          −        (p − ψ(s)) + σ ψ (s) q.
+                    4k        2k                        4        k
+                                                                                              (45)
+
+
+Proof For a proof see Appendix B.
+
+
+Using a similar process to computing a trading strategy which is approximately optimal as
+in Theorem 6, the approximation to the value function can be substituted into the candi-
+date feedback control (22). The following theorem shows that by truncating the resulting
+expression after the terms which are linear with respect to T , the control obtained yields
+performance which is accurate to second order.
+
+
+Theorem 8 (Asymptotic Approximation of Optimal Trading Speed). Let νe be a feed-
+back control given by
+
+                             νe(t, q, p, s; T ) = νe0 (q) + (T − t) νe1 (q, p, s) ,           (46)
+
+with
+                                      1
+                        νe0 (q) =       (b q + ∂q e
+                                                  h0 )
+                                     2k
+                                       2α − b
+                                  =−           q,
+                                        2k
+                                      1
+               νe1 (t, q, p, s) =       (∂q e
+                                            h1,ψ + b ∂peh1,ψ )
+                                     2k
+                                      1 (2 α − b)2
+                                                                    
+                                                                         β
+                                  =                    − (b β + 2 ϕ) q −    (p − ψ(s)) .
+                                     2k       2k                         2k
+                                   
+Then νet = νe t, Qtνe, Ptνe, St ; T is an admissible control. Defining hνψe by the relation
+
+                          Hψνe (t, x, q, p, s; T ) = x + q p + hνψe (t, q, p, s; T ) ,        (47)
+
+νe is asymptotically optimal to second order with respect to T . Specifically
+                                  hψ (t, q, p, s; T ) − hνψe (t, q, p, s; T )
+                             lim                                              = 0.            (48)
+                             T →0                    T2
+
+                                                      14
+Proof For the proof see Appendix B.
+
+
+The trading strategy given in (46) has two contributing terms. Notice that the first term
+given by − 2 2α−b
+               k
+                  q does not depend on the running inventory penalty ϕ or the funding rate
+parameter β. This is because those parameters both affect the performance criterion according
+to a quantity which accumulates over time, but this term represents the limit of an optimal
+control as the length of the time horizon approaches zero. In fact, any control which is
+reasonably close to optimal is equal to this value at time T as can be seen from the terminal
+condition of equation (21) and the feedback from of the candidate optimal strategy given in
+(22). The remaining term in the control (46) captures the agent’s attempt to minimize the
+last remaining portion of the running inventory penalty through − ϕk q, and to adjust for the
+final funding payments through − 2βk (p − ψ(s)). The remainder of this term represents the
+agent compensating their strategy to avoid associated inventory penalties, and a higher order
+correction to the constant strategy taken at time T as discussed above.
+
+In the next result we show that the optimal trading strategy which is computed in closed form
+when the function ψ is the identity may be used to attain performance which is approximately
+optimal for short time horizons in the case of a general payoff function. Recall the feedback
+form of this strategy is given by a function ν ∗ : [0, T ] × R3 → R written in closed form in
+(14). The approximating strategy is attained by substituting the quantity ψ(s) for the fourth
+argument in place of s.
+
+
+Proposition 9 (Closed-form Approximation of Optimal Trading Speed). The follow-
+ing approximation holds locally uniformly in (t, q, p, s):
+
+                            ν ∗ (t, q, p, ψ(s); T ) = νe(t, q, p, s; T ) + o(T ) .          (49)
+
+Let ν be a feedback control given by
+
+                                  ν(t, q, p, s; T ) = ν ∗ (t, q, p, ψ(s); T ) .             (50)
+
+Then ν t = ν(t, Qνt , Ptν , St ; T ) is an admissible control. Define hνψ by the relation
+
+                          Hψν (t, x, q, p, s; T ) = x + q p + hνψ (t, q, p, s; T ) .        (51)
+
+Then ν is asymptotically approximately optimal to second order with respect to T . Specifically,
+                                 hψ (t, q, p, s; T ) − hνψ (t, q, p, s; T )
+                            lim                                             = 0.            (52)
+                            T →0                    T2
+
+                                                      15
+         103                                              103
+
+
+         102                                              102
+
+
+         101                                              101
+
+
+         100                                              100
+
+
+          99                                               99
+
+
+          98                                               98
+            99     99.5      100     100.5     101           99        99.5   100     100.5    101
+
+
+
+
+Figure 4: The payoff functions use to demonstrate asymptotic accuracy of trading strategies. The left and
+right panels add a logistic and quadratic function, respectively, to the identity.
+
+
+Proof For the proof see Appendix B.
+
+
+Given two different approximations to optimal performance for small values of T , it is rea-
+sonable to ask if one might typically perform better than the other. To this end, we conduct
+simulations of both strategies given in (46) and (50), along with the corresponding Almgren-
+Chriss strategy which assumes the funding rate is identically zero, and compare their per-
+formance for several values of T . These simulations are conducted for two different payoff
+functions shown in Figure 4. In the left panel the payoff function is chosen to be
+                                                          2L
+                                   ψ(S) = S +                          ,
+                                                 1 + e−κ (S−S0 −∆S )
+with S0 = 100, ∆S = −0.1, κ = 10, and L = 1. In the right panel the payoff function is
+
+                               ψ(S) = S + L (S − S0 − ∆S )2 + ∆ψ ,
+
+with S0 = 100, ∆S = 0.2, ∆ψ = −2, and L = 5.
+
+The performance of each strategy applied to both of these payoff functions is shown in Figure
+5. Note that as T approaches zero, the excess performance of each strategy approaches
+−α Q20 . This is to be expected from any reasonable strategy which does not accumulate
+exorbitant costs due to temporary price impact. For larger values of T in these examples, the
+performance of ν (blue) is better than that of νe (red). While both are approximations to an
+optimal strategy which applies for small T , the superior performance by ν can be explained
+by the fact that it is derived from a strategy (ν ∗ from (14)) which is optimal for all T , albeit
+
+                                                     16
+           0                                                  -10
+
+
+           -2                                                 -15
+
+
+           -4                                                 -20
+
+
+           -6                                                 -25
+
+
+           -8                                                 -30
+
+
+          -10                                                 -35
+                0     0.1      0.2       0.3      0.4               0     0.1       0.2      0.3       0.4
+
+
+
+
+Figure 5: Strategy performance for various values of T . The left and right panels use the logistic and quadratic
+payoff functions, respectively, from Figure 4. Other parameter values are k = 0.1, b = 0.1, α = 0.1, ϕ = 0.5,
+β = 5, σ = 1, η = 1, ρ = 0.3, Q0 = 10, P0 = 100, S0 = 100.
+
+
+for a particular payoff function (identity), and that this strategy is optimal when the funding
+parameter β is equal to zero. Thus, the strategy νe tends to deviate from optimality more
+because it is derived using a method which approximates all elements of the problem under
+a small T regime. Indeed, as the value of T grows larger, we see in the right panel of Figure
+5 that the performance of νe is substantially worse than that of ν, and even worse than the
+Almgren-Chriss strategy which completely ignores the funding rate.
+
+The two examples in Figure 5 show that hν > hνe. Through the course of our numerical
+experiments we find that this is typically the case (generally expected due to the discussion
+of the previous paragraph) but examples can be found where hνe > hν , although this does not
+hold over a wide range of parameter values. In particular, for larger values of T the strategy
+νe tends to deviate more significantly from optimality.
+
+
+
+5. Conclusion
+
+
+We have proposed a model in which an agent is able to trade a perpetual contract written on
+an underlying spot price process and attempts to maximize expected risk-adjusted terminal
+wealth when liquidating their position. When the payoff function of the perpetual contract
+is the identity we solve for the agent’s optimal trading strategy in closed form. We derive a
+limiting relation between inventory and funding rate under small transaction costs. Through
+simulation studies we demonstrate how the trading pattern deviates from a typical optimal
+
+
+                                                        17
+liquidation strategy in the presence of a funding rate, and show that this deviation depends
+on the initial value of the funding rate. When the payoff function of the perpetual contract is
+an arbitrary function we propose multiple trading strategies which asymptotically approach
+optimal performance as either the funding rate parameter or time to maturity vanish. In
+particular, if one treats the payoff function as the spot price and uses the closed form strategy
+corresponding to the identity payoff case, then performance is asymptotically optimal for
+small values of maturity.
+
+
+
+6. Proofs
+
+
+Appendix A: Proofs for Section 3 (Identity Payoff Function)
+
+
+Proof of Theorem 2 From Proposition 1, the optimizer in the HJB equation is given by
+                                                                                     
+         ∗               1                                                   
+       ν (t, q, p, s) =      2 h1 (t) + b (1 + h3 (t)) q + h3 (t) + 2 b h2 (t) (p − s) . (53)
+                        2k
+
+Define the functions f and g as the coefficients of q and p − s, that is
+
+                                 f (t) = 2 h1 (t) + b (1 + h3 (t)) ,                        (54)
+                                 g(t) = h3 (t) + 2 b h2 (t) .                               (55)
+
+Using (11) we see that f and g satisfy the system of ODEs
+                                                   1
+                          f ′ (t) = b β + 2 ϕ −      f (t) (b g(t) + f (t)) ,               (56)
+                                                  2k
+                                           1
+                          g ′ (t) = β −      g(t) (b g(t) + f (t)) ,                        (57)
+                                          2k
+with terminal condition f (T ) = b − 2 α and g(T ) = 0. We further define ξ(t) = f (t) + b g(t)
+and π(t) = f (t) − b g(t) which are seen to satisfy
+                                                            1 2
+                                 ξ ′ (t) = 2 (b β + ϕ) −      ξ (t) ,                       (58)
+                                                           2k
+                                                   1
+                                π ′ (t) = 2 ϕ −      ξ(t) π(t) ,                            (59)
+                                                  2k
+with terminal conditions ξ(T ) = π(T ) = b − 2 α. The ODE (58) for ξ is uncoupled of Riccati
+type and has solution
+
+                                               C e−2 ω (T −t) − 1
+                                   ξ(t) = a                       ,                         (60)
+                                               C e−2 ω (T −t) + 1
+
+
+                                                  18
+with a, C, and ω as in the statement of the theorem. The ODE (59) for π may then be solved
+directly, and the solution is seen to be
+
+                                 4 k ϕ (Ce−ω (T −t) + 1) (1 − e−ω (T −t) )
+                      π(t) = −
+                                         a (C e−2 ω (T −t) + 1)
+                                                                                               (61)
+                                               e−ω (T −t)
+                                        +                    (C + 1) (b − 2 α) .
+                                          C e−2 ω (T −t) + 1
+The assumption 2 α > b implies C ∈ (−1, 1) which ensures that the expressions for ξ(t) and
+π(t) above are well defined and finite for all t ∈ [0, T ]. The definitions of ξ and π yield
+f (t) = 21 (ξ(t) + π(t)) and g(t) = 21b (ξ(t) − π(t)), thus the feedback form of the optimal trading
+strategy is
+                                                                                 
+                     ∗               1                      1
+                   ν (t, q, p, s) =      (ξ(t) + π(t)) q + (ξ(t) − π(t)) (p − s) .              (62)
+                                    4k                      b
+
+This control is linear with respect to the state variables with bounded coefficients and therefore
+is admissible. A standard verification argument shows that the solution to the HJB equation
+given in Proposition 1 is the value function as defined in (7).                                 □
+
+
+Proof of Proposition 3 Define a stochastic process Y = (Yt )t∈[0,T ] by
+                                                        
+                                 1          ν∗        ν∗
+                          Yt = √     f (t) Qt + g(t) Zt    ,                                   (63)
+                                  k
+
+where f (t) = 21 (ξ(t)+π(t)) and g(t) = 21b (ξ(t)−π(t)) as in the proof of Theorem 2. Application
+of Itô’s Lemma to the process Y yields
+                                         1       g(t) Σ
+                                  dYt = √ At dt + √ dWtZ ,                                     (64)
+                                          k         k
+where W Z = (WtZ )t∈[0,T ] is a Brownian motion defined to satisfy Σ dWtZ = η dWtP − σ dWtS .
+Applying Itô’s Lemma again to the process A yields
+                                     1
+                              dAt = √ (b β + ϕ) Yt dt + β Σ dWtZ .                             (65)
+                                      k
+Define a 2-dimensional vector process V = (Vt )t∈[0,T ] by Vt = [Yt , At ]T which has dynamics
+
+                                   dVt = Mk Vt dt + uk (t) dWtZ ,                              (66)
+
+where
+                                   "                 #                   "            #
+                                               √1                            g(t) Σ
+                                        0        k
+                                                                              √
+                                                                                k
+                           Mk =        b β+ϕ             ,    uk (t) =                    .    (67)
+                                         √
+                                           k
+                                               0                             βΣ
+
+                                                         19
+From equation (6.10) in Karatzas and Shreve (1991), the expectation Vt can be written as
+
+                                            E[Vt ] = Φ(t) V0 ,                                      (68)
+
+where Φ is the solution of the matrix differential equation
+                                                          "         #
+                                                                1 0
+                              Φ′ (t) = Mk Φ(t) ,         Φ(0) =       .                             (69)
+                                                                0 1
+This equation has solution
+
+                       Φ(t) = eMk t                                                                 (70)
+                                       "     # √           
+                                     mt    1 0     k       mt
+                            = cosh √            +    sinh √     Mk ,                                (71)
+                                      k    0 1    m         k
+            √
+where m =    b β + ϕ. Hence, the expectation of At can be written as
+
+                              E[At ] = cosh(ω t) A0 + m sinh(ω t) Y0 ,                              (72)
+           q
+               bβ+ϕ
+with ω =         k
+                    as in (17) of Theorem 2.      For t ̸= {0, T } a tedious but direct computation
+yields
+                                        
+                                        
+                                             A0 ,       t=0
+                         lim E[At ] =         0,         0<t<T .
+                         k→0          
+                                        −b β Q0 + β Z0 , t = T
+                                      
+
+From equation (6.6) in Karatzas and Shreve (1991) and by using the Itô isometry, the covari-
+ance matrix of Vt can be written as
+                                         Z t                      
+                                                −1               Z
+                    Cov(Vt ) = Cov Φ(t)       Φ (s) uk (s) dWs
+                                           0
+                               Z t
+                             =     Φ(t − s) uk (s) (uk (s))T (Φ(t − s))T ds.
+                                    0
+
+Let [·]2 represent the bottom element of a 2-dimensional vector and let [·]2,2 represent the
+(2, 2) entry of a 2 × 2 matrix. Then the variance of At is
+                                                 Z t                   2
+                      Var(At ) = [Cov(Vt )]2,2 =      [Φ(t − s) uk (s)]2 ds.            (73)
+                                                     0
+
+Another tedious but direct computation gives
+
+       [Φ(t − s) uk (s)]2 = β Σ cosh(ω (t − s)) + ω Σ g(s) sinh(ω (t − s))
+                                                    
+                                     βΣ
+                          =        −2 ω (T −s)
+                                                      eω (t−s) e−ω (T −s) (2 C e−ω(T −s) − C + 1)
+                            2 (C e             + 1)
+                                                                       
+                                   −ω(t−s)             −ω(T −s)
+                               +e           ((C − 1)e            + 2) .
+
+
+                                                   20
+From this expression we see
+                                                    (
+                                                             β Σ , s = t or t = T
+                        lim [Φ(t − s) uk (s)]2 =                                  .
+                       k→0                                    0, s < t < T
+
+The Dominated Convergence Theorem may be used to interchange the integral and limit in
+(73) which yields
+                                       (
+                                         β 2 Σ2 T , t = T
+                        lim Var(At ) =                    .
+                        k→0                  0,     t<T
+
+Finally the limit in (19) holds since
+                          Z T               Z T
+                                    2
+                     lim E     (At ) dt = lim     Var(At ) + E[At ]2 dt = 0.          (74)
+                     k→0     0                    k→0    0
+
+The first claim follows from Fubini’s Theorem and the second claim follows from Dominated
+Convergence Theorem.                                                                   □
+
+
+
+Appendix B: Proofs for Section 4 (Arbitrary Payoff Function)
+
+
+The following two Lemmas are used repeatedly in the proofs of the approximation results
+which appear in this appendix.
+
+
+Lemma 10. Suppose ψ satisfies Assumption 4 i). For an integrable function ζ : R → R, we
+define
+                                        Z T                      
+                             g(t, s) = E     ζ(u) ψ(Su ) du St = s ,                  (75)
+                                              t
+
+then g (t, s) is Lipschitz with respect to the variable s, uniformly in t.
+
+
+Lemma 11. Suppose θ : [0, T ] × R → R is continuous with ∂s θ continuous and bounded, and
+suppose ζ : [0, T ] → R is integrable. Define
+                                         Z T                         
+                           g1 (t, s) = E      ζ(u) θ(u, Su ) du St = s ,              (76)
+                                           0
+                                         Z T                          
+                                                    2
+                           g2 (t, s) = E      ζ(u) θ (u, Su ) du St = s .             (77)
+                                          0
+
+Then ∂s g1 is bounded and ∂s g2 has linear growth in s uniformly in t.
+
+                                                        21
+Proof of Lemma 10 From the dynamics of S given in (2) the transition density of this
+process between times t and u is
+                                                             (z − s)2
+                                                                      
+                                           1
+                    p(z; t, u, s) = p                 exp − 2            ,      (78)
+                                      2 π σ 2 (u − t)      2 σ (u − t)
+By Fubini’s Theorem the function g can be written
+                               Z T
+                     g(t, s) =     ζ(u) E[ψ(Su )|St = s] du
+                                t
+                               Z T      Z
+                             =     ζ(u) ψ(z) p(z; t, u, s) dz du
+                                t        R
+                               Z T      Z
+                             =     ζ(u) ψ(x + s) p(x; t, u, 0) dx du .
+                                              t              R
+
+Thus, we have
+                                     Z T                 Z
+         |g(t, s1 ) − g(t, s2 )| ≤            |ζ(u)|             |ψ(x + s1 ) − ψ(x + s2 )| p(x; t, u, 0) dx du .
+                                      t                   R
+
+The function ψ is Lipschitz because it has continuous bounded first derivative, therefore
+                                        Z T         Z
+              |g(t, s1 ) − g(t, s2 )| ≤     |ζ(u)|      L1 |s1 − s2 | p(x; t, u, 0) dx du
+                                         t            R
+                                                      Z T
+                                      = L1 |s1 − s2 |     |ζ(u)| du
+                                                        t
+                                                      Z T
+                                      ≤ L1 |s1 − s2 |     |ζ(u)| du
+                                                                        0
+
+                                                  = L2 |s1 − s2 | .
+
+                                                                                                                   □
+
+
+Proof of Lemma 11 From the dynamics of S given in (2) the transition density of this
+process between times t and u is
+                                                             (z − s)2
+                                                                      
+                                           1
+                    p(z; t, u, s) = p                 exp − 2            ,      (79)
+                                      2 π σ 2 (u − t)      2 σ (u − t)
+By Fubini’s Theorem the function g1 can be written
+                               Z T
+                   g1 (t, s) =     ζ(u) E[θ(u, Su )|St = s] du
+                                t
+                               Z T      Z
+                             =     ζ(u)    θ(u, z) p(z; t, u, s) dz du
+                                t        R
+                               Z T      Z
+                             =     ζ(u)    θ(u, x + s) p(x; t, u, 0) dx du .
+                                          t                  R
+
+
+                                                                   22
+By the Leibniz integration rule, we compute
+                                  Z T       Z
+                   ∂s g1 (t, s) =     ζ(u)      ∂s θ(u, x + s) p(x; t, u, 0) dx du
+                                   t         R
+                                  Z T         Z
+                 |∂s g1 (t, s)| ≤     |ζ(u)|     |∂s θ(u, x + s)| p(x; t, u, 0) dx du
+                                   t           R
+                                     Z T
+                                ≤K       |ζ(u)| du .
+                                               0
+
+Similarly, we compute
+                              Z T          Z
+               g2 (t, s) =          ζ(u)           θ2 (u, x + s) p(x; t, u, 0) dx du
+                               t             R
+                              Z T          Z
+             ∂s g2 (t, s) =         ζ(u)           2 θ(u, x + s)∂s θ(u, x + s) p(x; t, u, 0) dx du
+                               t             R
+                              Z T              Z
+           |∂s g2 (t, s)| ≤         |ζ(u)|           2 |θ(u, x + s)||∂s θ(u, x + s)| p(x; t, u, 0) dx du .
+                               t                 R
+
+Since ∂s θ is continuous and bounded, θ has linear growth in s uniformly in t and we write
+                   Z T       Z
+|∂s g2 (t, s)| ≤ K     |ζ(u)| (1 + |x + s|) p(x; t, u, 0) dx du
+                    0         R
+                   Z T       Z                                  Z T        Z
+               ≤K      |ζ(u)| (1 + |x|) p(x; t, u, 0) dx du + K     |ζ(u)|   |s| p(x; t, u, 0) dx du
+                     0              R                                            0           R
+                 ′
+            ≤ K (1 + |s|) .
+
+                                                                                                               □
+
+
+                                                          hψ into the left hand side of
+Proof of Theorem 5 Part I (formal solution): Substituting b
+                                        0
+(23) and setting terms proportional to β to vanish gives
+                                              1
+                                                 (∂q h0 + b q)2 = 0 ,
+                                     ∂t h0 − ϕ q 2 +                                          (80)
+                                             4k
+with terminal condition h0 (T, q) = −α q 2 . It is easily verified that this equation has solution
+given by
+
+                                     h0 (t, q) = γ(t) q 2 ,                                                  (81)
+                                                      e −2 ωe (T −t) − 1
+                                                   a Ce                   b
+                                         γ(t) = −                        − ,
+                                                   e
+                                                                                                             (82)
+                                                   2C e e−2 ωe (T −t) + 1 2
+with ea, C,
+         e and ω
+               e as in the statement of the theorem. Similarly, grouping terms proportional
+    1
+to β gives
+                           1 2
+               ∂t h1,ψ +     (σ ∂ss h1,ψ + η 2 ∂pp h1,ψ + 2 ρ σ η ∂sp h1,ψ ) − q (p − ψ(s))
+                           2                                                                                 (83)
+                                                1
+                                            + (∂q h1,ψ + b ∂p h1,ψ ) (∂q h0 + b q) = 0 ,
+                                               2k
+
+                                                              23
+with terminal condition h1,ψ (T, q, p, s) = 0. We now write h1,ψ (t, q, p, s) in the form h1,ψ (t, q, p, s) =
+γ0,ψ (t, s) q + γ1 (t) q p + γ2 (t) q 2 , substitute this into (83) and set the q, q p and q 2 terms to
+vanish independently, obtaining
+                                     1 2                      1
+                         ∂t γ0,ψ +     σ ∂ss γ0,ψ + ψ(s) +       (2 γ + b) γ0,ψ = 0 ,                     (84)
+                                     2                       2k
+                                                                1
+                                                  ∂t γ1 − 1 +      (2 γ + b) γ1 = 0 ,                     (85)
+                                                               2k
+                                                     1
+                                           ∂t γ2 +      (2 γ + b) (b γ1 + 2 γ2 ) = 0 ,                    (86)
+                                                   2k
+with terminal conditions γ0,ψ (T, s) = γ1 (T ) = γ2 (T ) = 0. The solutions to the ODEs for γ1
+and γ2 are
+               e e−eω (T −t) + 1) (e−eω (T −t) − 1)
+              (C
+     γ1 (t) =                                       ,                                                     (87)
+                    ω
+                    e (C e e−2 ωe (T −t) + 1)
+                  −b e−2 ωe (T −t)
+                                           
+     γ2 (t) =                                4ω
+                                              eC                   e (1 − eωe (T −t) )
+                                                e (T − t) − 2 (1 − C)
+              2ω
+               e (C e
+                  e    −2 ω
+                          e (T −t) + 1)  2
+                                                                                                         (88)
+                         2          −e
+                                     ω (T −t)            e (T −t)
+                                                        2ω              2      −2 ω
+                                                                                  e (T −t)
+                   + 2(C − C) (1 − e
+                       e   e                  ) + (1 − e          ) − C (1 − e
+                                                                      e                    ) ,
+
+and by the Feynman-Kac formula, the solution to the PDE of γ0,ψ is
+                                    Z T e −eω (T −u)
+                                        Ce            + eωe (T −u)
+                      γ0,ψ (t, s) =                                E[ψ(Su )|St = s] du .                  (89)
+                                     t  e e−eω (T −t) + eωe (T −t)
+                                        C
+Finally, grouping the terms proportional to β 2 and setting them equal to zero gives
+                 1                                       1
+    ∂t h2,ψ +      (∂q h2,ψ + b ∂p h2,ψ ) (2 γ + b) q +    (γ0,ψ + γ1 p + (b γ1 + 2 γ2 ) q)2
+                2k                                      4k                                                (90)
+                                               1 2
+                                            + (σ ∂ss h2,ψ + η 2 ∂pp h2,ψ + 2 ρ σ η ∂sp h2,ψ ) = 0 ,
+                                               2
+with terminal condition h2,ψ (T, q, p, s) = 0. Writing h2,ψ in the form
+
+      h2,ψ (t, q, p, s) = λ0 (t, s) + λ1 (t, s) q + λ2 (t) q 2 + λ3 (t) q p + λ4 (t, s) p + λ5 (t) p2 ,   (91)
+
+substituting into (90), and grouping terms by like powers shows that {λi }i=0,...,5 satisfies the
+
+
+
+
+                                                       24
+system of differential equations
+                                                                          2
+                                   1 2                                   γ0,ψ
+                              ∂t λ0 +σ ∂ss λ0 + ρ σ η ∂s λ4 + η 2 λ5 +        = 0,                  λ0 (T, s) = 0 ,
+                                   2                                     4k
+           1              2γ + b        b (2 γ + b)       (b γ1 + 2 γ2 ) γ0,ψ
+    ∂t λ1 + σ 2 ∂ss λ1 +          λ1 +               λ4 +                     = 0,                  λ1 (T, s) = 0 ,
+           2                2k               2k                   2k
+                             2γ + b         b (2 γ + b)       (b γ1 + 2 γ2 )2
+                       λ′2 +         λ2 +               λ3 +                  = 0,                    λ2 (T ) = 0 ,
+                                k               2k                  4k
+                            2γ + b        b (2 γ + b)       (b γ1 + 2 γ2 ) γ1
+                     λ′3 +          λ3 +              λ5 +                    = 0,                    λ3 (T ) = 0 ,
+                             2k                k                   2k
+                                                       1              γ0,ψ γ1
+                                               ∂t λ4 + σ 2 ∂ss λ4 +           = 0,                  λ4 (T, s) = 0 ,
+                                                       2                2k
+                                                                          γ2
+                                                                   λ′5 + 1 = 0 ,                      λ5 (T ) = 0 .
+                                                                          4k
+The solution for each λi can be written using the Feynman-Kac formula, and then by Lemma
+11 we see that ∂s λ1 and ∂s λ4 are continuous and bounded, and thus λ1 and λ4 have linear
+growth in s uniformly in t. Additionally from Lemma 11, ∂s λ0 has linear growth in s uniformly
+in t.
+
+                                           hψ as given in the theorem, define
+Part II: (accuracy of approximation). With b
+
+                             H
+                             b ψ (t, x, q, p, s; β) = x + q p + b
+                                                                hψ (t, q, p, s; β) .                              (92)
+
+For simplicity, we prove the approximation holds for t = 0 with initial states given by x,
+q, p, and s. The case of t ̸= 0 follows similarly. Let ν β,ϵ be an admissible control which is
+ϵ β 2 -optimal. Specifically, the control satisfies
+                                β,ϵ
+                            H ν (0, x, q, p, s; β) + ϵ β 2 ≥ Hψ (0, x, q, p, s; β) .                              (93)
+
+Define the process G by
+                                                                             Z t
+                            b ψ (t, X ν β,ϵ , Qν β,ϵ , P ν β,ϵ , St ; β) −
+                       Gt = H
+                                                                                        β,ϵ
+                                                                                   ϕ (Qνu )2 du ,                 (94)
+                                     t         t        t
+                                                                              0
+
+and apply Itô’s Lemma to obtain
+                    Z T
+                                  β,ϵ
+          GT − G0 =      (∂t + Lν ) H   b ψ (t, Xtν β,ϵ , Qν β,ϵ , P ν β,ϵ , St ; β) − ϕ (Qν β,ϵ )2 dt
+                                                              t        t                   t
+                      0
+                        Z T
+                     +           b ψ (t, Xtν β,ϵ , Qνt β,ϵ , P ν β,ϵ , St ; β) dW s
+                            σ ∂s H                                                                                (95)
+                                                                t                  t
+                         0
+                        Z T
+                     +           b ψ (t, Xtν β,ϵ , Qνt β,ϵ , P ν β,ϵ , St ; β) dWtp ,
+                            η ∂p H                              t
+                                 0
+
+
+
+
+                                                          25
+where the differential operator Lν is given in section 2.2. The two stochastic integrands are
+computed explicitly as
+                                                                                                   
+                                                     2
+      ∂s Hψ (t, x, q, p, s; β) = β ∂s γ0 (t, s) q + β ∂s λ0 (t, s) + ∂s λ1 (t, s) q + ∂s λ4 (t, s) p ,
+         b
+                                                                                      
+                                                     2
+      ∂p Hψ (t, x, q, p, s; β) = q + β γ1 (t) q + β λ3 (t) q + λ4 (t, s) + 2 λ5 (t) p .
+         b
+
+Lemma 11 implies that these stochastic integrands satisfy linear growth conditions, and there-
+fore are square integrable for all admissible controls and the stochastic integrals are martin-
+gales. Thus, taking an expectation yields
+                       Z T                                                            
+                                     ν β,ϵ b     ν β,ϵ ν β,ϵ ν β,ϵ             ν β,ϵ 2
+       E[GT ] − G0 = E       (∂t + L ) Hψ (t, Xt , Qt , Pt , St ; β) − ϕ (Qt ) dt .
+                                  0
+
+
+
+Given the explicit form of H,  b we obtain the bound
+                                                              
+               ν β,ϵ                              2            ν   b ψ (t, x, q, p, s; β) − ϕ q 2
+        ∂t + L         Hψ (t, x, q, p, s; β) − ϕ q ≤ sup ∂t + L H
+                       b
+                                                            ν
+
+                                                       = β 3 A(t, q, p, s) + β 4 B(t, q, p, s) ,
+
+where the functions A and B are given by
+                                                                     
+                    1                                              
+   A(t, q, p, s) =     γ0,ψ (t, s) + γ1 (t) p + b γ1 (t) + 2 γ2 (t) q    λ1 (t, s) + b λ4 (t, s)
+                   2k
+                                                                                                  
+                                                                                              
+                                                + λ3 (t) + 2 b λ5 (t) p + 2 λ2 (t) + b λ3 (t) q ,
+
+                                                                                               2
+                                                                                                
+                    1                                               
+   B(t, q, p, s) =     λ1 (t, s) + b λ4 (t, s) + λ3 (t) + 2 b λ5 (t) p + 2 λ2 (t) + b λ3 (t) q .
+                   4k
+The aforementioned growth conditions on the functions γ0,ψ , λ0 , λ1 , and λ4 imply that the
+functions A and B satisfy quadratic growth conditions in the variables q, p, and s. Recalling
+the definition of G, this gives
+                                                  Z T                    
+                  ν β,ϵ   ν β,ϵ   ν β,ϵ                        ν β,ϵ 2
+     E H b ψ (T, XT , QT , PT , ST ; β) −               ϕ (Qt ) dt − H       b ψ (0, x, q, p, s; β)
+                                                     0
+                                            Z T                                                       
+                                        3                ν β,ϵ     ν β,ϵ                 ν β,ϵ   ν β,ϵ
+                                  ≤β E            A(t, Qt , Pt , St ) + β B(t, Qt , Pt , St ) dt
+                                                0
+                                                 Z T                    
+           ν β,ϵ    ν β,ϵ   ν β,ϵ         ν β,ϵ              ν β,ϵ 2
+     E XT + QT (PT − α QT ) −                          ϕ (Qt ) dt − H       b ψ (0, x, q, p, s; β)
+                                                   0
+                                            Z T                                                       
+                                        3                ν β,ϵ     ν β,ϵ                 ν β,ϵ   ν β,ϵ
+                                  ≤β E            A(t, Qt , Pt , St ) + β B(t, Qt , Pt , St ) dt
+                                              0
+         ν β,ϵ
+     H           (0, x, q, p, s; β) − H
+                                      b ψ (0, x, q, p, s; β)
+                                               Z T                                                  
+                                            3                ν β,ϵ ν β,ϵ             ν β,ϵ ν β,ϵ
+                                      ≤β E             A(t, Qt , Pt , St ) + β B(t, Qt , Pt , St ) dt .
+                                              0
+
+
+                                                       26
+Recalling the definition of ν β,ϵ gives
+
+ Hψ (0, x, q, p, s; β) − H
+                         b ψ (0, x, q, p, s; β)
+                                              Z T                                               
+                                   2      3              ν β,ϵ ν β,ϵ             ν β,ϵ ν β,ϵ
+                            ≤ ϵβ + β E             A(t, Qt , Pt , St ) + β B(t, Qt , Pt , St ) dt .
+                                                0
+
+By Assumption 4 ii) and the growth conditions on the functions A and B, the expectation is
+uniformly bounded by a constant C for all sufficiently small ϵ and β, giving
+
+                       |Hψ (0, x, q, p, s; β) − H
+                                                b ψ (0, x, q, p, s; β)|
+                                                                        ≤ϵ+βC.
+                                             β2
+Since ϵ > 0 is arbitrary, the desired limit follows.                                              □
+
+
+Proof of Theorem 6 Consider the inventory and perpetual contract price when the agents
+follows the conjectured approximate strategy, specifically such that
+
+                               dQνtb = νb(t, Qνtb, Ptνb, St ; β) dt ,                           (96)
+                               dPtνb = b νb(t, Qtνb, Ptνb, St ; β) dt + η dWtp .                (97)
+
+By Theorem 5, the function νb may be written as
+                                                                        β
+                     νb(t, q, p, s; β) = F1 (t; β) q + F2 (t; β) p +       γ0,ψ (t, s) ,        (98)
+                                                                        2k
+where F1 and F2 are bounded. Therefore νb is Lipschitz with linear growth in variables q,
+p and s by Lemma 10. Thus, the SDEs for Qνb and P νb have a unique strong solution (see
+Theorem 5.2.9 in Karatzas and Shreve (1991)). Moreover, there exists a constant M
+                                                                                c, such
+that
+                                       
+                           νb 2    νb 2   c eMct
+                      E (Qt ) + (Pt ) ≤ M        ,    ∀t ∈ [0, T ] .                 (99)
+
+                                          RT
+Therefore, by Fubini’s Theorem, we have E[ 0 νbu2 dt] < ∞ and νb is an admissible control.
+
+To show that νb is asymptotically optimal, we proceed with a verification argument while
+keeping track of the magnitude of the error with respect to optimization, analogous to the
+proof of Theorem 5. We also remark that with
+
+                          Hψ (t, x, q, p, s; β) = x + q p + hψ (t, q, p, s; β) ,               (100)
+                          Hψνb (t, x, q, p, s; β) = x + q p + hνψb (t, q, p, s; β) ,           (101)
+
+our desired approximation result is equivalent to
+                             Hψ (t, x, q, p, s; β) − Hψνb (t, x, q, p, s; β)
+                         lim                                                 = 0.              (102)
+                         β→0                      β2
+
+                                                       27
+We prove the accuracy result at t = 0 with given initial states x, q, p and s, which we
+henceforth consider to be fixed. The general result for t ̸= 0 follows similarly. Given the
+control νb, and the resulting state processes X νb, Qνb, P νb and S, define the process G =
+(Gt )t∈[0,T ] by
+                                                               Z t
+                          νb    νb νb        νb   νb
+                  Gt = Xt + Qt Pt + hψ (t, Qt , Pt , St ; β) −
+                                      b                            ϕ (Quνb )2 du ,      (103)
+                                                                               0
+
+      hψ is the approximation of hψ given in Theorem 5. Applying Itô’s Lemma to G gives
+where b
+                          Z T
+                GT − G0 =      (∂t + Lνb) Hb ψ (t, Xtνb, Qνtb, Ptνb, St ; β) − ϕ (Qνtb)2 dt
+                            0
+                              Z T
+                          +            b ψ (t, Xtνb, Qνtb, Ptνb, St ; β) dWts
+                                  σ ∂s H                                                    (104)
+                                      0
+                                     Z T
+                                 +              b ψ (t, Xtνb, Qνtb, Ptνb, St ; β) dWtp .
+                                           η ∂p H
+                                      0
+The growth conditions established on the stochastic integrands in the proof of Theorem 5
+mean that the stochastic integrals are martingales. Thus, we have
+                            Z T                                                     
+                                        νb b       νb   νb    νb               νb 2
+           E[GT ] − G0 = E       (∂t + L ) Hψ (t, Xt , Qt , Pt , St ; β) − ϕ (Qt ) dt . (105)
+                                     0
+By fully expanding the integrand using the expressions in Theorem 5 we obtain
+               (∂t + Lνb) H
+                          b ψ (t, Xtνb, Qνb, P νb, St ; β) − ϕ (Qνb)2 = β 3 A3 (t, Qνb, P νb, St ) ,
+                                         t    t                  t                  t    t                   (106)
+where the function A3 is given by
+                                                                        
+                      1
+   A3 (t, q, p, s) =     γ0,ψ (t, s) + (2 γ2 (t) + b γ1 (t)) q + γ1 (t) p λ1 (t, s) + b λ4 (t, s)
+                     2k
+                                                                                                            (107)
+                                        + (2 λ2 (t) + b λ3 (t)) q + (λ3 (t) + 2 b λ5 (t)) p .
+
+Previously established growth conditions of all terms on the right hand side and the fact that
+νb is an admissible control imply that for sufficiently small β
+                                Z T                           
+                              3
+                             β E     |A3 (t, Qt , Pt , St )| dt ≤ β 3 C ,
+                                              νb    νb
+                                                                                         (108)
+                                           0
+
+where C is a finite constant that does not depend on β. Thus, recalling the definition of G
+we have
+                                           Z T           
+         νb     νb νb         νb  νb                νb 2     b ψ (0, x, q, p, s; β) ≤ β 3 C
+    E XT + QT PT + h(T, QT , PT , ST ; β) −
+                       b                        ϕ (Qt ) dt − H
+                                                           0
+
+                                                      Hψνb (0, x, q, p, s; β) − H
+                                                                                b ψ (0, x, q, p, s; β) ≤ β 3 C
+
+                                                     |Hψνb (0, x, q, p, s; β) − H
+                                                                                b ψ (0, x, q, p, s; β)|
+                                                                                                        ≤βC,
+                                                                             β2
+and the desired limit follows.                                                                                   □
+
+                                                          28
+Proof of Theorem 7 Part I (formal solution): By the terminal condition of the HJB equa-
+tion (20), it is easy to show that e   h0 (q) = −α q 2 . Substituting e
+                                                                      hψ into the left hand side of
+                                                     0
+(23) and setting terms proportional to (T − t) to vanish gives
+
+                                           (b − 2α)2
+                                                        
+                      eh1,ψ (q, p, s) =               − ϕ q 2 − β (p − ψ(s)) q.               (109)
+                                              4k
+
+Similarly, grouping terms proportional to (T − t)1 gives
+                                      2
+                                                                                    
+                  b − 2 α   (b − 2 α)              2  β    b − 2 α               2 ′′
+ h2,ψ (q, p, s) =
+ e                                      − 2ϕ − bβ q +    −         (p − ψ(s)) + σ ψ (s) q.
+                    4k          2k                    4       k
+                                                                                       (110)
+
+                                           hψ as given in the theorem, define
+Part II: (accuracy of approximation). With e
+
+                             H
+                             e ψ (t, x, q, p, s; T ) = x + q p + e
+                                                                 hψ (t, q, p, s; T ) .                   (111)
+
+For simplicity, we prove the approximation holds for t = 0 with initial states given by x,
+q, p, and s. The case of t ̸= 0 follows similarly. Let ν T,ϵ be an admissible control which is
+ϵ T 2 -optimal. Specifically, the control satisfies
+                                T,ϵ
+                           H ν (0, x, q, p, s; T ) + ϵ T 2 ≥ Hψ (0, x, q, p, s; T ) .                    (112)
+
+Define the process G by
+                                                                               Z t
+                            e ψ (t, Xtν T,ϵ , Qνt T,ϵ , Ptν T,ϵ , St ; T ) −
+                       Gt = H
+                                                                                          T,ϵ
+                                                                                     ϕ (Qνu )2 du ,      (113)
+                                                                                0
+
+and apply Itô’s Lemma to obtain
+                    Z T
+                                 T,ϵ
+          GT − G0 =     (∂t + Lν ) H   e ψ (t, X ν T,ϵ , Qν T,ϵ , P ν T,ϵ , St ; T ) − ϕ (Qν T,ϵ )2 dt
+                                                  t          t        t                    t
+                     0
+                       Z T
+                    +           e ψ (t, X ν T,ϵ , Qν T,ϵ , P ν T,ϵ , St ; T ) dW s
+                           σ ∂s H                                                                        (114)
+                                          t         t          t                  t
+                        0
+                       Z T
+                    +           e ψ (t, Xtν T,ϵ , Qνt T,ϵ , P ν T,ϵ , St ; T ) dWtp ,
+                           η ∂p H                              t
+                                 0
+
+where the differential operator Lν is given by (10). The two stochastic integrands are com-
+puted explicitly as
+                                                                     ′
+                                                                                   
+                                    ′                β   (b − 2 α) ψ   (s)      ′′′
+       e ψ (t, x, q, p, s; T ) = β ψ (s) q (T − t) +
+    ∂s H                                                                   + σ ψ (s) q (T − t)2 ,
+                                                                              2
+                                                     4          k
+       e ψ (t, x, q, p, s; T ) = −β q (T − t) − (b − 2 α) β q (T − t)2 .
+    ∂p H
+                                                     4k
+
+
+                                                            29
+Boundedness of derivatives of ψ from assumption 4 implies that these stochastic integrands
+satisfy linear growth conditions, and therefore are square integrable for all admissible controls
+and the stochastic integrals are martingales. Thus, taking an expectation yields
+                        Z T                                                            
+                                    ν T,ϵ e      ν T,ϵ ν T,ϵ  ν T,ϵ             ν T,ϵ 2
+       E[GT ] − G0 = E       (∂t + L ) Hψ (t, Xt , Qt , Pt , St ; T ) − ϕ (Qt ) dt .
+                              0
+
+Given the explicit form of H, e we obtain the bound
+                             
+                        ν T,ϵ   e ψ (t, x, q, p, s; T ) − ϕ q 2
+                 ∂t + L         H
+                                  
+                                 ν    e ψ (t, x, q, p, s; T ) − ϕ q 2
+                ≤ sup ∂t + L H
+                       ν
+
+                   = (T − t)2 A(q,
+                              e p, s) + (T − t)3 B(q,
+                                                 e p, s) + (T − t)4 C(q,
+                                                                    e p, s) ,
+
+where the functions A,
+                     e Be and Ce are given by
+                                                                                                
+               1   2           1                           2
+   e p, s) = σ ∂sse
+   A(q,                h2,ψ +       (b ∂pe           h1,ψ ) + 2 (b − 2 α) (b ∂pe
+                                           h1,ψ + ∂q e                         h2,ψ + ∂q e
+                                                                                         h2,ψ ) q ,
+               2              4k
+   e p, s) = 1 (b ∂pe
+   B(q,                h1,ψ + ∂q e
+                                 h1,ψ ) (b ∂pe
+                                             h2,ψ + ∂q e
+                                                       h2,ψ ),
+               2k
+   e p, s) = 1 (b ∂pe
+   C(q,                          h2,ψ )2 .
+                       h2,ψ + ∂q e
+               4k
+              h1,ψ and e
+The functions e        h2,ψ have at most quadratic growth in the variables q and p. Substi-
+tuting the definition of G and applying assumption 4 gives
+                                                     Z T
+    ν T,ϵ                                                          e Qν T,ϵ , P ν T,ϵ , St )
+  H (0, x, q, p, s; T ) − H
+                          e ψ (0, x, q, p, s; T ) ≤ E     (T − t)2 A(t, t      t
+                                                                 0
+                                                                                                               
+                                                       T,ϵ   T,ϵ
+                                  + (T − t)   3 e                               e Qν T,ϵ , P ν T,ϵ , St )
+                                               B(t, Qνt , Ptν , St ) + (T − t)4 C(t,                         dt
+                                                                                     t      t
+
+
+                                                        ≤ T3 C ,
+
+for some constant C that does not depend on T . Recalling the definition of ν T,ϵ gives
+                                               e ψ (0, x, q, p, s; T )| ≤ ϵ T 2 + T 3 C
+                     |Hψ (0, x, q, p, s; T ) − H
+                    |Hψ (0, x, q, p, s; T ) − He ψ (0, x, q, p, s; T )|
+                                                                        ≤ϵ+T C.
+                                            T2
+Since ϵ > 0 is arbitrary, the desired limit follows.                                                           □
+
+
+Proof of Theorem 8 When the agent follows the proposed strategy the inventory and per-
+petual price processes satisfy
+
+                                  dQνte = νe(t, Qνte, Ptνe, St ; T ) dt ,                                   (115)
+                                  dPtνe = b νe(t, Qνte, Ptνe, St ; T ) dt + η dWtp .                        (116)
+
+                                                           30
+By Theorem 7, the function νe may be written as
+                                                                          β
+                     νe(t, q, p, s; T ) = Fe1 (T − t) q + Fe2 (T − t) p +    ψ(s) ,         (117)
+                                                                          2k
+where Fe1 and Fe2 are bounded. Therefore νe is Lipschitz with linear growth in variables q, p
+and s. Thus, the SDEs for Qνe and P νe have a unique strong solution (see Theorem 5.2.9 in
+Karatzas and Shreve (1991)). Moreover, there exists a constant M f, such that
+                                         
+                            νe 2     νe 2    f eMft
+                        E (Qt ) + (Pt ) ≤ M         ,    ∀t ∈ [0, T ] .                (118)
+                                          RT
+Therefore, by Fubini’s Theorem, we have E[ 0 νeu2 dt] < ∞ and νe is an admissible control.
+
+To show that νe is asymptotically optimal, we proceed with a verification argument while
+keeping track of the magnitude of the error with respect to optimization, analogous to the
+proof of Theorem 7. We also remark that with
+
+                         Hψ (t, x, q, p, s; T ) = x + q p + hψ (t, q, p, s; T ) ,           (119)
+                         Hψνe (t, x, q, p, s; T ) = x + q p + hψνe (t, q, p, s; T ) ,       (120)
+
+our desired approximation result is equivalent to
+                             Hψ (t, x, q, p, s; T ) − Hψνe (t, x, q, p, s; T )
+                        lim                                                    = 0.          (121)
+                       T →0                        T2
+We prove the accuracy result at t = 0 with given initial states x, q, p and s, which we
+henceforth consider to be fixed. The general result for t ̸= 0 follows similarly. Given the
+control νe, and the resulting state processes X νe, Qνe, P νe and S, define the process G =
+(Gt )t∈[0,T ] by
+                                                                        Z t
+                          νe     νe νe              ν    ν
+                  Gt = Xt + Qt Pt + e      hψ (t, Qt , Pt , St ; T ) −
+                                                    e    e
+                                                                             ϕ (Qνue )2 du , (122)
+                                                                          0
+
+      hψ is the approximation of hψ given in Theorem 7. Applying Itô’s Lemma to G gives
+where e
+                          Z T
+                GT − G0 =      (∂t + Lνe) He ψ (t, X νe, Qνe, P νe, St ; T ) − ϕ (Qνe)2 dt
+                                                     t      t    t                 t
+                            0
+                              Z T
+                          +            e ψ (t, Xtνe, Qνte, Ptνe, St ; T ) dWts
+                                  σ ∂s H                                                   (123)
+                               0
+                              Z T
+                          +            e ψ (t, Xtνe, Qνte, Ptνe, St ; T ) dWtp .
+                                  η ∂p H
+                                  0
+
+The growth conditions established on the stochastic integrands in the proof of Theorem 7
+mean that the stochastic integrals are martingales. Thus, we have
+                            Z T                                                      
+                                        νe e       νe   νe    νe                νe 2
+           E[GT ] − G0 = E       (∂t + L ) Hψ (t, Xt , Qt , Pt , St ; T ) − ϕ (Qt ) dt . (124)
+                                  0
+
+
+                                                     31
+By fully expanding the integrand using the expressions in Theorem 7 we obtain
+
+ (∂t + Lνe) H
+            e ψ (t, Xtνe, Qtνe, Ptνe, St ; T ) − ϕ (Qtνe)2 = (T − t)2 A(q,
+                                                                      e p, s) + (T − t)3 B(q,
+                                                                                         e p, s) , (125)
+
+where the functions A e and B e are given in the proof of Theorem 7. Previously established
+growth conditions of all terms on the right hand side and the fact that νe is an admissible
+control imply that for sufficiently small T
+      Z T                                                         
+           |(T − t) A(Qt , Pt , St ) + (T − t) B(Qt , Pt , St )| dt ≤ T 3 C (1 + eM T ) ,
+                    2 e   νe   νe             3 e  νe   νe
+                                                                                          (126)
+                                                                                  f
+     E
+          0
+
+where C is a constant that does not depend on T . Thus, recalling the definition of G we have
+                                        Z T           
+     νe    νe  νe        νe  νe                  νe 2     e ψ (0, x, q, p, s; T ) ≤ T 3 C (1 + eM
+                                                                                                fT
+E XT + QT PT + h(T, QT , PT , ST ; T ) −
+                  e                          ϕ (Qt ) dt − H                                        )
+                                                   0
+
+                                              Hψνe (0, x, q, p, s; T ) − H
+                                                                         e ψ (0, x, q, p, s; T ) ≤ T 3 C (1 + eM T )
+                                                                                                               f
+
+
+
+                                             |Hψνe (0, x, q, p, s; T ) − H
+                                                                         e ψ (0, x, q, p, s; T )|
+                                                                                                  ≤ T C (1 + eM T ) ,
+                                                                                                              f
+                                                                      T2
+and the desired limit follows.                                                                                 □
+
+
+Proof of Theorem 9 By Theorems 2 and 8 the controls ν and νe are
+
+                           ν(t, q, p, s; T ) = ν0∗ (t; T ) q + ν1∗ (t; T ) (p − ψ(s)) ,                    (127)
+                           νe(t, q, p, s; T ) = νe2 (t; T ) q + νe3 (t; T ) (p − ψ(s)) ,                   (128)
+
+where ν0∗ , ν1∗ , νe2 and νe3 are given by
+                                1
+                 ν0∗ (t; T ) =      ((ξ(t; T ) + π(t; T )) ,                                               (129)
+                               4k
+                                 1
+                 ν1∗ (t; T ) =         ((ξ(t; T ) − π(t; T )) ,                                            (130)
+                               4 k b                                              
+                                1                    1           2
+                 νe2 (t; T ) =        b − 2α +          (b − 2 α) − 2 ϕ − b β (T − t) ,                    (131)
+                               2k                   2k
+                                  1
+                 νe3 (t; T ) = −       β (T − t) ,                                                         (132)
+                                 2k
+where ξ and π are given in Theorem 2. Showing that ν is admissible follows the same reasoning
+as showing νe is admissible from the proof of Theorem 8. A direct computation gives
+
+                                   lim ξ(t; T ) = lim π(t; T ) = b − 2 α ,
+                                  T →0              T →0
+
+
+
+
+                                                        32
+which further gives
+
+                                       lim (ν0∗ (t; T ) − νe2 (t; T )) = 0 ,
+                                       T →0
+
+                                       lim (ν1∗ (t; T ) − νe3 (t; T )) = 0 .
+                                       T →0
+
+The first derivative of ξ and π with respect to T is computed as
+
+                              e−2 ω (T −t)
+∂T ξ(t; T ) = −4 a ω C                          ,
+                        (C e−2 ω (T −t) + 1)2
+                                   2 ω C e−3 ω (T −t) − ω e−ω (T −t) (C e−2 ω (T −t) + 1)
+∂T π(t; T ) = (C + 1) (b − 2 α)
+                                                   (C e−2 ω (T −t) + 1)2
+              8 k ϕ ω C e−2 ω (T −t) (C e−ω (T −t) + 1) (1 − e−ω (T −t) )
+            −
+                                a (C e−2 ω (T −t) + 1)2
+              4 k ϕ (C e−2 ω (T −t) + 1) (ω e−ω (T −t) (C e−ω (T −t) + 1) − ω C e−ω (T −t) (1 − e−ω (T −t) ))
+            −                                                                                                 ,
+                                                   a (C e−2 ω (T −t) + 1)2
+
+
+
+where the constants a, C and ω are stated in Theorem 2. A tedious but direct computation
+yields
+                                               1
+                             lim ∂T ξ(t; T ) =   (b − 2 α)2 − 2 (b β + ϕ) ,
+                            T →0              2k
+                                               1
+                            lim ∂T π(t; T ) =    (b − 2 α)2 − 2 ϕ .
+                            T →0              2k
+Hence
+
+                                      lim ∂T (ν0∗ (t; T ) − νe2 (t; T )) = 0 ,
+                                      T →0
+
+                                      lim ∂T (ν1∗ (t; T ) − νe3 (t; T )) = 0 .
+                                      T →0
+
+Combining all the limits which are given above implies that the following limit holds locally
+uniformly in (t, q, p, s) by L’Hopital’s rule:
+
+                                    ν(t, q, p, s; T ) − νe(t, q, p, s; T )
+                                lim                                        = 0.
+                               T →0                   T
+Given the candidate strategy ν t = ν ∗ (t, Qνt , Ptν , ψ(St ); T ), define the stochastic process (Gt )t∈[0,T ]
+by
+                                                                 Z t
+                                        ν   ν     ν
+                       Gt = Hψ (t, Xt , Qt , Pt , St ; T ) −
+                             e                                       ϕ (Qνu )2 du ,
+                                                                      0
+
+
+
+
+                                                        33
+and H
+    e ψ is the approximation of Hψ in Theorem 7. Apply Ito’s Lemma to G and write
+                              Z T
+                 GT − G0 =        (∂t + Lν ) He ψ (t, Xtν , Qνt , Ptν , St ; T ) − ϕ (Qνt )2 dt
+                               0
+                                 Z T
+                              +           e ψ (t, Xtν , Qνt , Ptν , St ; T ) dWts
+                                     σ ∂s H
+                                  0
+                                 Z T
+                              +           e ψ (t, Xtν , Qνt , Ptν , St ; T ) dWtp .
+                                     η ∂p H
+                                    0
+
+The growth conditions established on the stochastic integrands in the proof of Theorem 7
+mean that the stochastic integrals are martingales. Defining r(t, q, p, s; T ) = ν(t, q, p, s; T ) −
+νe(t, q, p, s; T )
+
+      (∂t + Lν ) H
+                 e ψ − ϕ q 2 = ∂te
+                                 hψ + (∂q e
+                                          hψ + b(q + ∂pe hψ )) ν − k (ν)2
+                                                           1
+                                     − β q (p − ψ(s)) + σ 2 ∂sse   hψ − ϕ q 2
+                                                           2
+                             = (∂t + Lνe) H
+                                          e ψ − ϕ q 2 + (∂q e             hψ ) − 2 k νe) r − k r2
+                                                            hψ + b (q + ∂pe
+                             = (T − t)2 A(q,
+                                         e p, s) + (T − t)3 B(q,e p, s) + V (t, q, p, s; T ),
+
+where the function V is given by
+
+                     V (t, q, p, s; T ) = (∂q e             hψ ) − 2 k νe) r − k r2
+                                              hψ + b (q + ∂pe
+                                        = (T − t)2 (∂q e          h2,ψ ) r − k r2 .
+                                                       h2,ψ + b ∂pe
+
+Since the functions V (t, q, p, s; T ) is at most quadratic growth in variables q and p and we
+have already shown that r(t, q, p, s; T ) = o(T ) as T → 0, we have
+
+                                             V (t, q, p, s; T )
+                                        lim                     = 0.
+                                        T →0        T2
+Taking an expectation and combining all the results yields
+                            Z T                                                      
+                                        ν e        ν    ν     ν                 ν 2
+           E[GT ] − G0 = E       (∂t + L ) Hψ (t, Xt , Qt , Pt , St ; T ) − ϕ (Qt ) dt
+                                    0
+
+                           ≤ T C (1 + eM T ) + V (T ).
+                               3              f
+
+
+
+where the function V (T ) can be chosen to satisfy
+                             Z T                            
+                                         ν     ν
+                            E     V (t, Qt , Pt , St ; T ) dt ≤ V (T ),
+                                    0
+
+and
+                                                     V (T )
+                                              lim           = 0.
+                                              T →0    T3
+
+                                                       34
+Thus, recalling the definition of G we have
+
+              Hψν (0, x, q, p, s; T ) − H
+                                        e ψ (0, x, q, p, s; T ) ≤ T 3 C (1 + eM
+                                                                              fT
+                                                                                 ) + V (T )
+
+             |Hψν (0, x, q, p, s; T ) − He ψ (0, x, q, p, s; T )|                     V (T )
+                                                                  ≤ T C (1 + eM T ) +        ,
+                                                                              f
+                                     T 2                                               T2
+and the desired limit follows.                                                                   □
+
+
+
+References
+
+Ackerer, D., J. Hugonnier, and U. Jermann (2025). Perpetual futures pricing. Mathematical
+  Finance.
+
+Almgren, R. and N. Chriss (2001). Optimal execution of portfolio transactions. Journal of
+  Risk 3, 5–40.
+
+Angeris, G., T. Chitra, A. Evans, and M. Lorig (2023). A primer on perpetuals. SIAM
+ Journal on Financial Mathematics 14 (1), SC17–SC30.
+
+Bankman-Fried, S. and D. White (2021). Everlasting options.
+
+Bertsimas, D. and A. W. Lo (1998). Optimal control of execution costs. Journal of financial
+  markets 1 (1), 1–50.
+
+Cartea, Á., R. Donnelly, and S. Jaimungal (2020). Hedging nontradable risks with transaction
+  costs and price impact. Mathematical Finance 30 (3), 833–868.
+
+Cartea, Á. and S. Jaimungal (2016). Incorporating order-flow into optimal execution. Math-
+  ematics and Financial Economics 10 (3), 339–364.
+
+Cartea, Á., S. Jaimungal, and J. Penalva (2015). Algorithmic and high-frequency trading.
+  Cambridge University Press.
+
+Cont, R., A. Kukanov, and S. Stoikov (2014). The price impact of order book events. Journal
+  of financial econometrics 12 (1), 47–88.
+
+Dai, M., L. Li, and C. Yang (2025). Arbitrage in perpetual contracts. Available at SSRN
+ 5262988 .
+
+Eisler, Z., J.-P. Bouchaud, and J. Kockelkoren (2012). The price impact of order book events:
+  market orders, limit orders and cancellations. Quantitative Finance 12 (9), 1395–1419.
+
+
+
+                                                   35
+Ekren, I. and J. Muhle-Karbe (2019). Portfolio choice with small temporary and transient
+  price impact. Mathematical Finance 29 (4), 1066–1115.
+
+Fouque, J.-P., S. Jaimungal, and Y. F. Saporito (2022). Optimal trading with signals and
+  stochastic price impact. SIAM Journal on Financial Mathematics 13 (3), 944–968.
+
+He, S., A. Manela, O. Ross, and V. von Wachter (2022). Fundamentals of perpetual futures.
+  arXiv preprint arXiv:2212.06888 .
+
+Horst, U., X. Xia, and C. Zhou (2022). Portfolio liquidation under factor uncertainty. The
+  Annals of Applied Probability 32 (1), 80–123.
+
+Karatzas, I. and S. Shreve (1991). Brownian motion and stochastic calculus, Volume 113.
+ Springer Science & Business Media.
+
+Neuman, E. and M. Voß (2022). Optimal signal-adaptive trading with temporary and transient
+  price impact. SIAM Journal on Financial Mathematics 13 (2), 551–575.
+
+Xu, K., M. D. Gould, and S. D. Howison (2018). Multi-level order-flow imbalance in a limit
+ order book. Market Microstructure and Liquidity 4 (03n04), 1950011.
+
+
+
+
+                                           36
+

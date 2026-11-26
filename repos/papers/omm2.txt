@@ -1,0 +1,2603 @@
+                                                                            Optimal market making∗
+                                                                                       Olivier Guéant †
+
+
+                                                                                             Abstract
+arXiv:1605.01862v5 [q-fin.TR] 6 May 2017
+
+
+
+
+                                                     Market makers provide liquidity to other market participants: they propose prices at
+                                                 which they stand ready to buy and sell a wide variety of assets. They face a complex opti-
+                                                 mization problem with both static and dynamic components. They need indeed to propose
+                                                 bid and offer/ask prices in an optimal way for making money out of the difference between
+                                                 these two prices (their bid-ask spread). Since they seldom buy and sell simultaneously,
+                                                 and therefore hold long and/or short inventories, they also need to mitigate the risk asso-
+                                                 ciated with price changes, and subsequently skew their quotes dynamically. In this paper,
+                                                 (i) we propose a general modeling framework which generalizes (and reconciles) the various
+                                                 modeling approaches proposed in the literature since the publication of the seminal paper
+                                                 “High-frequency trading in a limit order book” by Avellaneda and Stoikov, (ii) we prove
+                                                 new general results on the existence and the characterization of optimal market making
+                                                 strategies, (iii) we obtain new closed-form approximations for the optimal quotes, (iv) we
+                                                 extend the modeling framework to the case of multi-asset market making and we obtain
+                                                 general closed-form approximations for the optimal quotes of a multi-asset market maker,
+                                                 and (v) we show how the model can be used in practice in the specific (and original) case
+                                                 of two credit indices.
+
+
+
+                                                 Key words: Market making, Stochastic optimal control, Closed-form approximations,
+                                                 Guéant–Lehalle–Fernandez-Tapia formulas, CDX indices.
+
+
+                                           1     Introduction
+                                           What is a market maker? In a nutshell, it is a liquidity provider. However, it is complex to give
+                                           a precise definition because the exact role of market makers depends on the considered market.
+                                           Furthermore, the very definition of a market maker has been blurred in recent years, because
+                                           of the electronification of most markets and because of the emergence of high-frequency trading
+                                           in many of them.
+
+                                           On most order-driven markets, such as many stock markets, there are nowadays several kinds of
+                                           market makers. First, there are “official” market makers (actually, market making companies):
+                                               ∗ This research has been conducted with the support of the Research Initiative “Nouveaux traitements pour
+
+                                           les données lacunaires issues des activités de crédit” financed by BNP Paribas under the aegis of the Europlace
+                                           Institute of Finance. The author would like to thank Philippe Amzelek (BNP Paribas), Laurent Carlier (BNP
+                                           Paribas), Álvaro Cartea (Oxford University), David Evangelista (KAUST), Yuyun Fang (BNP Paribas), Jean-
+                                           David Fermanian (ENSAE and CREST), Joaquin Fernandez-Tapia (Université Pierre et Marie Curie), Sebastian
+                                           Jaimungal (University of Toronto), Jean-Michel Lasry (Paris Sciences et Lettres), Charles-Albert Lehalle (Capital
+                                           Fund Management), Pierre-Louis Lions (Collège de France), Jiang Pu (Institut Europlace de Finance), Andrei
+                                           Serjantov (BNP Paribas), Vladimir Vasiliev (BNP Paribas), and Douglas Vieira (Imperial College) for the
+                                           discussions he had with them on the subject.
+                                               † Full Professor of Applied Mathematics. Université Paris 1 Panthéon-Sorbonne. Centre d’Economie de la
+
+                                           Sorbonne. 106 Boulevard de l’Hôpital, 75013 Paris, France. The author was initially affiliated with ENSAE and
+                                           CREST (3 avenue Pierre Larousse, 92245 Malakoff Cedex, France). Email: olivier.gueant@univ-paris1.fr
+
+
+                                                                                                  1
+these market makers have usually signed an agreement with a given exchange, or with a given
+company, for maintaining fair and orderly markets. The Designated Market Makers (DMM)
+on the NYSE, which succeeded the market specialists, are examples of such “official” market
+makers. They often have contractual obligations, such as participating to the opening and
+closing auctions and/or quoting with a reasonable bid-ask spread – e.g. the DMMs must quote
+at the National Best Bid and Offer (NBBO) a specified percentage of the time. In addition
+to these “official” market makers, other market participants in the stock markets, in particular
+some high-frequency traders, are often regarded as market makers (Menkveld calls them the
+new market makers in [20]) because they are almost continuously present on both sides of the
+limit order books. They are acting as liquidity providers even though they have no obligation
+to do so: they just try to make money out of their high-frequency market making strategies.
+The electronification of most order-driven markets makes it possible for trading firms to act as
+liquidity providers, hence a blurring of the definition of “market maker”.
+
+On quote-driven markets, such as the corporate bond markets, the market makers are the deal-
+ers (these markets are often also called “dealer markets”). These dealers provide liquidity to
+the other market participants (the “clients”) by quoting bid and offer prices on a regular basis.
+However, their exact behavior depends on the considered market. On some markets, dealers’
+quotes are firm quotes, whereas on other markets the quotes are streamed only for information
+(and for a specific size/notional) and become binding when dealers answer specific requests.
+
+In this paper, we consider that a market maker is somebody (or in fact an algorithm) who pro-
+poses prices at which he/she/it stands ready to buy or sell one or several assets. In particular,
+we do not consider any contractual constraint, and we assume that all quotes are firm quotes (for
+a given fixed size). The problem we consider is the determination of the optimal quotes a mar-
+ket maker should propose at the bid and the offer to make money while mitigating inventory risk.
+
+This problem is a complex one from a quantitative viewpoint with both static and dynamic com-
+ponents. Market makers face indeed a classical static trade-off: high margin and low volume
+vs. low margin and high volume. A market maker who quotes a large spread (with no skew)
+trades rarely, but each transaction leads to a large Mark-to-Market (MtM) gain. Conversely,
+a market maker quoting a narrow spread (with no skew) trades often, but each transaction
+leads to a small MtM gain. In addition to this static trade-off, market makers face a dynamic
+problem: they must adapt their quotes dynamically to reduce their exposure to price changes.
+For instance, a single-asset market maker with a long inventory should price conservatively on
+the bid side and aggressively on the ask side, because he wants to reduce his probability to buy
+and increase his probability to sell. Symmetrically, if he has a short inventory, then he should
+price aggressively on the bid side and conservatively on the ask side.
+
+Like in almost all the mathematical literature on market making, we consider the problem of a
+single market maker in a simplified way: (i) market prices1 are modeled by stochastic processes
+assumed to be exogenous to the market maker’s behavior,2 and (ii) the probability that the
+market maker buys (respectively sells) a security at the bid (respectively offer) price he quotes
+  1 The exact nature of these market prices depends on the considered market. In the case of most order-driven
+
+markets (such as most stock markets), a market price may be a mid-price. It may also be a price based on the
+most recent transactions. In the case of the European corporate bond market, the Composite Bloomberg Bond
+Trader (CBBT) price is a composite price which may be regarded as a proxy for the market price of a bond. In
+the case of the US corporate bond market, a market price may also be built by using a mix between TRACE
+data (in spite of the lag) and the CBBT prices. In all cases, the market prices involved in the model should be
+regarded as reference prices.
+   2 See [7] and [13] for models with adverse selection effects.
+
+
+
+
+                                                      2
+depends on the distance between the quoted price and the market price of that security – this
+is the classical Avellaneda-Stoikov modeling framework – see [1]. In particular, the competition
+between market makers is not explicitly modeled.
+
+Since the publication of the seminal paper “High-frequency trading in a limit order book” by
+Avellaneda and Stoikov (see [1]), market making has been one of the important research topics
+in quantitative finance.3 Therefore many models have been proposed to address the problem
+faced by market makers. Guéant et al. considered in [13] a variant of the model proposed by
+Avellaneda and Stoikov and showed that the four-dimensional Hamilton-Jacobi-Bellman (HJB)
+equation arising from the model could be simplified into a linear system of ordinary differential
+equations when a specific change of variables is used.4 The paper [13] also contains the Guéant–
+Lehalle–Fernandez-Tapia formulas which are closed-form approximations of the optimal quotes
+of a single-asset market maker. These approximation formulas are used in practice by major
+banks in Europe and Asia for market making in (illiquid) quote-driven markets or for market
+making in some order-driven markets (in the specific case of a small tick size).
+
+In the above papers, the objective function of the market maker is the expected CARA utility5
+of his P&L (sometimes with a penalty for the terminal inventory). Other models have been
+proposed in the literature with different objective functions. In their paper on market making
+with general price dynamics, Fodra and Labadie [10] considered, in addition to the expected
+CARA utility case, the risk-neutral case and the risk-neutral case with a penalization on the
+terminal inventory. In a few papers, with various coauthors, and in their recent book [7] with
+Penalva, Cartea and Jaimungal considered as an objective function the expected value of the
+P&L minus a running penalty on the inventory – see for instance [4], [5], and [6].
+
+The numerous researchers involved in market making modeling have also included many features
+in their models. Cartea and Jaimungal, with their coauthors, have proposed models with price
+impact, the possibility to consider short-term alpha, the existence of an adverse selection effect,6
+etc. Recently, new models have emerged to deal with ambiguity aversion: see for instance the
+paper [4] by Cartea et al. and the paper [21] by Nyström et al. – see also the PhD dissertation
+of Donnelly [8].
+
+For strange reasons,7 academic researchers have mainly focused on stock markets, which are
+certainly the least relevant markets to apply most of the models they have proposed.8 In this
+    3 Market making has always been an important topic for economists – see for instance the model of Grossman
+
+and Miller [11]. However, the dynamic approaches proposed by mathematicians have shed a new light on market
+making and make it possible to build algorithms for replacing human market makers. The main (old) economic
+paper really related to the mathematical literature on market making is the paper [17] by Ho and Stoll published
+in 1981 – see also [18] by the same authors. It is noteworthy that this old paper by Ho and Stoll inspired
+Avellaneda and Stoikov when they wrote their seminal paper [1].
+    4 See also [14].
+    5 CARA means Constant Absolute Risk Aversion. CARA utility functions are utility functions of the form
+
+u(x) = −e−γx for γ > 0.
+    6 Adverse selection is also considered in [13].
+    7 One reason is the interest for high-frequency trading. High-frequency trading is indeed often discussed for
+
+its influence on the price formation process of stocks. Another reason is that some market making models can
+be regarded as generalizations of optimal execution models built to solve problems coming from the cash-equity
+industry – see for instance [2], [12] and [19].
+    8 Models à la Avellaneda-Stoikov can hardly be applied to most stock markets for at least two reasons: (i) the
+
+discrete nature of prices (especially in the case of stocks with a large tick size), and (ii) the fact that the very
+nature of the limit order books, which are queuing systems with priorities and volumes, is not taken into account.
+One of the only market making models really well suited to stocks is the model proposed by Guilbaud and Pham
+in [16] – see also [15] for a variant.
+
+
+
+
+                                                         3
+paper, we have instead in mind the case of a market maker in a quote-driven market, or in an
+order-driven market if the tick sizes of the securities are small.
+
+The academic literature on market making is also mainly focused on the case of a market maker
+operating on a single asset. However, in practice, almost all market makers are in charge of a
+list of securities. For a market maker in charge of several correlated assets, applying an inde-
+pendent market making strategy to each asset is suboptimal in terms of risk management. It is
+therefore of the utmost importance to build a model accounting for the correlation structure of
+the security price moves, especially in the case of corporate bonds where there are often dozens
+of bonds issued by the same company (which are therefore highly correlated).
+
+In this paper, we consider a modeling framework à la Avellaneda-Stoikov with general intensity
+functions, instead of the exponential intensity functions of most models (see Section 2). We
+show that the four-variable HJB equation arising from the various optimization criteria used in
+the literature can be transformed into a simple system of ordinary differential equations (see
+Section 3). This somehow reconciles the different approaches used in the literature and enables
+to understand the subtle differences between the various criteria used in the literature. In par-
+ticular it helps understanding what it means to be averse to price risk and to non-execution
+risk. We then show in Section 4 how to find closed-form approximations for the optimal quotes.
+These approximations generalize the Guéant–Lehalle–Fernandez-Tapia formulas to the case of
+general intensity functions and to the case of the different optimization criteria used in the
+market making literature. In Section 5, we consider a problem that is very rarely dealt with in
+the academic literature in spite of its importance for practitioners: multi-asset market making.
+We show that many results obtained in the one-asset case can be generalized to our multi-asset
+market making model. In particular, we obtain for the first time in this paper closed-form ap-
+proximations for the optimal quotes of a multi-asset market maker. This result is an important
+breakthrough for practitioners because most market makers are in charge of dozens of assets (or
+even hundreds of assets when the market maker is in fact an algorithm) and often reluctant to
+solve very large systems of nonlinear differential equations. In Section 6, we apply our findings
+to the case of two highly correlated credit indices: CDX.NA.IG (CDX North America Invest-
+ment Grade) and CDX.NA.HY (CDX North America High Yield).
+
+
+
+2      Modeling framework and notations
+2.1      Notations
+Let us fix a probability space (Ω, F, P) equipped with a filtration (Ft )t∈R+ satisfying the usual
+conditions. We assume that all stochastic processes are defined on (Ω, F, (Ft )t∈R+ , P).
+
+We consider in this section (and in the following two sections) a market maker in charge of a
+single asset. The reference price of this asset9 is modeled by a process (St )t with the dynamics
+
+                                         dSt = σdWt ,      S0 given,                                      (2.1)
+
+where (Wt )t is a standard Brownian motion adapted to the filtration (Ft )t∈R+ .
+
+This market maker proposes bid and ask quotes to buy and sell the asset. These bid and ask
+quotes are modeled by two stochastic processes, respectively denoted by (Stb )t and (Sta )t .
+
+    9 There may not be a proper market price (see the above discussion), hence the wording “reference price”.
+
+
+
+
+                                                       4
+Transactions occur at random times corresponding to the arrival times of agents willing to buy
+or sell the asset. The distribution of the trade times depends obviously on the liquidity of the
+asset, and on the bid and ask prices quoted by the market maker. We denote by (Ntb )t and
+(Nta )t the two point processes modeling the number of transactions at the bid and at the ask,
+respectively. We assume that assets are traded ∆ by ∆, i.e., that the quantities traded do not
+vary across trades.
+
+The inventory of the market maker, modeled by the process (qt )t , has therefore the dynamics
+
+                                        dqt = ∆dNtb − ∆dNta ,                q0 given.                         (2.2)
+
+We assume that the processes (Ntb )t and (Nta )t are independent of the Brownian motion (Wt )t .
+We denote by (λbt )t and (λat )t the intensity processes of (Ntb )t and (Nta )t , respectively. As in the
+classical Avellaneda-Stoikov model (see [1]), we assume that the intensity processes are functions
+of the difference between the reference price and the prices quoted by the market maker. In
+addition, we assume that the market maker stops proposing a bid (respectively ask) quote when
+his position is above (respectively below) a given threshold Q (respectively −Q).10 Formally,
+we assume that (λbt )t and (λat )t verify
+
+                               λbt = Λb (δtb )1qt− <Q      and λat = Λa (δta )1qt− >−Q ,                       (2.3)
+
+where
+                                        δtb = St − Stb      and δta = Sta − St ,
+and where Λb and Λa are two functions satisfying the following hypotheses:11
+
+    • Λb and Λa are twice continuously differentiable,
+                                                                    0
+    • Λb and Λa are decreasing, with ∀δ ∈ R, Λb (δ) < 0 and Λa 0 (δ) < 0,
+
+    • limδ→+∞ Λb (δ) = limδ→+∞ Λa (δ) = 0,
+               b      b 00                            a    a 00
+    • supδ Λ (δ)Λ     (δ)
+                       2  < 2 and             supδ Λ (Λ(δ)Λ     (δ)
+                                                        a 0 (δ))2   < 2.
+            (Λb 0 (δ))
+Finally, the process (Xt )t models the market maker’s cash account. Given our modeling frame-
+work, (Xt )t has the dynamics
+
+                                  dXt     = Sta ∆dNta − Stb ∆dNtb
+                                          =     (St + δta )∆dNta − (St − δtb )∆dNtb .                          (2.4)
+  10 Q is assumed to be a multiple of ∆.
+  11 The first three hypotheses are natural.    The fourth one is more technical. It ensures in particular that the
+functions π b : δ 7→ δΛb (δ) and π a : δ 7→ δΛa (δ), which are related to the instantaneous (expected) MtM PnL
+associated with each side, reach a maximum on R (in fact on R+ ). To see this (we focus on the bid side, but the
+proof is similar for the ask side), let us notice that
+
+                                                0                       Λb (δ)
+                                              π b (δ) = 0 ⇐⇒ δ +                   = 0.
+                                                                        Λb 0 (δ)
+                     Λb (δ)
+But υ b : δ 7→ δ +            is a strictly increasing function with
+                     Λb 0 (δ)
+                                                                              00
+                                                0                   Λb (δ) Λb (δ)
+                                         inf υ b (δ) = 2 − sup                  2 > 0.
+                                          δ                 δ          Λb 0 (δ)
+
+Therefore, the equation υ b (δ) = 0 has a unique solution and it corresponds to a unique maximizer for π b .
+
+
+
+
+                                                                5
+2.2    The two classical optimization problems
+In the above paragraphs, we have defined the three processes at the heart of most market making
+models: the reference price process (St )t , the inventory process (qt )t , and the cash process (Xt )t .
+We now need to define the problem faced by the market maker. Following the model proposed
+by Avellaneda and Stoikov in [1], one can consider, as in [13], that the market maker maximizes
+the expected value of a CARA utility function (with risk aversion parameter γ > 0) applied
+to the MtM value of the portfolio at a given date T . This MtM value at time T is basically
+XT + qT ST , or XT + qT ST − `(|qT |) if we add a liquidity premium for the remaining inventory
+(whatever its sign) – ` is a nondecreasing and convex function from R+ to R+ . In this general
+framework, the goal of the market maker is to maximize
+
+                      E [− exp (−γ(XT + qT ST − `(|qT |)))] ,        (Model A)
+
+over (δtb )t ∈ A and (δta )t ∈ A, where the set of admissible controls A is simply the set of pre-
+dictable processes bounded from below.
+
+Alternatively, one can consider that the market maker maximizes the expected value of the
+MtM value of the portfolio at date T , but that holding an inventory is penalized over the time
+interval [0, T ]. This is typically what is done by Cartea, Jaimungal and their coauthors (see the
+recent book [7] for several examples). In that kind of model, the goal of the market maker is to
+maximize an expression of the form
+                      "                                       #
+                                                1 2 T 2
+                                                     Z
+                    E XT + qT ST − `(|qT |) − γσ         qt dt ,    (Model B)
+                                                2     0
+
+
+over (δtb )t ∈ A and (δta )t ∈ A.
+
+
+
+3     Towards a single system of ordinary differential equations
+      for characterizing the optimal quotes
+Both Model A and Model B can be solved using the classical tools of stochastic optimal control.
+In particular, we show that, in both models, finding the value function (and the optimal bid
+and ask quotes) boils down to solving a tridiagonal system of ordinary differential equations
+(ODEs), and that the equations associated with Model A and Model B are part of the same
+family of ODEs.
+
+3.1    Dimensionality of the problem: a reduction from 4 to 2
+The HJB equation associated with Model A is given by
+                                                   1
+                           0 = −∂t u(t, x, q, S) − σ 2 ∂SS 2
+                                                             u(t, x, q, S)                         (3.1)
+                                                   2
+                  −1q<Q sup Λb (δ b ) u(t, x − ∆S + ∆δ b , q + ∆, S) − u(t, x, q, S)
+                                                                                   
+                           δb
+
+                 −1q>−Q sup Λa (δ a ) [u(t, x + ∆S + ∆δ a , q − ∆, S) − u(t, x, q, S)] ,
+                           δa
+
+for q ∈ Q = {−Q, −Q+∆, . . . , Q−∆, Q}, and (t, S, x) ∈ [0, T ]×R2 , with the terminal condition
+
+                             u(T, x, q, S) = − exp (−γ(x + qS − `(|q|))) .                         (3.2)
+
+
+                                                   6
+If one uses the ansatz
+
+                           u(t, x, q, S) = − exp (−γ(x + qS + θ(t, q))) ,                 (3.3)
+
+then Eq. (3.1) becomes
+                                                           1
+                                          0 = −∂t θ(t, q) + γσ 2 q 2                      (3.4)
+                                                           2
+                                Λb (δ b )
+                                          1 − exp −γ ∆δ b + θ(t, q + ∆) − θ(t, q)
+                                                                                 
+                 −1q<Q sup
+                          δb       γ
+                             Λa (δ a )
+                −1q>−Q sup             (1 − exp (−γ (∆δ a + θ(t, q − ∆) − θ(t, q)))) ,
+                          δa    γ
+for q ∈ Q, and t ∈ [0, T ], and the terminal condition (3.2) becomes θ(T, q) = −`(|q|).
+
+The HJB equation associated with Model B is given by
+                                              1           1
+                     0 = −∂t u(t, x, q, S) + γσ 2 q 2 − σ 2 ∂SS2
+                                                                 u(t, x, q, S)            (3.5)
+                                              2           2
+                 −1q<Q sup Λb (δ b ) u(t, x − ∆S + ∆δ b , q + ∆, S) − u(t, x, q, S)
+                                                                                  
+                          δb
+
+                −1q>−Q sup Λa (δ a ) [u(t, x + ∆S + ∆δ a , q − ∆, S) − u(t, x, q, S)] ,
+                          δa
+
+for q ∈ Q, and (t, S, x) ∈ [0, T ] × R2 , with the terminal condition
+
+                                     u(T, x, q, S) = x + qS − `(|q|).                     (3.6)
+
+If one uses the ansatz
+                                     u(t, x, q, S) = x + qS + θ(t, q),                    (3.7)
+then Eq. (3.5) becomes
+                                                           1
+                                          0 = −∂t θ(t, q) + γσ 2 q 2                      (3.8)
+                                                           2
+                          −1q<Q sup Λb (δ b ) ∆δ b + θ(t, q + ∆) − θ(t, q)
+                                                                                
+                                     δb
+
+                         −1q>−Q sup Λa (δ a ) (∆δ a + θ(t, q − ∆) − θ(t, q)) ,
+                                     δa
+
+for q ∈ Q, and t ∈ [0, T ], and the terminal condition (3.6) becomes θ(T, q) = −`(|q|).
+
+Eqs. (3.4) and (3.8) are in fact two systems of ODEs which belong to the same family. If we
+introduce for ξ > 0 the functions
+
+                                               Λb (δ)
+                               Hξb (p) = sup          (1 − exp (−ξ∆ (δ − p)))
+                                           δ     ξ
+
+and
+                                               Λa (δ)
+                           Hξa (p) = sup              (1 − exp (−ξ∆ (δ − p))) ,
+                                          δ      ξ
+and the limit functions (for ξ = 0)
+
+                                      H0b (p) = ∆ sup Λb (δ)(δ − p)
+                                                      δ
+
+and
+                                      H0a (p) = ∆ sup Λa (δ)(δ − p),
+                                                      δ
+
+
+
+                                                          7
+then we can indeed consider the general equation
+                                                     1
+                                    0 = −∂t θ(t, q) + γσ 2 q 2                                       (3.9)
+                                                     2
+                                                                                  
+                    b   θ(t, q) − θ(t, q + ∆)             a    θ(t, q) − θ(t, q − ∆)
+             −1q<Q Hξ                           − 1q>−Q Hξ                             ,
+                                  ∆                                      ∆
+for q ∈ Q, and t ∈ [0, T ], with the terminal condition
+
+                                          θ(T, q) = −`(|q|).                                        (3.10)
+
+Eq. (3.4) corresponds to Eq. (3.9) for ξ = γ while Eq. (3.8) corresponds to Eq. (3.9) for ξ = 0.
+
+
+
+3.2    Existence and uniqueness of a solution θ
+In the following paragraphs, we prove, for all ξ ≥ 0, that there exists a unique solution θ to
+Eq. (3.9) with terminal condition (3.10).
+
+Let us start with a lemma on Hξb and Hξa .
+
+
+Lemma 3.1. ∀ξ ≥ 0, Hξb and Hξa are two decreasing functions of class C 2 .
+
+The supremum in the definition of Hξb (p) is attained at a unique δ̃ξb∗ (p) characterized by
+                                                              
+                                      1             Λb δ̃ξb∗ (p)
+                     p = δ̃ξb∗ (p) −    log 1 − ξ∆              ,                   if ξ > 0,
+                                     ξ∆               0
+                                                    Λb δ̃ b∗ (p)ξ
+
+
+and                                                       
+                                               Λb δ̃ξb∗ (p)
+                               p = δ̃ξb∗ (p) +             ,        if ξ = 0,
+                                                 0
+                                               Λb δ̃ξb∗ (p)
+
+or equivalently by
+                                                                       0    !
+                                              −1                 Hξb (p)
+                               δ̃ξb∗ (p) = Λb      ξHξb (p) −                       .               (3.11)
+                                                                   ∆
+
+Similarly, the supremum in the definition of Hξa (p) is attained at a unique δ̃ξa∗ (p) characterized
+by                                                             
+                                     1             Λa δ̃ξa∗ (p)
+                    p = δ̃ξa∗ (p) −    log 1 − ξ∆                , if ξ > 0,
+                                    ξ∆             Λa 0 δ̃ξa∗ (p)
+
+and                                                        
+                                              Λa δ̃ξa∗ (p)
+                              p = δ̃ξa∗ (p) +              ,         if ξ = 0,
+                                              Λa 0 δ̃ξa∗ (p)
+
+or equivalently
+                                                                    Hξa 0 (p)
+                                                                                !
+                               δ̃ξa∗ (p) = Λa −1   ξHξa (p) −                       .               (3.12)
+                                                                      ∆
+
+Furthermore, the functions p 7→ δ̃ξb∗ (p) and p 7→ δ̃ξa∗ (p) are C 1 and increasing.
+
+
+
+                                                    8
+Proof.
+We prove the results for the bid side. The proof is similar for the ask side.
+
+Let us start with ξ > 0.
+                                          b
+∀p ∈ R, let us define gp : δ 7→ Λ ξ(δ) (1 − exp (−ξ∆ (δ − p))).
+
+gp is a function of class C 1 , positive for δ ∈ (p, +∞) and nonpositive otherwise. Because
+gp (p) = 0 and limδ→+∞ gp (δ) = 0, the supremum of gp is attained at, at least, one point
+δ̃ξb∗ (p) ∈ (p, +∞). The first order condition characterizing the suprema of gp is
+                       0
+                  Λb (δ)
+                         (1 − exp (−ξ∆ (δ − p))) + ∆Λb (δ) exp (−ξ∆ (δ − p)) = 0.
+                    ξ
+By rearranging the terms, we obtain
+
+                                                                  Λb (δ)
+                                                                        
+                                                      1
+                                          p=δ−          log 1 − ξ∆ 0       .
+                                                     ξ∆           Λb (δ)
+                              2
+                00         0
+Because Λb (δ)Λb (δ) < 2 Λb (δ) , the function
+
+                                                            Λb (δ)
+                                                                  
+                                                1
+                                       j:δ→
+                                          7 δ−    log 1 − ξ∆ 0
+                                               ξ∆           Λb (δ)
+
+is increasing12 and there is therefore a unique maximizer δ̃ξb∗ (p) of gp , characterized by
+                                                                    
+                                           1             Λb δ̃ξb∗ (p)
+                          p = δ̃ξb∗ (p) −    log 1 − ξ∆              .
+                                          ξ∆               0
+                                                         Λb δ̃ξb∗ (p)
+
+Moreover, by the implicit function theorem, p 7→ δ̃ξb∗ (p) is a function of class C 1 which verifies
+
+                                                                                Λb (δ̃ b∗ (p))
+                                                                      1 − ξ∆ Λb 0 (δ̃ξb∗ (p))
+                   0                  1
+               δ̃ξb∗ (p) =                    =                                   ξ
+                                                                                                         > 0.
+                                                    Λb (δ̃ξb∗ (p))Λb 00 (δ̃ξb∗ (p))
+                                   
+                                                                                          Λb (δ̃ξb∗ (p))
+                                j 0 δ̃ξb∗ (p)    2−            0  b∗       2         − ξ∆  b 0   b∗
+                                                             b    Λ (δ̃ξ (p))                    Λ (δ̃ξ (p))
+
+
+In particular, p 7→ δ̃ξb∗ (p) is increasing.
+
+Moreover, the function Hξb is of class C 2 , with
+                                   0
+                                                                              
+                                Hξb (p) = −Λb (δ̃ξb∗ (p))∆ exp −ξ∆ δ̃ξb∗ (p) − p
+
+and
+     00                 0
+                 0
+                                                        0                               
+  Hξb (p) = −δ̃ b∗ (p)Λb (δ̃ξb∗ (p)) + ξ∆Λb (δ̃ξb∗ (p)) δ̃ξb∗ (p) − 1 ∆ exp −ξ∆ δ̃ξb∗ (p) − p .
+
+In particular, Hξb is decreasing.
+
+ 12 We have indeed
+                                                       00                        00
+                                               Λb (δ)Λb (δ)             Λb (δ)Λb (δ)     Λb (δ)
+                                          1−             2        2−              2  − ξ∆ b 0
+                            0                    Λb 0 (δ)                 Λb 0 (δ)       Λ (δ)
+                           j (δ) = 1 +                        =                                       > 0.
+                                                   Λb (δ)                             Λb (δ)
+                                          1 − ξ∆                            1 − ξ∆
+                                                   Λb 0 (δ)                           Λb 0 (δ)
+
+
+
+
+                                                                  9
+We also see, by using the definition of Hξb , that
+                                                                                     0       !
+                                                     b −1
+                                                                        Hξb (p)
+                                 δ̃ξb∗ (p) = Λ               ξHξb (p) −                          .
+                                                                          ∆
+
+In the ξ = 0 case, we define ∀p ∈ R, hp : δ 7→ ∆Λb (δ) (δ − p).
+
+hp is a function of class C 1 , positive for δ ∈ (p, +∞) and nonpositive otherwise. By using
+the same reasoning as in footnote 11, we see that there is a unique maximizer δ̃0b∗ (p) of hp ,
+characterized by                                                
+                                                    Λb δ̃0b∗ (p)
+                                    p = δ̃0b∗ (p) +             .
+                                                      0
+                                                    Λb δ̃0b∗ (p)
+As above, by the implicit function theorem, p 7→ δ0b∗ (p) is a function of class C 1 which verifies
+                                    0                                1
+                                δ̃0b∗ (p) =                                                  > 0.
+                                                        Λb (δ̃0b∗ (p))Λb 00 (δ̃0b∗ (p))
+                                                 2−              b0              2
+                                                              Λ (δ̃0b∗ (p))
+
+In particular, p 7→ δ̃0b∗ (p) is increasing.
+
+Moreover, the function H0b is of class C 2 , with
+                                                 0
+                                              H0b (p) = −∆Λb (δ̃0b∗ (p))
+and
+                                         00                      0           0
+                                    H0b (p) = −∆δ̃0b∗ (p)Λb (δ̃0b∗ (p)).
+In particular, H0b is decreasing and we have
+                                                                             0
+                                                                                     !
+                                                       −1              H b (p)
+                                        δ̃0b∗ (p) = Λb                − 0                .
+                                                                         ∆
+This proves the lemma.
+
+We now prove a comparison principle for Eq. (3.9) which gives a priori bounds that will enable
+us to prove the existence of a solution to Eq. (3.9) with terminal condition (3.10).
+Lemma 3.2. Let τ ∈ [0, T ).
+
+Let θ : [τ, T ] × Q → R be a C 1 function with respect to time satisfying the subsolution property,
+i.e.,
+                                    ∀q ∈ Q, θ(T, q) ≤ −`(|q|)
+and ∀(t, q) ∈ [τ, T ) × Q,
+                                                                                                                              
+             1                          θ(t, q) − θ(t, q + ∆)                                            θ(t, q) − θ(t, q − ∆)
+−∂t θ(t, q) + γσ 2 q 2 − 1q<Q Hξb                                            − 1q>−Q Hξa                                             ≤ 0.
+             2                                    ∆                                                                ∆
+Let θ : [τ, T ]×Q → R be a C 1 function with respect to time satisfying the supersolution property,
+i.e.,
+                                   ∀q ∈ Q, θ(T, q) ≥ −`(|q|)
+and ∀(t, q) ∈ [τ, T ) × Q,
+                                                                                                                              
+             1                          θ(t, q) − θ(t, q + ∆)                                            θ(t, q) − θ(t, q − ∆)
+−∂t θ(t, q) + γσ 2 q 2 − 1q<Q Hξb                                            − 1q>−Q Hξa                                             ≥ 0.
+             2                                    ∆                                                                ∆
+Then
+                                                            θ ≥ θ.
+
+
+                                                              10
+Proof.
+Let ε > 0.
+
+Let us consider a couple (t∗ε , qε∗ ) such that
+
+              θ(t∗ε , qε∗ ) − θ(t∗ε , qε∗ ) − ε(T − t∗ε ) =                sup         θ(t, q) − θ(t, q) − ε(T − t).
+                                                                   (t,q)∈[τ,T ]×Q
+
+If t∗ε 6= T , then
+                                                ∂t θ(t∗ε , qε∗ ) − ∂t θ(t∗ε , qε∗ ) + ε ≤ 0.
+Now, by using the definition of the functions θ and θ, the above inequality gives
+                    ∗ ∗
+                     θ(tε , qε ) − θ(t∗ε , qε∗ + ∆)
+                                                                       ∗ ∗
+                                                                        θ(tε , qε ) − θ(t∗ε , qε∗ − ∆)
+                                                                                                      
+                 b                                                  a
+       1qε∗ <Q Hξ                                     + 1qε∗ >−Q Hξ
+                                   ∆                                                  ∆
+                 ∗ ∗
+                   θ(tε , qε ) − θ(t∗ε , qε∗ + ∆)
+                                                                    ∗ ∗
+                                                                      θ(tε , qε ) − θ(t∗ε , qε∗ − ∆)
+                                                                                                    
+   −1qε∗ <Q Hξb                                     − 1qε∗ >−Q Hξa                                     ≤ −ε.
+                                 ∆                                                  ∆
+But, by definition of (t∗ε , qε∗ ), since Hξb and Hξa are decreasing functions, we have
+                  ∗ ∗
+                     θ(tε , qε ) − θ(t∗ε , qε∗ + ∆)
+                                                             ∗ ∗
+                                                             θ(tε , qε ) − θ(t∗ε , qε∗ + ∆)
+                                                                                           
+         1qε∗ <Q Hξb                                  − Hξb                                    ≥ 0,
+                                   ∆                                       ∆
+
+and
+                                   θ(t∗ε , qε∗ ) − θ(t∗ε , qε∗ + ∆)                   θ(t∗ε , qε∗ ) − θ(t∗ε , qε∗ + ∆)
+                                                                                                                     
+        1qε∗ >−Q         Hξa                                              − Hξa                                               ≥ 0.
+                                                   ∆                                                  ∆
+
+This leads to 0 ≤ −ε. By contradiction, we must have t∗ε = T .
+
+Therefore,
+                               sup        θ(t, q) − θ(t, q) − ε(T − t) = θ(T, qε∗ ) − θ(T, qε∗ ) ≤ 0.
+                     (t,q)∈[τ,T ]×Q
+
+As a consequence, ∀(t, q) ∈ [τ, T ) × Q,
+
+                                                       θ(t, q) − θ(t, q) ≤ εT.
+
+By sending ε to 0, we obtain θ ≤ θ.
+
+Let us now come to the existence and uniqueness of a solution to Eq. (3.9) with terminal
+condition (3.10).
+
+Theorem 3.1. There exists a unique function θ : [0, T ] × Q → R, C 1 in time, solution of
+Eq. (3.9) with terminal condition (3.10).
+
+Proof.
+Eq. (3.9) with terminal condition (3.10) can be regarded as a backward Cauchy problem. Since
+Hξb and Hξa are functions of class C 1 , by Cauchy-Lipschitz, there exists τ ∈ [0, T ) and a func-
+tion θ : (τ, T ]×Q → R, C 1 in time, solution of Eq. (3.9) on (τ, T ] with terminal condition (3.10).
+
+It is straightforward to verify that ∀q ∈ Q, t ∈ (τ, T ] 7→ θ(t, q) + 21 γσ 2 q 2 (T − t) is a decreasing
+function. Therefore, the only reason why there would not be a global solution on [0, T ] is because
+supq∈Q θ(t, q) blows up at τ > 0. However, by using Lemma 3.2, we know that
+
+                                               θ(t, q) = (Hξb (0) + Hξa (0))(T − t)
+
+
+                                                                      11
+defines a supersolution of Eq. (3.9) with terminal condition (3.10), and therefore that supq∈Q θ(t, q) ≤
+(Hξb (0) + Hξa (0))(T − t) cannot blow up in finite time.
+
+The conclusion is that θ is in fact defined on [0, T ] × Q. Uniqueness comes then for the Cauchy-
+Lipschitz theorem.
+
+The existence (and uniqueness) of a function θ solution of Eq. (3.9) with terminal condi-
+tion (3.10) enables us to find a solution to the HJB equation associated with Model A or
+Model B. We will use a verification argument in the next subsection in order to prove that the
+solution to the HJB equation we obtain by this way is indeed the value function of the stochastic
+optimal control problem under consideration. However, before that, a remark needs to be made
+on θ and on Eq. (3.9) in the specific case – often (not to say almost always) used in the academic
+literature – of exponential intensities.
+
+If we have Λb (δ) = Λa (δ) = Ae−kδ =: Λ(δ), then we obtain (by straightforward computations)
+                                                                  A∆
+                                Hξ (p) := Hξb (p) = Hξa (p) =        Cξ exp(−kp),
+                                                                   k
+where                                                         k
+                                                            − ξ∆ −1
+                                                   1 + ξ∆              if ξ > 0
+                                              
+                                      Cξ =              k
+                                               −1
+                                               e                       if ξ = 0.
+By using Eq. (3.9), the function
+                                                                                      
+                                                                              k
+                            v : (t, q) ∈ [0, T ] × Q 7→ vq (t) = exp            θ(t, q)
+                                                                              ∆
+is solution of the linear system of ordinary differential equations
+                                  1
+  ∀q ∈ Q, ∀t ∈ [0, T ], −∂t vq (t) + kγσ 2 q 2 vq (t) − ACξ (1q<Q vq+∆ (t) + 1q>−Q vq−∆ (t)) = 0,
+                                 2∆
+                                                                                              (3.13)
+                                                     k
+                                                          
+with terminal condition ∀q ∈ Q, vq (T ) = exp − ∆ `(|q|) .
+
+3.3     Verification argument
+We are now ready to solve the stochastic optimal control problems associated with Model A
+and Model B. We start with Model A.
+
+Theorem 3.2. Let us consider the solution θ of Eq. (3.9) with terminal condition (3.10) for
+ξ = γ.
+
+Then, u : (t, x, q, S) 7→ − exp(−γ(x + qS + θ(t, q))) defines a solution to Eq. (3.1) with terminal
+condition (3.2), and
+                                     h                  b a         b a               b a
+                                                                                               i
+  u(t, x, q, S) =         sup      E − exp −γ XTt,x,δ ,δ + qTt,q,δ ,δ STt,S − `(|qTt,q,δ ,δ |)     ,
+                 (δsb )s≥t ,(δsa )s≥t ∈A(t)
+
+where A(t) is the set of predictable processes on [t, T ], bounded from below and where
+
+                                          dSst,S = σdWs ,         Stt,S = S,
+                        b   a                                                                b   a
+               dXst,x,δ ,δ = (Ss + δsa )∆dNsa − (Ss − δsb )∆dNsb ,                     Xtt,x,δ ,δ = x,
+                                      b   a                                    b   a
+                                dqst,q,δ ,δ = ∆dNsb − ∆dNsa ,           qtt,q,δ ,δ = q,
+
+
+                                                            12
+where the point processes N b and N a have stochastic intensity (λbs )s and (λas )s given by λbs =
+Λb (δsb )1qs− <Q and λas = Λa (δsa )1qs− >−Q .
+
+The optimal bid and ask quotes Stb = St − δtb∗ (for qt− < Q) and Sta = St + δta∗ (for qt− > −Q)
+are characterized by
+                                                                                     
+     b∗    b∗   θ(t, qt− ) − θ(t, qt− + ∆)        a∗    a∗   θ(t, qt− ) − θ(t, qt− − ∆)
+    δt = δ̃γ                                 and δt = δ̃γ                                 , (3.14)
+                             ∆                                            ∆
+
+where the functions δ̃γb∗ (·) and δ̃γa∗ (·) are defined in Eqs. (3.11) and (3.12).
+Proof.
+Let us consider t ∈ [0, T ), and two processes (δsb )s≥t and (δsa )s≥t in A(t). We have
+                                                                 Z T
+                b a
+                        t,q,δ b ,δ a                                          t,x,δ b ,δ a t,q,δ b ,δ a
+   u(T, XTt,x,δ
+            −
+                 ,δ
+                    , qT−            , ST
+                                         t,S
+                                             ) = u(t, x, q, S) +     ∂t u(s, Xs−          , qs−         , Sst,S )ds                                        (3.15)
+                                                                                                 t
+          Z T                                                                                           Z T
+                         t,x,δ b ,δ a t,q,δ b ,δ a               1                                                                  b
+                                                                                                                              t,x,δ ,δ  a      b
+                                                                                                                                          t,q,δ ,δ a
+    +σ          ∂S u(s, Xs−          , qs−         , Sst,S )dWs + σ 2                                                2
+                                                                                                                    ∂SS u(s, Xs−       , qs−       , Sst,S )ds
+           t                                                     2                                          t
+    Z T                                                                                                      
+                                   b   a                                            b   a
+                 t,x,δ ,δ                    t,q,δ ,δ                      t,x,δ b ,δ a t,q,δ b ,δ a
++          u(s, Xs−       − ∆Sst,S + ∆δsb , qs−       + ∆, Sst,S ) − u(s, Xs−          , qs−         , Sst,S ) dNsb
+     t
+  Z T                                                                                                           
+            t,x,δ b ,δ a                    t,q,δ b ,δ a                      t,x,δ b ,δ a t,q,δ b ,δ a
++     u(s, Xs−           + ∆Sst,S + ∆δsa , qs−           − ∆, Sst,S ) − u(s, Xs−          , qs−         , Sst,S ) dNsa .
+    t
+Let C < 0. If almost surely ∀s ∈ [t, T ), δsb ≥ −C, then
+         "Z                                                    #
+              T                                          2
+                         t,x,δ b ,δ a t,q,δ b ,δ a    t,S
+       E        ∂S u s, Xs−          , qs−         , Ss      ds
+                   t
+                "Z                                                                                                                                     #
+                       T                           2                                                                                        
+                                    t,q,δ b ,δ a                                t,x,δ b ,δ a    t,q,δ b ,δ a t,S       t,q,δ b ,δ a
+        ≤ E                    γ 2 qs−                 exp −2γ                 Xs−           + qs−          Ss + θ(s, qs−           )              ds
+                   t
+
+        ≤ γ 2 Q2 exp 2γkθkL∞ ([t,T ]×Q)
+                                        
+               "Z                                                                           #
+                   T                    Z s          Z s          Z s
+                                               b   b        a   a         t,q,δ b ,δ a
+          ×E         exp −2γ x + qS +         δu dNu +     δu dNu +     σqu−           dWu   ds
+                           t                                                    t                       t                       t
+               2   2
+                                                                       
+        ≤ γ Q exp 2γkθkL∞ ([t,T ]×Q) exp(−2γ(x + qS))
+             "Z
+                T        Z s           # 31 "Z T        Z s          # 31
+          ×E      exp −6γ      δub dNub ds E       exp −6γ     δua dNua ds
+                           t                               t                                     t                          t
+                   "Z                                                                            # 13
+                               T                      Z s
+                                                                           b    a
+                                                                                        
+                                                                     t,q,δ ,δ
+            ×E                     exp −6γ                         σqu−       dWu ds
+                           t                               t
+               2   2
+                                    
+        ≤ γ Q exp 2γkθkL∞ ([t,T ]×Q) exp(−2γ(x + qS))
+                                              1                                  1
+          ×E exp 6γC(NTb − Ntb ) (T − t) 3 E [exp (6γC(NTa − Nta )) (T − t)] 3
+                                 
+
+             Z T           Z s                             Z s                 ! 13
+                                                                         b a2
+                                    t,q,δ b ,δ a           2      2 t,q,δ ,δ
+          ×     E exp −6γ         σqu−           dWu − 18γ       σ qu−        du ds
+                       t                                       t                                                t
+                                   2                   2       2
+                                                                   
+            × exp 6γ (T − t)σ Q
+        ≤ γ 2 Q2 exp 2γkθkL∞ ([t,T ]×Q) exp(−2γ(x + qS))
+                                       
+                                                                                          2
+          × exp Λb (−C)(T − t) (exp(6γC) − 1) exp (Λa (−C)(T − t) (exp(6γC) − 1)) (T − t) 3
+                                                
+                                           1
+          × exp 6γ 2 (T − t)σ 2 Q2 (T − t) 3 < +∞.
+                                  
+
+
+
+
+                                                                                            13
+We also have
+          "Z                                                                    #
+             T
+                      t,x,δ b ,δ a t,q,δ b ,δ a    t,S  b b
+        E      |u(s, Xs−          , qs−         , Ss )|Λ (δs )1qt,q,δb ,δa <Q ds
+                       t                                                                          s−
+                                   "Z                                                                                 #
+                                               T                     b   a            b     a
+                                                                                                                       b    a
+                                                           t,x,δ ,δ               t,q,δ ,δ               t,q,δ ,δ
+      ≤ Λb (−C)E                                   exp −γ Xs−                  + qs−       Sst,S + θ(s, qs−       ) ds
+                                           t
+
+      ≤ Λb (−C) exp γkθkL∞ ([t,T ]×Q)
+                                      
+            "Z                                                                          #
+               T                    Z s          Z s          Z s
+                                           b   b        a   a         t,q,δ b ,δ a
+        ×E       exp −γ x + qS +          δu dNu +     δu dNu +     σqu−           dWu   ds
+                           t                                           t                    t                        t
+                  b
+                                                                   
+      ≤ Λ (−C) exp γkθkL∞ ([t,T ]×Q) exp(−γ(x + qS))
+           "Z
+              T        Z s           # 31 "Z T        Z s          # 31
+        ×E      exp −3γ      δub dNub ds E       exp −3γ     δua dNua ds
+                           t                               t                           t                         t
+                      "Z                                                               # 13
+                               T          Z s                   
+                                                 t,q,δ b ,δ a
+              ×E                   exp −3γ     σqu−           dWu ds
+                           t                               t
+                  b
+                                     
+      ≤ Λ (−C) exp γkθkL∞ ([t,T ]×Q) exp(−γ(x + qS))
+                                                                                        2
+        × exp Λb (−C)(T − t) (exp(3γC) − 1) exp (Λa (−C)(T − t) (exp(3γC) − 1)) (T − t) 3
+                                            
+                                
+                3 2                       1
+        × exp     γ (T − t)σ 2 Q2 (T − t) 3
+                2
+      < +∞.
+
+Similarly
+      "Z                                                                                                                                  #
+                  T
+                             t,x,δ b ,δ a                    t,q,δ b ,δ a
+      E               |u(s, Xs−           − ∆Sst,S + ∆δsb , qs−           + ∆, Sst,S )|Λb (δsb )1qt,q,δb ,δa <Q ds                            < +∞,
+              t                                                                                                          s−
+
+
+                            "Z                                                                                                #
+                                       T
+                                                  t,x,δ b ,δ a t,q,δ b ,δ a
+                        E                  |u(s, Xs−          , qs−         , Sst,S )|Λa (δsa )1qt,q,δb ,δa >−Q ds                < +∞,
+                                   t                                                                   s−
+
+
+and
+       "Z                                                                                                                                 #
+          T
+                         t,x,δ b ,δ a                    t,q,δ b ,δ a
+   E              |u(s, Xs−           + ∆Sst,S + ∆δsa , qs−           − ∆, Sst,S )|Λa (δsa )1qt,q,δb ,δa >−Q ds                               < +∞.
+          t                                                                                                              s−
+
+
+
+By taking expectations in Eq. (3.15), we obtain
+                         h            b a           b a
+                                                                 i
+                       E u(T, XTt,x,δ
+                                  −
+                                       ,δ
+                                          , qTt,q,δ
+                                                −
+                                                     ,δ
+                                                        , STt,S ) = u(t, x, q, S)
+         "Z                                                                                                 #
+             T               b a
+                        t,x,δ ,δ         b a
+                                    t,q,δ ,δ              1                        b a
+                                                                            t,x,δ ,δ           b a
+                                                                                          t,q,δ ,δ
+      +E       ∂t u(s, Xs−       , qs−         , Sst,S ) + σ 2 ∂SS
+                                                                2
+                                                                   u(s, Xs−            , qs−       , Sst,S ) ds
+           t                                              2
+                      "Z
+                          T 
+                                      t,x,δ b ,δ a                    t,q,δ b ,δ a
+                  +E          u(s, Xs−             − ∆Sst,S + ∆δsb , qs−           + ∆, Sst,S )
+                                                   t
+                                                                                      
+                                                   t,x,δ b ,δ a t,q,δ b ,δ a
+                                            −u(s, Xs−          , qs−         , Sst,S ) Λb (δsb )1qt,q,δb ,δa <Q ds
+                                                                                                            s−
+                                           Z T
+                                                                   b   a                                    b   a
+                                                             t,x,δ ,δ                    t,q,δ ,δ
+                                       +               u(s, Xs−       + ∆Sst,S + ∆δsa , qs−       − ∆, Sst,S )
+                                               t
+                                                                                                             
+                                              t,x,δ b ,δ a t,q,δ b ,δ a
+                                       −u(s, Xs−          , qs−         , Sst,S ) Λa (δsa )1qt,q,δb ,δa >−Q ds .
+                                                                                                        s−
+
+
+
+
+                                                                                  14
+By definition of u, we have therefore
+                          h            b a           b a
+                                                                  i
+                        E u(T, XTt,x,δ
+                                   −
+                                        ,δ
+                                           , qTt,q,δ
+                                                 −
+                                                      ,δ
+                                                         , STt,S ) = u(t, x, q, S)
+             "Z                                                                                                                                           #
+                T                                                                                                                                   
+                          t,x,δ b ,δ a t,q,δ b ,δ a                                        t,q,δ b ,δ a    1         t,q,δ b ,δ a
+                                                                                                                                                 2
+        +E          u(s, Xs−          , qs−         , Sst,S )                   −γ∂t θ(s, qs−           ) + γ 2 σ 2 qs−                                  ds
+               t                                                                                                          2
+                                "Z
+                                         T                      b       a               b       a
+                                                    t,x,δ ,δ    t,q,δ ,δ
+                         +E                  −u(s, Xs−       , qs−       , Sst,S )Λb (δsb )1qt,q,δb ,δa <Q
+                                     t                                                                                   s−
+
+                                                                                                                         #
+                                                                             b       a
+                                                                                                                      b    a
+                                                t,q,δ ,δ                                                 t,q,δ ,δ
+                        1 − exp −γ ∆δsb + θ(s, qs−                                          + ∆) − θ(s, qs−       )    ds
+                            "Z
+                                     T                      b       a               b       a
+                                                t,x,δ ,δ    t,q,δ ,δ
+                         +E              −u(s, Xs−       , qs−       , Sst,S )Λa (δsa )1qt,q,δb ,δa >−Q
+                                 t                                                                                       s−
+
+                                                                                                                                            #
+                                                                                                                               
+                                                               t,q,δ b ,δ a              t,q,δ b ,δ a
+                        1 − exp −γ                ∆δsa + θ(s, qs−           − ∆) − θ(s, qs−           )                                   ds .
+
+By definition of θ, we have the inequality
+       h            b a         b a
+                                             i   h             b a
+                                                                                              i
+                                                                       t,q,δ b ,δ a
+     E u(T, XTt,x,δ ,δ , qTt,q,δ ,δ , STt,S ) = E u(T, XTt,x,δ
+                                                           −
+                                                                ,δ
+                                                                   , qT−            , ST
+                                                                                        t,S
+                                                                                            )   ≤ u(t, x, q, S),
+
+i.e.,          h                                                         i
+                                b a          b a                   b a
+              E − exp −γ(XTt,x,δ ,δ + qTt,q,δ ,δ STt,S − `(|qTt,q,δ ,δ |)) ≤ u(t, x, q, S).
+
+Furthermore, by Lemma 3.1, there is equality in the above inequality if (δsb )s≥t and (δsa )s≥t are
+given (in closed-loop) by Eq. (3.14).
+
+Therefore, u is indeed the value function
+                                    h             b a          b a                   b a
+                                                                                             i
+ u(t, x, q, S) =       sup        E − exp −γ XTt,x,δ ,δ + qTt,q,δ ,δ STt,S − `(|qTt,q,δ ,δ |)    ,
+                     (δsb )s≥t ,(δsa )s≥t ∈A(t)
+
+
+and the optimal quotes are given in closed-loop by Eq. (3.14).
+
+For Model B, a similar result holds.
+
+Theorem 3.3. Let us consider the solution θ of Eq. (3.9) with terminal condition (3.10) for
+ξ = 0.
+
+Then, u : (t, x, q, S) 7→ x + qS + θ(t, q) defines a solution to Eq. (3.5) with terminal condition
+(3.6), and
+                                                      u(t, x, q, S) =
+                                "                                                                            #
+                                                                                        1 2 T t,q,δb ,δa 2
+                                                                                            Z
+                                  t,x,δ b ,δ a    t,q,δ b ,δ a t,S     t,q,δ b ,δ a
+                sup            E XT            + qT           ST − `(|qT            |) − γσ    qs          ds ,
+    (δsb )s≥t ,(δsa )s≥t ∈A(t)                                                          2    t
+
+where A(t) is the set of predictable processes on [t, T ], bounded from below and where
+
+                                                     dSst,S = σdWs ,                                Stt,S = S,
+                            b   a                                                                                                 b   a
+                   dXst,x,δ ,δ = (Ss + δsa )∆dNsa − (Ss − δsb )∆dNsb ,                                                   Xtt,x,δ ,δ = x,
+                                                b   a                                                            b   a
+                                    dqst,q,δ ,δ = ∆dNsb − ∆dNsa ,                                        qtt,q,δ ,δ = q,
+
+
+                                                                                15
+where the point processes N b and N a have stochastic intensity (λbs )s and (λas )s given by λbs =
+Λb (δsb )1qs− <Q and λas = Λa (δsa )1qs− >−Q .
+
+The optimal bid and ask quotes Stb = St − δtb∗ (for qt− < Q) and Sta = St + δta∗ (for qt− > −Q)
+are given by
+                                                                                           
+                   θ(t, qt− ) − θ(t, qt− + ∆)                      θ(t, qt− ) − θ(t, qt− − ∆)
+    δtb∗ = δ̃0b∗                                and δta∗ = δ̃0a∗                                , (3.16)
+                                ∆                                               ∆
+
+where the functions δ̃0b∗ (·) and δ̃0a∗ (·) are defined in Eqs. (3.11) and (3.12).
+
+
+Proof.
+Let us consider t ∈ [0, T ), and two processes (δsb )s≥t and (δsa )s≥t in A(t). We have
+                                                                                        Z T
+                  b    a            b       a                                                                                  b   a            b   a
+    u(T, XTt,x,δ
+             −
+                 ,δ
+                    , qTt,q,δ
+                          −
+                              ,δ
+                                 , STt,S ) = u(t, x, q, S) +                                                 t,x,δ ,δ
+                                                                                                    ∂t u(s, Xs−          t,q,δ ,δ
+                                                                                                                      , qs−       , Sst,S )ds                   (3.17)
+                                                                                            t
+         Z T                                                                                        Z T
+                        t,x,δ b ,δ a t,q,δ b ,δ a               1                                                   t,x,δ ,δ    t,q,δ ,δ    b   a       b   a
+    +σ         ∂S u(s, Xs−          , qs−         , Sst,S )dWs + σ 2                                       2
+                                                                                                          ∂SS u(s, Xs−       , qs−       , Sst,S )ds
+          t                                                                             2            t
+    Z T                                                                                                              
+                 t,x,δ b ,δ a                    t,q,δ b ,δ a                      t,x,δ b ,δ a t,q,δ b ,δ a
++          u(s, Xs−           − ∆Sst,S + ∆δsb , qs−           + ∆, Sst,S ) − u(s, Xs−          , qs−         , Sst,S ) dNsb
+     t
+  Z T                                                                                                           
+            t,x,δ b ,δ a                    t,q,δ b ,δ a                      t,x,δ b ,δ a t,q,δ b ,δ a
++     u(s, Xs−           + ∆Sst,S + ∆δsa , qs−           − ∆, Sst,S ) − u(s, Xs−          , qs−         , Sst,S ) dNsa .
+    t
+
+If almost surely ∀s ∈ [t, T ), δsb ≥ −C, then
+
+                                                      "Z                                                                                    #
+                                                         T                             b       a         b    a
+                                                                                                                                   2
+                                                                      t,x,δ ,δ    t,q,δ ,δ
+                                                  E          ∂S u s, Xs−       , qs−       , Sst,S                                      ds
+                                                        t
+                                                      "Z                           #
+                                                         T                    2
+                                                              t,q,δ b ,δ a
+                                        ≤         E          qs−                  ds
+                                                        t
+
+                                        ≤         Q2 (T − t)
+                                        <         +∞.
+
+We also have
+                               "Z
+                                        T                     b       a                                        b       a
+                                                   t,x,δ ,δ                    t,q,δ ,δ
+                           E                |u(s, Xs−       − ∆Sst,S + ∆δsb , qs−       + ∆, Sst,S )
+                                   t
+                                                                                                                                        
+                                  t,x,δ b ,δ a t,q,δ b ,δ a
+                           −u(s, Xs−          , qs−         , Sst,S )|Λb (δsb )1qt,q,δb ,δa <Q ds
+                                                                                                          s−
+                               "Z                                                                                                                   #
+                                  T
+                                                                   t,q,δ b ,δ a              t,q,δ b ,δ a
+                   ≤ E                      Λb (δsb )|∆δsb + θ(s, qs−           + ∆) − θ(s, qs−           )|ds
+                                   t
+
+                   ≤ 2Λ (−C)kθkL∞ ([t,T ]×Q) (T − t) + ∆(T − t) sup |δ|Λb (δ)
+                               b
+                                                                                                               δ>−C
+
+                   ≤       2Λ (−C)kθkL∞ ([t,T ]×Q) (T − t) + (T − t) max(∆CΛb (−C), H0b (0))
+                               b
+
+                   <       +∞.
+
+Similarly                      "Z
+                                  T                               b   a                                            b       a
+                                                       t,x,δ ,δ                    t,q,δ ,δ
+                           E                    |u(s, Xs−       + ∆Sst,S + ∆δsa , qs−       − ∆, Sst,S )
+                                       t
+
+
+
+                                                                                   16
+                                                                                                                  
+                                    t,x,δ b ,δ a t,q,δ b ,δ a
+                             −u(s, Xs−          , qs−         , Sst,S )|Λa (δsa )1qt,q,δb ,δa >−Q ds                  < +∞.
+                                                                                             s−
+
+By taking expectations in Eq. (3.17), we obtain
+                          h                  b a
+                                                                               i
+                                                        t,q,δ b ,δ a
+                        E u(T, XTt,x,δ   −
+                                              ,δ
+                                                    , qT−            , ST
+                                                                         t,S
+                                                                             )   = u(t, x, q, S)
+       "Z                                                                                                                #
+            T
+                       t,x,δ b ,δ a t,q,δ b ,δ a                   1                    t,x,δ  b a
+                                                                                                ,δ    t,q,δ b a
+                                                                                                             ,δ
+    +E        ∂t u(s, Xs−          , qs−         , Sst,S ) + σ 2 ∂SS       2
+                                                                               u(s, Xs−            , qs−        , Sst,S ) ds
+          t                                                        2
+                     "Z
+                         T 
+                                        t,x,δ b ,δ a                              t,q,δ b ,δ a
+                 +E            u(s, Xs−               − ∆Sst,S + ∆δsb , qs−                    + ∆, Sst,S )
+                                             t
+                                                                                   
+                                                t,x,δ b ,δ a t,q,δ b ,δ a
+                                       −u(s, Xs−            , qs−         , Sst,S ) Λb (δsb )1qt,q,δb ,δa <Q ds
+                                                                                               s−
+                                       Z T
+                                                            b a                                b a
+                                                      t,x,δ ,δ                            t,q,δ ,δ
+                                     +      u(s, Xs−             + ∆Sst,S + ∆δsa , qs−              − ∆, Sst,S )
+                                        t
+                                                                                                              
+                                             t,x,δ b ,δ a t,q,δ b ,δ a
+                                     −u(s, Xs−           , qs−         , Sst,S ) Λa (δsa )1qt,q,δb ,δa >−Q ds .
+                                                                                                    s−
+
+By definition of u, we have therefore
+                                                                         "Z                            #
+            h                                        i                      T
+                    t,x,δ b ,δ a t,q,δ b ,δ a    t,S                                   t,q,δ b ,δ a
+         E u(T, XT −            , qT −        , ST ) = u(t, x, q, S) + E      ∂t θ(s, qs−           )ds
+                                                                                                         t
+                     "Z                                                                                                     #
+                                 T                                                      b   a
+                                                                                                                         
+                                                                                                                         b   a
+                                                                           t,q,δ ,δ                            t,q,δ ,δ
+                   +E                Λb (δsb )1qt,q,δb ,δa <Q ∆δsb + θ(s, qs−                     + ∆) − θ(s, qs−       ) ds
+                             t                     s−
+                    "Z                                                                                                                 #
+                             T                                                                                                  
+                                                                                 t,q,δ b ,δ a              t,q,δ b ,δ a
+               +E                Λ (δsa )1qt,q,δb ,δa >−Q
+                                     a
+                                                                    ∆δsa + θ(s, qs−           − ∆) − θ(s, qs−           )            ds .
+                         t                        s−
+
+
+By definition of θ, we have the inequality
+                                  h          b a           b a
+                                                                         i
+                               E u(T, XTt,x,δ ,δ , qTt,q,δ ,δ , STt,S )
+                                  h          b a           b a
+                                                                         i
+                           = E u(T, XTt,x,δ−
+                                              ,δ
+                                                 , qTt,q,δ
+                                                       −
+                                                            ,δ
+                                                               , STt,S )
+                                               "Z                            #
+                                                     T
+                                                        1 2 t,q,δb ,δa 2
+                           ≤ u(t, x, q, S) + E             γσ qs−          ds
+                                                   t    2
+                                               "Z                            #
+                                                     T
+                                                        1 2 t,q,δb ,δa 2
+                           ≤ u(t, x, q, S) + E             γσ qs           ds
+                                                   t    2
+
+i.e.,
+               "                                                                   Z T                          #
+                      b a          b a                   b a                                 1 2 t,q,δb ,δa 2
+           E   XTt,x,δ ,δ + qTt,q,δ ,δ STt,S − `(|qTt,q,δ ,δ |) −                              γσ qs          ds ≤ u(t, x, q, S).
+                                                                                     t       2
+
+Furthermore, by Lemma 3.1, there is equality in the above inequality if (δsb )s≥t and (δsa )s≥t are
+given (in closed-loop) by Eq. (3.16).
+
+Therefore, u is indeed the value function
+                                                                     u(t, x, q, S) =
+                                             "                                                               Z T                         #
+                                                        b a          b a                   b a                        1 2 t,q,δb ,δa 2
+                   sup                   E       XTt,x,δ ,δ + qTt,q,δ ,δ STt,S − `(|qTt,q,δ ,δ |) −                     γσ qs          ds ,
+        (δsb )s≥t ,(δsa )s≥t ∈A(t)                                                                            t       2
+and the optimal quotes are given in closed-loop by Eq. (3.16).
+
+
+
+                                                                            17
+3.4    Comments on the results
+In both Model A and Model B, the dynamic optimization problem faced by the market maker
+was initially characterized by a Hamilton-Jacobi-Bellman equation with 4 variables: the time
+t, and 3 state variables (the cash x, the inventory q, and the reference price S). Computing
+a numerical approximation for the solution of a 4-dimensional HJB equation such as Eq. (3.1)
+or Eq. (3.5) is always time-consuming. Therefore, the results obtained in Theorem 3.2 and
+Theorem 3.3 are very useful: they state that the optimal quotes of a market maker in both
+Model A and Model B can in fact be computed by solving a tridiagonal system of nonlinear
+ordinary differential equations. This corresponds to a reduction of the dimensionality of the
+problem from 4 to 2. Furthermore, the systems of nonlinear ordinary differential equations are
+similar for Model A and Model B: they correspond to Eq. (3.9) – with terminal condition (3.10)
+– with ξ = γ for Model A and with ξ = 0 for Model B.
+
+The objective functions of Model A and Model B lead to similar equations, but it is interesting
+to understand the differences between the two modeling approaches. In fact, the penalization
+term
+                                       1 2 T 2
+                                             Z
+                                         γσ     qt dt
+                                       2      0
+
+in Model B leads to the term 21 γσ 2 q 2 in the ODEs characterizing θ (when ξ = 0), and this
+term arises also in the ODE associated with Model A (when ξ = γ) because of the market
+maker’s aversion to price risk. However, in Model A, the market maker is not only averse to
+price risk, but also to the risk of not finding a counterparty to trade with – this is what we
+call non-execution risk. There is indeed a source of risk coming from the process (Wt )t , and
+another source of risk coming from the processes (Ntb )t and (Nta )t , and risk aversion in Model
+A applies to both kinds of risk. In other words, things work as if the market maker of Model
+A was risk averse to both kinds of risk, while the market maker of Model B is only averse to
+the risk associated with price changes. In particular, the parameter ξ can be regarded as some
+form of risk aversion parameter applying to non-execution risk only: it is equal to γ in the case
+of Model A, and equal to 0 in the case of Model B.
+
+
+
+4     Closed-form and almost-closed-form approximations
+In [13], the authors show in the specific case where Λb (δ) = Λa (δ) = Ae−kδ =: Λ(δ) that there is
+an asymptotic regime far from T for the optimal quotes in Model A.13 In other words, far from
+the terminal time T , the optimal quotes in [13] are well approximated by functions that only
+depend on the inventory q – and not on the time variable t. In practice, in markets (such as
+most dealer-driven OTC markets) for which there is no natural terminal time T , this result is
+not surprising – even, somehow, reassuring – and only the asymptotic formula should be used.
+Furthermore, the authors of [13] proposed closed-form approximations for the asymptotic values
+of the optimal quotes. In this section, we propose new approximation formulas which generalize
+those obtained in [13] to a more general set of intensity functions, and to both Model A and
+Model B (only Model A was considered in [13]). These more general approximations are based
+on heuristic arguments, and we will see in the numerical experiments of Section 6 when they
+are (or are not) satisfactory.
+ 13 The authors of [13] use the linear system of ODEs (3.13) in the case ∆ = 1 and ξ = γ.
+
+
+
+
+                                                    18
+4.1     Approximation with an elliptic partial differential equation
+To compute the optimal quotes given in Eqs. (3.14) and (3.16), the first step consists in com-
+puting the function θ solution of the system of ODEs (3.9), with terminal condition (3.10). In
+order to approximate the optimal quotes, we first approximate therefore the function θ.
+
+To carry out our reasoning, we suppose that the intensity functions Λb and Λa are identical
+(equal to Λ), and that Hξ := Hξb = Hξa verifies Hξ00 (0) > 0.14
+
+Our heuristic reasoning consists in replacing the function θ : [0, T ] × Q → R by a function
+θ̃ : [0, T ] × R → R and to replace the system of ODEs (3.9) characterizing θ, i.e.,
+                                                        1
+                                       0 = −∂t θ(t, q) + γσ 2 q 2
+                                                        2
+                                                                                     
+                       b   θ(t, q) − θ(t, q + ∆)              a   θ(t, q) − θ(t, q − ∆)
+                −1q<Q Hξ                           − 1q>−Q Hξ
+                                     ∆                                      ∆
+by the PDE
+                                                      1
+                                    0 = −∂t θ̃(t, q) + γσ 2 q 2 − 2Hξ (0)
+                                                      2
+
+                                 −Hξ00 (0)(∂q θ̃(t, q))2 + ∆Hξ0 (0)∂qq
+                                                                    2
+                                                                       θ̃(t, q).                            (4.1)
+This PDE comes from an expansion in  of the expression15
+                                                              1
+                                            0 = −∂t θ̃(t, q) + γσ 2 q 2
+                                                              2
+                                                      !                                  !
+                             θ̃(t, q) − θ̃(t, q + ∆)           θ̃(t, q) − θ̃(t, q − ∆)
+                    −Hξ                                  − Hξ                              ,
+                                         ∆                                  ∆
+
+applied to  = 1.16
+
+We have indeed
+                                           !                             !
+                θ̃(t, q) − θ̃(t, q + ∆)        θ̃(t, q) − θ̃(t, q − ∆)
+      Hξ                               + Hξ
+                            ∆                               ∆
+                                                                                         
+                          1 2 2                     2                       1 2 2         2
+    = Hξ −∂q θ̃(t, q) −  ∆∂qq θ̃(t, q) + o( ) + Hξ ∂q θ̃(t, q) −  ∆∂qq θ̃(t, q) + o( )
+                          2                                                 2
+                                                                 2
+    = 2Hξ (0) − 2 ∆Hξ0 (0)∂qq
+                            2
+                               θ̃(t, q) + 2 Hξ00 (0) ∂q θ̃(t, q) + o(2 ).
+
+
+By considering                                                         !
+                                                      Hξ00 (0)
+                                     ṽ(t, q) = exp −          θ̃(t, q) ,
+                                                      ∆Hξ0 (0)
+  14 The condition H 00 (0) > 0 is always verified when ξ = 0 (see the proof of Lemma 3.1). A sufficient condition
+                    ξ
+in general is
+                                                         Λ(δ)2 Λ00 (δ)
+                                           ∀δ ∈ R,   ξ∆                < 1.
+                                                           Λ0 (δ)3
+This condition (obtained by using the expression of Hξ00 in the proof of Lemma 3.1) is verified for instance if Λ
+is convex (exponential intensities enter this category).
+   15 We remove here the boundaries associated with −Q and Q.
+   16 Another way to see this expansion is to consider an expansion of order 2 in ∆ (an expansion of order 1
+
+would correspond, after rescaling Hξ , to a fluid-limit regime where non-execution risk vanishes) combined with
+an approximation of Hξ by using the first three terms of its Taylor expansion (in 0).
+
+
+                                                          19
+the nonlinear PDE (4.1) becomes the linear PDE17
+                              Hξ00 (0)
+                                                         
+                                                   1 2 2
+            0 = ∂t ṽ(t, q) −            2Hξ (0) −   γσ q   ṽ(t, q) − ∆Hξ0 (0)∂qq
+                                                                                2
+                                                                                   ṽ(t, q),                         (4.2)
+                              ∆Hξ0 (0)             2
+
+and the terminal condition relevant with our problem is
+                                                                           !
+                                                            Hξ00 (0)
+                                        ṽ(T, q) = exp               `(|q|) .
+                                                            ∆Hξ0 (0)
+
+Eq. (4.2) is a linear PDE and it can be studied using basic tools of spectral theory. Our goal
+is to study the asymptotic behavior of ṽ(t, q) when T tends to infinity, and to use the formulas
+obtained in this asymptotic regime in order to approximate successively ṽ, θ̃, θ, and ultimately
+the optimal quotes (δtb∗ )t and (δta∗ )t .
+
+
+
+4.2     Generalization of the Guéant-Lehalle-Fernandez-Tapia’s formulas
+By classical spectral theory,18 we know that
+
+                              ṽ(t, q) ∼T →+∞ (ṽ(T, ·), f˜0 )f˜0 (q) exp (ν(T − t)) ,
+
+where ν and f˜0 are respectively the minimum and a minimizer of the functional
+                                                  Z ∞                       
+               ˜          1
+               f ∈ {g̃ ∈ H (R), kg̃kL (R) = 1} 7→
+                                     2                αx2 f˜(x)2 + η f˜0 (x)2 dx,
+                                                                −∞
+
+with
+                                           1 Hξ00 (0)
+                                   α=−                γσ 2 and η = −∆Hξ0 (0),
+                                           2 ∆Hξ0 (0)
+and where (·, ·) designates the scalar product in L2 (R).
+
+In particular,                                             r    
+                                                           1 α 2
+                                           f˜0 (q) ∝ exp −     q .
+                                                           2 η
+From
+                                                                r       
+                                                          1          α 2
+                          ṽ(t, q) ∼T →+∞         C exp −              q exp(ν(T − t)),
+                                                          2          η
+
+
+where C is a constant, independent of (t, q), we deduce:
+                          ∆Hξ0 (0)                                ∆Hξ0 (0)
+                                                                                        r    
+                                                                                        1 α 2
+               θ̃(t, q) +          ν(T − t) →T →+∞               − 00          log(C) −     q
+                          Hξ00 (0)                                Hξ (0)                2 η
+
+
+i.e.,
+                                                                                           s                 !
+                      ∆Hξ0 (0)                                 ∆Hξ0 (0)              1          γσ 2 2
+           θ̃(t, q) +          ν(T − t) →T →+∞                − 00          log(C) −                     q       .
+                      Hξ00 (0)                                 Hξ (0)                2         2Hξ00 (0)
+
+  17 One can see the proximity with Eq. (3.13).
+                                                                          00
+  18 The basic reasoning consists in proving that the operator ṽ 7→ − 1 Hξ (0) γσ 2 q 2 ṽ + ∆H 0 (0)∂ 2 ṽ is a positive
+                                                                       2 ∆Hξ0 (0)               ξ      qq
+self-adjoint operator with a compact inverse (see Chapter 6 of [3] for more details). Therefore, this operator can
+be diagonalized in an orthonormal basis. Its minimum eigenvalue can be shown to be simple by using the same
+methodology as in [13].
+
+
+                                                           20
+As a consequence, we consider the approximations
+                                                                  s
+                            θ(t, q) − θ(t, q + ∆)   2q + ∆             γσ 2
+                                                  ≃
+                                      ∆                2              2Hξ00 (0)
+
+and                                                                 s
+                           θ(t, q) − θ(t, q − ∆)    2q − ∆               γσ 2
+                                                 ≃−                               .
+                                     ∆                 2                2Hξ00 (0)
+These approximations are independent of t and of the final penalty function `. They can be
+plugged into Eqs. (3.14) and (3.16) to obtain the general approximation formulas
+                                                            s           !
+                         b∗    b∗                ∗ 2qt− + ∆    γσ 2
+                        δt ≃ δapprox (qt− ) := δ̃ξ                                    (4.3)
+                                                       2      2Hξ00 (0)
+
+and                                                                  s                !
+                                                          2qt− − ∆         γσ 2
+                      δta∗ ≃ δapprox
+                              a∗
+                                     (qt− ) := δ̃ξ∗     −                                 ,               (4.4)
+                                                              2           2Hξ00 (0)
+where
+                                                               Hξ 0 (p)
+                                                                         
+                                δ̃ξ∗ (p) = Λ−1       ξHξ (p) −                .                           (4.5)
+                                                                ∆
+In particular, if Λ(δ) = Ae−kδ , then
+                                                      
+                                      p + 1 log 1 + ξ∆   if ξ > 0
+                           δ̃ξ∗ (p) =      ξ∆         k
+                                      p + 1              if ξ = 0,
+                                           k
+
+and we obtain
+                                             r
+                                                             k +1
+                         1 log 1 + ξ∆ + 2q+∆
+                                                γσ 2       ξ∆ ξ∆
+            b∗                                          1 +                                   if ξ > 0
+           δapprox (q) = ξ∆       q k      2    2A∆k         k                                            (4.6)
+                         1 + 2q+∆ γσ2 e
+                        
+                                                                                              if ξ = 0,
+                          k     2   2A∆k
+
+and                                          r
+                                                             k +1
+                         1 log 1 + ξ∆ − 2q−∆
+                                                γσ 2       ξ∆ ξ∆
+            a∗                                          1 +                                   if ξ > 0
+           δapprox (q) = ξ∆       q k      2    2A∆k         k                                            (4.7)
+                         1 − 2q−∆ γσ2 e
+                        
+                                                                                              if ξ = 0.
+                          k     2   2A∆k
+
+In particular, we recover, in the specific case where ∆ = 1 and ξ = γ, the Guéant-Lehalle-
+Fernandez-Tapia’s formula of [13] and [15] often used in the industry.
+
+4.3     Comments on the approximations
+The approximations obtained above deserve a few comments. First, in the general case (i.e.,
+even when the intensity function Λ is not exponential), the approximations are almost in closed
+form, in the sense that they are only functions of the parameters and of transforms of Λ. In
+practice, one simply needs to compute Λ−1 , Hξ , Hξ0 , and Hξ00 , in order to compute the ap-
+proximations (4.3) and (4.4). Second, the above approximations enable to better understand
+the optimal strategy of a market maker, and the role played by the different parameters. In
+particular, they enable to better understand the different types of risk faced by a market maker.
+
+By using Eqs. (4.3) and (4.4), we see that
+                                     s                              s               !
+                     d b∗               γσ 2 ∗0            2q + ∆        γσ 2
+                       δapprox (q) =            δ̃                                      >0
+                    dq                 2Hξ00 (0) ξ            2         2Hξ00 (0)
+
+
+                                                      21
+and                                   s                               s               !
+                    d a∗                   γσ 2 ∗0          2q − ∆         γσ 2
+                      δ       (q) =                δ̃     −                               < 0.
+                    dq approx             2Hξ00 (0) ξ          2          2Hξ00 (0)
+This means that a market maker proposes lower prices at the bid and at the ask when his
+inventory increases, and conversely, higher prices at the bid and at the ask when his inventory
+decreases. In particular, a market maker with a positive or negative inventory always skews his
+bid and ask prices in order to increase his chance to go back to a flat position.
+
+In the particular case of exponential intensities, it is interesting to notice that the approximation
+of the bid-ask spread is independent of q, and the skew is linear in q:
+                                                         r
+                                                                           k
+                                 2 log 1 + ξ∆ + ∆ γσ2 1 + ξ∆ ξ∆ +1 if ξ > 0
+                                                                
+      b∗            a∗
+     δapprox (q) + δapprox (q) = ξ∆     q      k             2A∆k        k                      (4.8)
+                                 2 + ∆ γσ2 e
+                                
+                                                                                     if ξ = 0,
+                                  k       2A∆k
+                                              r
+                                                                  k +1
+                                             
+                                             2q    γσ 2       ξ∆ ξ∆
+                  b∗            a∗                         1 +                        if ξ > 0
+                 δapprox (q) − δapprox (q) =     q 2A∆k         k                                        (4.9)
+                                             2q γσ2 e
+                                             
+                                                                                      if ξ = 0.
+                                                   2A∆k
+
+As far as volatility is concerned, we have
+                                               s                             s               !
+                    d b∗             2q + ∆          γ          0   2q + ∆        γσ 2
+                       δapprox (q) =                 00    δ̃ξ∗
+                    dσ                  2          2Hξ (0)             2         2Hξ00 (0)
+
+and                                           s                                s                 !
+                 d a∗               2q − ∆          γ          0      2q − ∆        γσ 2
+                    δapprox (q) = −                 00    δ̃ξ∗      −                                .
+                 dσ                    2          2Hξ (0)                2         2Hξ00 (0)
+Therefore we have three cases:
+                     d b∗             d a∗
+   • if q = 0, then dσ δapprox (q) = dσ δapprox (q) > 0. In other words, an increase in volatility
+     leads to an increase in the bid-ask spread, symmetric around the reference price (no skew).
+                       d b∗                   d a∗
+   • if q ≥ ∆, then dσ    δapprox (q) > 0 and dσ δapprox (q) < 0. In other words, an increase in
+     volatility leads to lower bid and ask prices: it increases the skew in absolute value, ceteris
+     paribus.
+                         d b∗                   d a∗
+   • if q ≤ −∆, then dσ    δapprox (q) < 0 and dσ δapprox (q) > 0. In other words, an increase in
+     volatility leads to higher bid and ask prices: it increases the skew in absolute value, ceteris
+     paribus.
+In the particular case of exponential intensities, it is interesting to notice that the bid-ask spread
+is approximated by an affine function of σ, and the skew by a linear function of σ (see Eqs. (4.8)
+and (4.9)).
+
+As far as liquidity is concerned, if we replace Λ by βΛ, for β > 0, then we see that Hξ is replaced
+by βHξ , and that δ̃ξ is unchanged (see Eq. (4.5)). Therefore, we see from Eqs. (4.3) and (4.4),
+                                                               2
+that replacing Λ by βΛ is equivalent to replacing σ 2 by σβ . In other words, an increase in
+liquidity is equivalent to a decrease in volatility and, conversely, a decrease in liquidity has the
+same effects as an increase in volatility.
+
+As far as risk aversion is concerned, the differences between Model A and Model B help to
+clarify the different roles played by γ.
+
+
+
+                                                     22
+In the case of Model B, where ξ = 0, we see from Eqs. (4.3) and (4.4), that an increase in γ is
+equivalent to an increase in σ 2 . In particular, an increase in γ increases the bid-ask spread and
+increases the skew in absolute value. This is expected, since γ, in Model B, penalizes positive
+and negative inventory.
+
+In the case of Model A, the situation is different, but the introduction of the variable ξ helps to
+understand what is at stake. As already mentioned, everything works as if ξ was a risk aversion
+parameter for non-execution risk and γ a risk aversion parameter for price risk. To analyze the
+different effects, we consider the specific case of exponential intensities. We see in Eq. (4.8) that
+the approximation of the bid-ask spread is made of two parts:
+                      
+   1. ξ∆2
+          log 1 + ξ∆  k , which is decreasing in ξ. This term is related to the static risk faced by
+       a market maker, associated with transaction uncertainty only. When ξ = γ increases, a
+       market maker reduces his bid-ask spread to lower the uncertainty with respect to trans-
+       actions.
+         r                    k
+                           ξ∆ +1
+             γσ 2
+   2. ∆ 2A∆k        1 + ξ∆
+                         k         , which is increasing in γ and ξ = γ. This term, that only appears
+      with volatility, is related to the dynamic risk faced by a market maker. This risk is complex
+      and definitely more subtle than the classical risk that the price moves. In fact, both ξ and
+      γ appear in the formula because the risk faced by a market maker is actually the risk that
+      the price moves adversely without him being able to unwind his position rapidly enough
+      (because of trade uncertainty). The higher the risk aversion to this combination of price
+      risk and non-execution risk, the larger the bid-ask spread, because a market maker wants
+      to avoid holding large inventories (in absolute value).
+
+As far as the skew is concerned, only the second effect matters. This is confirmed by Eq. (4.9),
+and we see that the skew in absolute value is increasing with γ and ξ = γ.
+
+Comparative statics is always interesting to understand the role played by the different param-
+eters involved in a model. Here, we have carried out comparative statics on almost-closed-form
+and closed-form approximations, and not on the original optimal bid and ask quotes, which
+can only be computed numerically. We will see in Section 6 the differences between the actual
+optimal bid and ask quotes and the approximations proposed in this section.19
+
+
+5    Multi-asset market making strategies
+In most papers of the academic literature on market making, only single-asset market making is
+tackled. In practice, however, market makers are often in charge of a book of several assets. An
+evident case is the one of corporate bonds, since there are usually dozens of bonds issued by the
+same company, and the same market maker is in charge of all these bonds. As a consequence,
+optimal quotes for a specific bond should not depend on the market maker’s inventory in that
+bond, but instead on the risk profile of the whole bond portfolio with respect to the issuer. In
+particular, when a market maker has a short inventory in an asset and an almost equivalent
+long inventory in another asset, highly correlated with the first, there may be no reason for
+him to skew his bid and ask quotes on these two assets, contrary to what single-asset market
+making models would suggest. In this section, we generalize our market making model to the
+multi-asset case. In particular, we obtain closed-form approximations for the optimal quotes of
+a multi-asset market maker.
+ 19 In particular, in the case of exponential intensities, the actual bid-ask spread is not independent of q.
+
+
+
+
+                                                       23
+5.1     Modeling framework and notations
+We consider a market maker in charge of d assets. For i ∈ {1, . . . , d}, the reference price of
+asset i is modeled by a process (Sti )t with the following dynamics
+
+                                             dSti = σ i dWti ,       S0i given,                       (5.1)
+
+where (Wt1 , . . . , Wtd )t is a d-dimensional Brownian motion adapted to the filtration (Ft )t∈R+ ,
+with nonsingular correlation matrix. We denote by Σ = (ρi,j σ i σ j )1≤i,j≤d , the variance-covariance
+matrix associated with the process (St )t = (St1 , . . . , Std )t .
+
+This market maker proposes bid and ask quotes to buy and sell the d assets. These bid and ask
+quotes are modeled by 2d stochastic processes, respectively denoted by (St1,b )t , . . . , (Std,b )t and
+(St1,a )t , . . . , (Std,a )t .
+
+As in the single-asset case, we denote by (Nti,b )t and (Nti,a )t , for each i ∈ {1, . . . , d}, the two
+point processes modeling the number of transactions at the bid and at the ask, respectively, for
+asset i. We assume that the asset i is traded ∆i units by ∆i units.
+
+The inventory of the market maker, modeled by the d-dimensional process (qt )t = (qt1 , . . . , qtd )t ,
+has therefore the following dynamics:
+
+                           ∀i ∈ {1, . . . , d}, dqti = ∆i dNti,b − ∆i dNti,a ,      q0i given.        (5.2)
+
+We assume that the processes (Nt1,b , . . . , Ntd,b )t and (Nt1,a , . . . , Ntd,a )t are independent of the
+Brownian motion (Wt1 , . . . , Wtd )t . For i ∈ {1, . . . , d}, we denote by (λi,b                   i,a
+                                                                                         t )t and (λt )t the
+                         i,b            i,a                                            i,b        i,a
+intensity processes of (Nt )t and (Nt )t , respectively. We assume that (λt )t and (λt )t verify
+
+                     λi,b  i,b i,b
+                      t = Λ (δt )1qt−
+                                   i <Qi                 and λi,a  i,a i,a
+                                                              t = Λ (δt )1qt−
+                                                                           i >−Qi ,                   (5.3)
+where
+                                   δti,b = Sti − Sti,b       and δti,a = Sti,a − Sti ,
+and where Λi,b and Λi,a are two functions satisfying the following hypotheses:
+
+   • Λi,b and Λi,a are twice continuously differentiable,
+                                                                          0              0
+   • Λi,b and Λi,a are decreasing, with ∀δ ∈ R, Λi,b (δ) < 0 and Λi,a (δ) < 0,
+
+   • limδ→+∞ Λi,b (δ) = limδ→+∞ Λi,a (δ) = 0,
+             i,b      00                                         i,a 00
+                (δ)Λi,b (δ)                            i,a
+   • supδ Λ               2 <2        and      supδ Λ (Λ(δ)Λ
+                                                         i,a 0 (δ))2
+                                                                    (δ)
+                                                                        < 2.
+              ( i,b 0 (δ))
+               Λ
+
+Finally, the process (Xt )t modeling the market maker’s cash account has the dynamics
+                                       d
+                                       X
+                       dXt        =          Sti,a ∆i dNti,a − Sti,b ∆i dNti,b
+                                       i=1
+                                       d
+                                       X
+                                  =          (Sti + δti,a )∆i dNti,a − (Sti − δti,b )∆i dNti,b .      (5.4)
+                                       i=1
+
+In the d-dimensional generalization of Model A, the problem consists in maximizing
+             "                     d
+                                                                   !!#
+                                  X
+                                       i i         1            d
+            E − exp −γ XT +           qT ST − `d (qT , . . . , qT )    , (Model A)
+                                             i=1
+
+
+                                                              24
+over (δt1,b , . . . , δtd,b )t ∈ Ad and (δt1,a , . . . , δtd,a )t ∈ Ad , where `d is a penalty function.
+
+In the d-dimensional generalization of Model B, the problem consists instead in maximizing
+                                                                                        
+              d                                        Z TXd X d
+             X                                      1
+    E XT +      qTi STi − `d (qT1 , . . . , qTd ) − γ            ρi,j σ i σ j qti qtj dt , (Model B)
+             i=1
+                                                    2   0 i=1 j=1
+
+
+over (δt1,b , . . . , δtd,b )t ∈ Ad and (δt1,a , . . . , δtd,b )t ∈ Ad .
+
+5.2      Towards a general system of ordinary differential equations
+For solving the two stochastic optimal control problems of Model A and Model B, we use similar
+changes of variables as in Section 3. In particular, we show that finding the value function (and
+the optimal bid and ask quotes) in both models boils down to solving a system of ordinary dif-
+ferential equations, and that, as in the single-asset case, the equations associated with Model A
+and Model B are part of the same family of ODEs.
+
+The HJB equation associated with Model A is given by20
+                                                              d    d
+                                                          1 X X i,j i j 2
+                            0 = −∂t u(t, x, q, S) −                 ρ σ σ ∂S i S j u(t, x, q, S)                (5.5)
+                                                          2 i=1 j=1
+
+                 d
+                 X
+                       1qi <Qi sup Λi,b (δ i,b ) u(t, x − ∆i S i + ∆i δ i,b , q + ∆i ei , S) − u(t, x, q, S)
+                                                                                                           
+             −
+                 i=1           δ i,b
+
+               d
+               X
+                     1qi >−Qi sup Λi,a (δ i,a ) u(t, x + ∆i S i + ∆i δ i,a , q − ∆i ei , S) − u(t, x, q, S) ,
+                                                                                                          
+           −
+               i=1             δ i,a
+
+for ∀i ∈ {1, . . . , d}, q i ∈ Qi = {−Qi , −Qi + ∆i , . . . , Qi − ∆i , Qi }, and (t, S, x) ∈ [0, T ] × Rd × R,
+with the terminal condition
+                                                             d
+                                                                                         !!
+                                                           X
+                                                                 i i         1        d
+                      u(T, x, q, S) = − exp −γ x +             q S − `d (q , . . . , q )    .              (5.6)
+                                                                       i=1
+
+If one uses the ansatz
+                                                                             d
+                                                                                               !!
+                                                                             X
+                                                                                    i   i
+                              u(t, x, q, S) = − exp −γ             x+              q S + θ(t, q)    ,           (5.7)
+                                                                             i=1
+
+then Eq. (5.5) becomes
+                                                                       d     d
+                                                        1 X X i,j i j i j
+                                       0 = −∂t θ(t, q) + γ        ρ σσ qq                                       (5.8)
+                                                        2 i=1 j=1
+
+                   d
+                   X                  Λi,b (δ i,b )
+                                                    1 − exp −γ ∆i δ i,b + θ(t, q + ∆i ei ) − θ(t, q)
+                                                                                                    
+               −         1qi <Qi sup
+                   i=1          δ i,b      γ
+                d
+                X                     Λi,a (δ i,a )
+                                                    1 − exp −γ ∆i δ i,a + θ(t, q − ∆i ei ) − θ(t, q)
+                                                                                                    
+            −         1qi >−Qi sup                                                                      ,
+                i=1             δ i,a      γ
+  20 We denote by (e1 , . . . , ed ) the canonical basis of Rd .
+
+
+
+
+                                                                  25
+for ∀i ∈ {1, . . . , d}, q i ∈ Qi , and t ∈ [0, T ], and the terminal condition (5.6) becomes θ(T, q) =
+−`d (q 1 , . . . , q d ).
+
+The HJB equation associated with Model B is given by
+                                                                          d    d
+                                                              1 X X i,j i j i j
+                                       0 = −∂t u(t, x, q, S) + γ        ρ σσ qq                               (5.9)
+                                                              2 i=1 j=1
+
+                                                    d   d
+                                               1 X X i,j i j 2
+                                           −             ρ σ σ ∂S i S j u(t, x, q, S)
+                                               2 i=1 j=1
+
+              d
+              X
+                    1qi <Qi sup Λi,b (δ i,b ) u(t, x − ∆i S i + ∆i δ i,b , q + ∆i ei , S) − u(t, x, q, S)
+                                                                                                        
+          −
+              i=1              δ i,b
+
+            d
+            X
+                  1qi >−Qi sup Λi,a (δ i,a ) u(t, x + ∆i S i + ∆i δ i,a , q − ∆i ei , S) − u(t, x, q, S) ,
+                                                                                                       
+        −
+            i=1                δ i,a
+
+for ∀i ∈ {1, . . . , d}, q i ∈ Qi and (t, S, x) ∈ [0, T ] × Rd × R, with the terminal condition
+                                                              d
+                                                              X
+                                       u(T, x, q, S) = x +          q i S i − `d (q 1 , . . . , q d ).       (5.10)
+                                                              i=1
+
+If one uses the ansatz
+                                                                    d
+                                                                    X
+                                           u(t, x, q, S) = x +            q i S i + θ(t, q),                 (5.11)
+                                                                    i=1
+
+then Eq. (5.9) becomes
+                                                             d   d
+                                                          1 X X i,j i j i j
+                                         0 = −∂t θ(t, q) + γ        ρ σσ qq                                  (5.12)
+                                                          2 i=1 j=1
+
+                           d
+                           X
+                                  1qi <Qi sup Λi,b (δ i,b ) ∆i δ i,b + θ(t, q + ∆i ei ) − θ(t, q)
+                                                                                                 
+                       −
+                           i=1              δ i,b
+
+                         d
+                         X
+                               1qi >−Qi sup Λi,a (δ i,a ) ∆i δ i,a + θ(t, q − ∆i ei ) − θ(t, q) ,
+                                                                                               
+                     −
+                         i=1                δ i,a
+
+for ∀i ∈ {1, . . . , d}, q i ∈ Qi , and t ∈ [0, T ], and the terminal condition (5.10) becomes θ(T, q) =
+−`d (q 1 , . . . , q d ).
+
+As in the single-asset case, Eqs. (5.8) and (5.12) are in fact two systems of ODEs which belong
+to the same family. Let us introduce for ξ > 0 the functions
+
+                                                        Λi,b (δ)
+                                  Hξi,b (p) = sup                1 − exp −ξ∆i (δ − p)
+                                                                                      
+                                                    δ      ξ
+
+and
+                                                        Λi,a (δ)
+                                 Hξi,a (p) = sup                 1 − exp −ξ∆i (δ − p) ,
+                                                                                     
+                                                    δ      ξ
+and the limit functions (for ξ = 0)
+
+                                               H0i,b (p) = ∆i sup Λi,b (δ)(δ − p),
+                                                               δ
+
+
+
+                                                               26
+and
+                                              H0i,a (p) = ∆i sup Λi,a (δ)(δ − p).
+                                                                     δ
+
+Then, we can consider the general equation
+                                                                          d     d
+                                                          1 X X i,j i j i j
+                                         0 = −∂t θ(t, q) + γ        ρ σσ qq                                                       (5.13)
+                                                          2 i=1 j=1
+
+       d                                                                  d
+                                 θ(t, q) − θ(t, q + ∆i ei )                                          θ(t, q) − θ(t, q − ∆i ei )
+       X                                                                X                                                      
+   −         1qi <Qi Hξi,b                                           −          1qi >−Qi Hξi,a                                        ,
+       i=1
+                                            ∆i                            i=1
+                                                                                                                ∆i
+
+for ∀i ∈ {1, . . . , d}, q i ∈ Qi , and t ∈ [0, T ], with the terminal condition
+
+                                                    θ(T, q) = −`d (q 1 , . . . , q d ).                                           (5.14)
+
+Eq. (5.8) corresponds to Eq. (5.13) for ξ = γ while Eq. (5.12) corresponds to Eq. (5.13) for ξ = 0.
+
+
+
+5.3     Solution of the market making problem
+In order to characterize the optimal quotes in our multi-asset market making model, we pro-
+ceed as in the single-asset case. In particular, we start by proving that there exists a solution
+of Eq. (5.13) with terminal condition (5.14).
+
+                                                                                       Qd      i      1
+Theorem 5.1. There exists a unique function θ : [0, T ] ×                                 i=1 Q → R, C in time, solution
+of Eq. (5.13) with terminal condition (5.14).
+
+Proof.
+Eq. (5.13) with terminal condition (5.14) is a backward Cauchy problem. Because the functions
+Hξi,b and Hξi,a are functions of class C 1 for all i ∈ {1, . . . , d}, the Cauchy-Lipschitz theorem
+                                                                   Qd
+applies, and there exists τ ∈ [0, T ) and a function θ : (τ, T ] × i=1 Qi → R, C 1 in time, solution
+of Eq. (5.13) on (τ, T ] with terminal condition (5.14).
+     Qd                                                Pd Pd
+∀q ∈ i=1 Qi , the function t ∈ (τ, T ] 7→ θ(t, q)+ 21 γ i=1 j=1 ρi,j σ i σ j q i q j (T −t) is a decreasing
+function. Therefore, the only reason why there would not be a global solution on [0, T ] is because
+supq∈Qd Qi θ(t, q) blows up at τ > 0. However, by using a comparison principle similar to that
+       i=1
+of Lemma 3.2, we easily see that
+                                                              d
+                                                              X
+                                       sup        θ(t, q) ≤         (Hξi,b (0) + Hξi,a (0))(T − t).
+                                       Qd     i
+                                  q∈    i=1 Q                 i=1
+
+Therefore, supq∈Qd Qi θ(t, q) cannot blow up in finite time, and θ is in fact defined on [0, T ] ×
+                 i=1
+Qd     i
+ i=1 Q   .
+
+Uniqueness comes then for the Cauchy-Lipschitz theorem.
+
+We are now ready to state the two theorems characterizing the optimal quotes in Model A
+and Model B. The proofs of these results are based on verification arguments, and are (mutatis
+mutandis) identical to those in the single-asset case.
+
+Let us start with Model A.
+
+
+
+                                                                     27
+Theorem 5.2. Let us consider the solution θ of Eq. (5.13) with terminal condition (5.14) for
+ξ = γ.
+                                                                Pd           i i
+Then, u : (t, x, q, S) 7→ − exp(−γ(x +                                  i=1 q S + θ(t, q))) defines a solution to Eq. (5.5) with
+terminal condition (5.6), and
+                                                                                             "                                          d
+                                                                                                                           b a          X        i b a          i
+u(t, x, q, S) =                                sup                                       E − exp           −γ       XTt,x,δ ,δ +          qTi,t,q ,δ ,δ STi,t,S
+                     (δs1,b ,...,δsd,b )s≥t ,(δs1,a ,...,δsd,a )s≥t ∈A(t)d                                                              i=1
+                                                                                                               !!#
+                                                                1       b       a                 d    b   a
+                                               −`d (qT1,t,q ,δ ,δ , . . . , qTd,t,q ,δ ,δ )                           ,
+
+where
+                                                                                    i                                     i
+                                  ∀i ∈ {1, . . . , d},              dSsi,t,S = σ i dWsi ,                       Sti,t,S = S i ,
+                                     d
+                         b   a       X                                                                                                      b   a
+            dXst,x,δ ,δ =                  (Ssi + δsi,a )∆i dNsi,a − (Ssi − δsi,b )∆i dNsi,b ,                                    Xtt,x,δ ,δ = x,
+                                     i=1
+                                                        i   b       a                                                               i   b   a
+              ∀i ∈ {1, . . . , d},             dqsi,t,q ,δ ,δ = ∆i dNsi,b − ∆i dNsi,a ,                                       qti,t,q ,δ ,δ = q i ,
+and where ∀i ∈ {1, . . . , d}, the point processes N i,b and N i,a have stochastic intensity (λi,b
+                                                                                               s )s
+      i,a              i,b      i,b i,b              i,a    i,a i,a
+and (λs )s given by λs = Λ (δs )1qs−     i <Qi and λ
+                                                     s = Λ (δs )1qs−  i >−Qi .
+
+
+
+
+For i ∈ {1, . . . , d}, the optimal bid and ask quotes Sti,b = Sti − δti,b∗ (for qt−
+                                                                                  i
+                                                                                     < Qi ) and Sti,a =
+       i,a∗
+Sti + δt    (for qt−i
+                       > −Qi ) are characterized by
+
+                         θ(t, qt− ) − θ(t, qt− + ∆i ei )                                                            θ(t, qt− ) − θ(t, qt− − ∆i ei )
+                                                                                                                                                 
+  δti,b∗ = δ̃γi,b∗                                                                  and δti,a∗ = δ̃γi,a∗                                              ,
+                                       ∆i                                                                                         ∆i
+                                                                                                                                                  (5.15)
+where the functions δ̃γi,b∗ (·) and δ̃γi,a∗ (·) are defined by
+                                                                0           !                                                                         0
+                                                                                                                                                              !
+                         i,b −1
+                                                 Hγi,b (p)                                                     i,a −1
+                                                                                                                                           Hγi,a (p)
+    δ̃γi,b∗ (p) = Λ                 γHγi,b (p) −                                    and δ̃γi,a∗ (p) = Λ                       γHγi,a (p) −                        .
+                                                    ∆i                                                                                        ∆i
+
+For model B, the result is the following:
+
+Theorem 5.3. Let us consider the solution θ of Eq. (5.13) with terminal condition (5.14) for
+ξ = 0.
+                                               Pd       i i
+Then, u : (t, x, q, S) 7→ x +                      i=1 q S + θ(t, q) defines a solution to Eq. (5.9) with terminal
+condition (5.10), and
+                                                                                                      "                       d
+                                                                                                                b    a        X        i b a          i
+         u(t, x, q, S) =                                 sup                                      E XTt,x,δ ,δ +                qTi,t,q ,δ ,δ STi,t,S
+                                  (δs1,b ,...,δsd,b )s≥t ,(δs1,a ,...,δsd,a )s≥t ∈A(t)d                                       i=1
+
+                                                                                       d X
+                                                                                    Z TX d
+                                                                                                                                                          #
+                     1 b a                   d b a     1                                                                   i b a         j b a
+         −`d (qT1,t,q ,δ ,δ , . . . , qTd,t,q ,δ ,δ ) − γ                                              ρi,j σ i σ j qti,t,q ,δ ,δ qtj,t,q ,δ ,δ dt        ,
+                                                                            2        0       i=1 j=1
+
+where:
+                                                                                    i                                     i
+                                  ∀i ∈ {1, . . . , d},              dSsi,t,S = σ i dWsi ,                       Sti,t,S = S i ,
+                                     d
+                         b   a       X                                                                                                      b   a
+            dXst,x,δ ,δ =              (Ssi + δsi,a )∆i dNsi,a − (Ssi − δsi,b )∆i dNsi,b ,                                        Xtt,x,δ ,δ = x,
+                                     i=1
+
+
+
+                                                                                        28
+                                                    i   b   a                                            i   b   a
+              ∀i ∈ {1, . . . , d},          dqsi,t,q ,δ ,δ = ∆i dNsi,b − ∆i dNsi,a ,                qti,t,q ,δ ,δ = q i ,
+and where ∀i ∈ {1, . . . , d}, the point processes N i,b and N i,a have stochastic intensity (λi,b
+                                                                                               s )s
+and (λi,a              i,b      i,b i,b
+      s )s given by λs = Λ (δs )1qs−     i <Qi and λ
+                                                     i,a    i,a i,a
+                                                     s = Λ (δs )1qs−  i >−Qi .
+
+
+
+
+For i ∈ {1, . . . , d}, the optimal bid and ask quotes Sti,b = Sti − δti,b∗ (for qt−
+                                                                                  i
+                                                                                     < Qi ) and Sti,a =
+Sti + δti,a∗ (for qt−
+                    i
+                       > −Qi ) are characterized by
+
+
+                         θ(t, qt− ) − θ(t, qt− + ∆i ei )                                       θ(t, qt− ) − θ(t, qt− − ∆i ei )
+                                                                                                                            
+  δti,b∗ = δ̃0i,b∗                                                  and δti,a∗ = δ̃0i,a∗                                         ,
+                                       ∆i                                                                    ∆i
+                                                                                                                             (5.16)
+where the functions δ̃0i,b∗ (·) and δ̃0i,a∗ (·) are defined by
+                                              0   !                                                          0       !
+               i,b∗          i,b −1     H0i,b (p)                           −1                       H i,a (p)
+             δ̃0 (p) = Λ            −          i
+                                                     and δ̃0i,a∗ (p) = Λi,a                         − 0 i                .
+                                            ∆                                                           ∆
+
+5.4      About closed-form approximations
+In the single-asset case, closed-form approximations were obtained in Section 4, in the spe-
+cial case where Λb = Λa =: Λ and Hξ00 (0) > 0.21 In the multi-asset case, if we assume that
+                                                00
+∀i ∈ {1, . . . , d}, Λi,b = Λi,a =: Λi , and Hξi (0) > 0, then it is natural to wonder whether the
+same techniques can be used in order to obtain closed-form approximations.
+
+The answer is in fact that the change of variables used to derive closed-form approximations does
+not work in general in dimension higher than 1. However, the idea of transforming Eq. (5.13)
+into a multidimensional equivalent of Eq. (4.1) enables to obtain results, without using the
+Hopf-Cole transform – i.e., without relying on a multidimensional equivalent of Eq. (4.2).
+
+Following the same reasoning as in Section 4, we can indeed introduce the PDE
+                                                   d   d                d
+                                                1 X X i,j i j i j      X
+                              0 = −∂t θ̃(t, q) + γ        ρ σ σ q q −2     Hξi (0)
+                                                2 i=1 j=1              i=1
+
+                                      d
+                                      X        00                                   0
+                                  −         Hξi (0)(∂qi θ̃(t, q))2 + ∆i Hξi (0)∂q2i qi θ̃(t, q),                             (5.17)
+                                      i=1
+
+with final condition θ̃(T, q1 , . . . , qd ) = −`d (q1 , . . . , qd ).
+                                         Pd Pd
+In the case where `d (q1 , . . . , qd ) = i=1 j=1 ai,j q i q j with (ai,j )i,j a symmetric positive matrix,
+it is easy to see that Eq. (5.17) can be solved in closed-form by using the ansatz
+
+                                                    θ̃(t, q) = θ0 (t) − q 0 θ2 (t)q,
+
+where θ2 (t) is a d × d symmetric matrix (see the companion paper [9]).
+
+In particular, we show in [9] that θ2 (t) verifies:
+                                                                               r
+                                                                           1       γ
+                                                        θ2 (t) →T →+∞                Γ,
+                                                                           2       2
+  21 Very recently, closed-form approximations have also been found in the case of asymmetric intensities – see [9].
+
+
+
+
+                                                                     29
+where
+                                                                  00                                                       
+                                                                  Hξ1 (0)                 0            ...          0
+                                                                                          00
+                                         12                      0                    Hξ2 (0)        ...          0
+                                                                                                                     
+                  − 12        1     1
+                                                   − 12
+                                                                                                                       
+          Γ=D                D ΣD
+                              2     2          D          ,    D=
+                                                                  ..                      ..          ..           .. .
+                                                                  .                        .             .          .
+                                                                                                                       
+                                                                                                                       
+                                                                                                                   00
+                                                                     0                     0           ...      Hξd (0)
+
+As a consequence, we can consider the approximations
+                                                                                                                   
+               θ(t, q) − θ(t, q + ∆i ei )     γ  ii 2q i + ∆i
+                                            r
+                                                                                                   X
+                                          ≃      Γ             +                                          Γij q j 
+                          ∆i                  2           2
+                                                                                          1≤j≤d,j6=i
+
+
+and                                                                                                                
+               θ(t, q) − θ(t, q − ∆i ei )     γ  ii 2q i − ∆i
+                                            r
+                                                                                                   X
+                                          ≃−     Γ             +                                              Γij q j  .
+                          ∆i                  2           2
+                                                                                          1≤j≤d,j6=i
+
+These approximations can be plugged into Eqs. (5.15) and (5.16) to obtain the general approx-
+imation formulas
+                                                                            
+                                                         i     i
+                                              r
+                                                      2q
+                                                γ  ii t−  + ∆     X
+            δti,b∗ ≃ δapprox
+                      i,b∗
+                             (qt− ) := δ̃ξi∗      Γ             +         j 
+                                                                      Γij qt−           (5.18)
+                                                2          2
+                                                                                          1≤j≤d,j6=i
+
+
+and
+                                                                                                                 
+                                                                         i      i
+                                                          r
+                                                              γ    ii 2qt− − ∆
+                                                                                           X
+        δti,a∗ ≃ δapprox
+                  i,a∗
+                         (qt− ) := δ̃ξi∗ −                     Γ                   +                       j 
+                                                                                                       Γij qt−   ,              (5.19)
+                                                              2           2
+                                                                                        1≤j≤d,j6=i
+
+
+where                                                                               0     !
+                                                       −1                       Hξi (p)
+                                        δ̃ξi∗ (p) = Λi             ξHξi (p) −                  .                                (5.20)
+                                                                                 ∆i
+These approximation formulas are interesting because we see the cross-effects coming from the
+non-diagonal terms of the matrix Γ.
+
+
+6     Application: the case of two credit indices
+In this section, we apply our single-asset and multi-asset market making models, along with the
+associated closed-form approximations, to the case of two credit (or CDS) indices: the invest-
+ment grade (IG) index CDX.NA.IG and the high yield (HY) index CDX.NA.HY. We consider
+a market maker who is in charge of proposing bid and ask quotes for these two indices, and we
+will assume throughout this section that this market maker is only concerned with spread risk
+and not with default risk – this hypothesis is always made by practitioners for market making
+fixed-income and credit instruments.
+
+Without going into the details of these indices,22 we need to specify their main financial char-
+acteristics. Basically, for the IG index, the protection buyer pays quarterly (at fixed dates in
+order to ease compensation) a coupon corresponding to an annualized rate of 100 bps, and
+pays upfront an amount (positive or negative) corresponding to an upfront rate (positive or
+negative) determined by the market. In practice, for market making, the upfront rate is the
+ 22 See www.markit.com for more details.
+
+
+
+
+                                                                    30
+relevant variable because a round trip on the index leads to a PnL corresponding to the dif-
+ference between upfront rates (times the notional of the transaction). However, in practice,
+this index is quoted in spread – this spread being computed using a basic CDS model. For the
+HY index, the protection buyer pays quarterly (at fixed dates) a coupon corresponding to an
+annualized rate of 500 bps, and pays upfront an amount (positive or negative) corresponding to
+an upfront rate (positive or negative) determined by the market. Unlike the IG index, the HY
+index is quoted in upfront rate, or more precisely as 100(1 − upfront rate). It is also noteworthy
+that, in practice, buying the IG index means buying protection, whereas buying the HY index
+means selling protection. For simplifying the exposition, we will consider that buying always
+means buying protection, and that the index quotes are the upfront rates. The conversion of
+our numerical results into market standard quotes can easily be carried out by using a basic
+CDS model.
+
+In order to apply our models to these credit indices, we need first to estimate the value of
+the different parameters. This has been done thanks to the data provided by BNP Paribas
+in the framework of the Research Initiative “Nouveaux traitements pour les données lacunaires
+issues des activités de crédit”, which is financed by BNP Paribas under the aegis of the Euro-
+place Institute of Finance. For estimating the volatilty and correlation parameters σ IG , σ HY ,
+and ρ, mid-prices (prices here are upfront rates) have been considered. For the intensity func-
+tions, exponential intensities have been considered and the parameters AIG , k IG , AHY , and
+k HY have been estimated with classical likelihood maximization techniques using real quotes
+posted by the bank and the trades occurring between the bank and other market participants.23
+
+If we consider that the two theoretical assets correspond to $1 of each index respectively, the
+value of the parameters are the following (figures are rounded):
+
+                                                 IG index                  HY index
+                               − 12                            −6
+                        σ ($.s )        σ   IG
+                                                 = 5.83 · 10σ    = 2.15 · 10−5
+                                                                      HY
+
+                            ρ                           ρ = 0.9
+                         A (s−1 )      AIG = 9.10 · 10−4 AHY = 1.06 · 10−3
+                         k ($−1 )       k IG = 1.79 · 104    k HY = 5.47 · 103
+
+Coming now to the order sizes, we consider orders of size ∆IG = $50 million for the IG index,
+and orders of size ∆HY = $10 million for the HY index.
+
+As far as risk aversion is concerned, we consider a reference value γ = 6 · 10−5 $−1 .
+                                                   IG        HY
+                                        Q      Q
+Regarding risk limits, we consider that ∆ IG = ∆HY = 4.
+
+
+
+Finally, we always consider a final time T = 7200 s, corresponding to 2 hours. We will see
+indeed on the examples below that the asymptotic regime is reached very rapidly, in far less
+than 2 hours.
+
+We can consider first the case of the IG index alone. We approximated the solution θ of the
+systems of ODEs (3.9) by using an implicit scheme and a Newton’s method at each time step
+to deal with the nonlinearity. Then we obtained the feedback control function
+
+                                (t, q IG ) 7→ (δ IG,b (t, q IG ), δ IG,a (t, q IG ))
+ 23 The period of estimation was over the first semester of 2016.
+
+
+
+
+                                                        31
+                                                             IG
+which gives the optimal bid and ask quotes24 at time t when qt− = q IG .
+
+We see in Figure 1 that the asymptotic regime is reached after less than 1 hour.
+
+
+
+
+              Figure 1: t 7→ δ IG,b (t, q IG ) in Model A for the different values of q IG .
+
+In Figures 2 and 3, we plot the initial (i.e., asymptotic) values of the bid and ask quotes, ob-
+tained with Model A, for the IG index, when it is considered on a stand-alone basis. We see
+that the market maker quotes conservatively at the bid and aggressively at the ask when he is
+long, and conversely that he quotes conservatively at the ask and aggressively at the bid when
+he is short.
+
+
+
+
+Figure 2: q IG 7→ δ IG,b (0, q IG ) (crosses) and the associated closed-form approximations (line)
+obtained with Eq. (4.6) – in the case of Model A.
+ 24 In fact the difference between the reference price and the actual quote, as in the rest of the paper.
+
+
+
+
+                                                       32
+Figure 3: q IG 7→ δ IG,a (0, q IG ) (crosses) and the associated closed-form approximations (line)
+obtained with Eq. (4.7) – in the case of Model A.
+
+We also see that the closed-form approximations are satisfactory for small values of the inven-
+tory (in absolute value), but more questionable for larger values. In particular, the optimal
+quotes are not affine functions of the inventory as the closed-form approximations suggest.
+
+The difference between actual values, obtained through the numerical approximation of the
+solution of a system of ODEs, and closed-form approximations can also be seen in Figures 4
+and 5, which represent the bid-ask spread and the skew of a market maker quoting optimally.
+The bid-ask spread is indeed not constant, and the skew is not linear on our example.
+
+
+
+
+Figure 4: q IG 7→ δ IG,b (0, q IG ) + δ IG,a (0, q IG ) (crosses) and the associated closed-form approxi-
+mations (line) obtained with Eq. (4.8) – in the case of Model A.
+
+
+
+
+                                                   33
+Figure 5: q IG 7→ δ IG,b (0, q IG ) − δ IG,a (0, q IG ) (crosses) and the associated closed-form approxi-
+mations (line) obtained with Eq. (4.9) – in the case of Model A.
+
+However, if we consider market conditions with less volatility, then the closed-form approxima-
+tions are far better – see Figures 6 and 7 where we computed the optimal bid and ask quotes (in
+Model A) for a value of σ IG divided by 2. The quality of the approximations depends therefore
+strongly on the considered market and on the market context. Practitioners must subsequently
+understand in depth the trade-off between accuracy and computational time (especially when
+there are hundreds of assets) in order to choose between the two methods.
+
+
+
+
+Figure 6: q IG 7→ δ IG,b (0, q IG ) (crosses) and the associated closed-form approximations (line)
+obtained with Eq. (4.6) – in the case of Model A, when σ IG is reduced by half.
+
+
+
+
+                                                   34
+Figure 7: q IG 7→ δ IG,a (0, q IG ) (crosses) and the associated closed-form approximations (line)
+obtained with Eq. (4.7) – in the case of Model A, when σ IG is reduced by half.
+
+So far in this section, we have only considered optimal quotes in Model A. We see in Figures 8
+and 9 that the differences between the two models is in fact very small. In other words, although
+Model B ignores part of the risk (or more precisely aversion to part of the risk), it constitutes
+a very interesting simplification of Model A.
+
+
+
+
+Figure 8: q IG 7→ δ IG,b (0, q IG ) in Model A (crosses) and q IG 7→ δ IG,b (0, q IG ) in Model B (circles).
+
+
+
+
+                                                    35
+Figure 9: q IG 7→ δ IG,a (0, q IG ) in Model A (crosses) and q IG 7→ δ IG,a (0, q IG ) in Model B
+(circles).
+
+Let us now come to the case of the HY index alone. Like for the IG index, we approximated the
+solution θ of the systems of ODEs (3.9) by using an implicit scheme and a Newton’s method at
+each time step to deal with the nonlinearity. Then we obtained the feedback control function
+
+                            (t, q HY ) 7→ (δ HY,b (t, q HY ), δ HY,a (t, q HY ))
+                                                           HY
+which gives the optimal bid and ask quotes at time t when qt− = q HY .
+
+We see in Figure 10 that the asymptotic regime is reached after nearly 1 hour.
+
+
+
+
+           Figure 10: t 7→ δ HY,b (t, q HY ) in Model A for the different values of q HY .
+
+In Figures 11 and 12, we plot the initial (i.e., asymptotic) values of the bid and ask quotes,
+obtained with Model A, for the HY index, when it is considered on a stand-alone basis. As
+
+
+                                                    36
+above, we see that the market maker quotes conservatively at the bid and aggressively at the
+ask when he is long, and conversely that he quotes conservatively at the ask and aggressively
+at the bid when he is short. We also see that the closed-form approximations are satisfactory
+only for small values of the inventory (in absolute value).
+
+
+
+
+Figure 11: q HY 7→ δ HY,b (0, q HY ) (crosses) and the associated closed-form approximations (line)
+obtained with Eq. (4.6) – in the case of Model A.
+
+
+
+
+Figure 12: q HY 7→ δ HY,a (0, q HY ) (crosses) and the associated closed-form approximations (line)
+obtained with Eq. (4.7) – in the case of Model A.
+
+The difference between actual values and closed-form approximations can also be seen in Fig-
+ures 13 and 14, which represent the bid-ask spread and the skew of a market maker quoting
+optimally. The bid-ask spread is indeed not constant, and the skew is not linear on our example.
+
+
+
+
+                                                37
+Figure 13: q HY 7→ δ HY,b (0, q HY ) + δ HY,a (0, q HY ) (crosses) and the associated closed-form
+approximations (line) obtained with Eq. (4.8) – in the case of Model A.
+
+
+
+
+Figure 14: q HY 7→ δ HY,b (0, q HY ) − δ HY,a (0, q HY ) (crosses) and the associated closed-form
+approximations (line) obtained with Eq. (4.9) – in the case of Model A.
+
+As far as the comparison between Model A and Model B are concerned, we see in Figures 15
+and 16 that the differences between the two models is very small, as in the case of the IG index.
+
+
+
+
+                                               38
+Figure 15: q HY 7→ δ HY,b (0, q HY ) in Model A (crosses) and q HY 7→ δ HY,b (0, q HY ) in Model B
+(circles).
+
+
+
+
+Figure 16: q HY 7→ δ HY,a (0, q HY ) in Model A (crosses) and q HY 7→ δ HY,a (0, q HY ) in Model B
+(circles).
+
+We can now consider the two indices together, and look at the influence of correlation for the
+market making of several assets at the same time. We approximated the solution θ of the
+systems of ODEs (5.13) by using an implicit scheme and a Newton’s method at each time step
+to deal with the nonlinearity. Then we obtained the feedback control function
+
+ (t, q IG , q HY ) 7→ (δ IG,b (t, q IG , q HY ), δ IG,a (t, q IG , q HY ), δ HY,b (t, q IG , q HY ), δ HY,a (t, q IG , q HY ))
+                                                                               IG
+which gives the optimal bid and ask quotes at time t for the two indices when qt− = q IG and
+ HY
+qt− = q HY .
+
+
+
+
+                                                             39
+In Figures 17 and 18, we have plotted the optimal bid quotes for the two indices.25 We see that
+the market maker’s inventory on both indices influences his quotes. Because the correlation
+coefficient is positive, (q IG , q HY ) 7→ δ IG,b (0, q IG , q HY ) and (q IG , q HY ) 7→ δ HY,b (0, q IG , q HY )
+are increasing in q IG and q HY .
+
+
+
+
+               Figure 17: (q IG , q HY ) 7→ δ IG,b (0, q IG , q HY ) – in the case of Model A.
+
+
+
+
+               Figure 18: (q IG , q HY ) 7→ δ HY,b (0, q IG , q HY ) – in the case of Model A.
+  25 The results are similar, mutatis mutandis, for the ask quotes, and are not displayed.
+
+
+
+
+                                                       40
+Figure 19: q IG 7→ δ HY,b (0, q IG , 0) in the case of Model A, for different values of ρ. ρ = 0.9
+(crosses), ρ = 0.6 (circles), ρ = 0.3 (stars)and ρ = 0 (dots).
+
+To see the influence of correlation, we have also computed the optimal quotes for four values of
+the correlation parameter: ρ ∈ {0, 0.3, 0.6, 0.9}. Figure 19 represents, for these different values
+of ρ, the bid quote δ HY,b (0, q IG , 0) for the HY index, when the inventory with respect to the HY
+index is equal to 0, for different values of the inventory with respect to the IG index. We see that
+the correlation coefficient has a strong influence on the optimal quote: the more correlated the
+two assets, the more conservatively (respectively aggressively) the market maker should quote
+at the bid when he has a long (respectively short) inventory in the other asset.
+
+
+
+Conclusion
+In this paper, we considered a framework à la Avellaneda-Stoikov with general intensity func-
+tions, and we showed that for the different optimization criteria used in the literature, the
+dimensionality of the problem can be divided by 2. We also showed how to find closed-form
+approximations for the optimal quotes, generalizing therefore the Guéant–Lehalle–Fernandez-
+Tapia formulas (used by many in the industry) to the two kinds of objective function used in
+the literature and to almost any intensity function. We also generalized our model to the multi-
+asset case, and showed the importance of taking account of the correlation between assets. In
+particular, we have derived closed-form approximations for the optimal quotes of a multi-asset
+market maker, an important breakthrough for practitioners who sometimes cannot solve sys-
+tems of dozens or hundreds of nonlinear ODEs. The simple applications to credit indices we
+considered confirm the importance of the multi-asset framework.
+
+
+Financial support received for presenting the research results in an international
+                                   conference
+
+Ce travail a été réalisé dans le cadre du laboratoire d’excellence ReFi porté par heSam Université,
+portant la référence ANR-10-LABX-0095. Ce travail a bénéficié d’une aide de l’Etat gérée par
+l’Agence Nationale de la Recherche au titre du projet Investissements d’Avenir Paris Nouveaux
+Mondes portant le référence ANR-11-IDEX-0006-02.
+
+
+                                                41
+References
+ [1] M. Avellaneda and S. Stoikov. High-frequency trading in a limit order book. Quantitative
+     Finance, 8(3):217–224, 2008.
+
+ [2] E. Bayraktar and M. Ludkovski. Liquidation in limit order books with controlled intensity.
+     Mathematical Finance, 24(4):627–650, 2014.
+
+ [3] H. Brezis Functional analysis, Sobolev spaces and partial differential equations. Springer
+     Science & Business Media, 2010.
+
+ [4] Á. Cartea, R. Donnelly, and S. Jaimungal. Algorithmic trading with model uncertainty.
+     Available at SSRN 2310645, 2013.
+
+ [5] Á. Cartea and S. Jaimungal. Risk metrics and fine tuning of high frequency trading strate-
+     gies. Mathematical Finance, 25(3):576–611, 2013.
+
+ [6] Á. Cartea, S. Jaimungal, and J. Ricci. Buy low, sell high: A high frequency trading
+     perspective. SIAM Journal on Financial Mathematics, 5(1):415–444, 2014.
+
+ [7] Á. Cartea, S. Jaimungal, and J. Penalva. Algorithmic and High-Frequency Trading. Cam-
+     bridge University Press, 2015.
+
+ [8] R. Donnelly. Ambiguity aversion in algorithmic and high frequency trading. PhD Thesis,
+     2014.
+
+ [9] D. Evangelista, O. Guéant D. Vieira. New closed-form approximations in multi-asset market
+     making. Preprint, 2017.
+
+[10] P. Fodra and M. Labadie. High-frequency market-making with inventory constraints and
+     directional bets. arXiv preprint arXiv:1206.4810, 2012.
+
+[11] S. Grossman and M. Miller. Liquidity and market structure. The Journal of Finance,
+     43(3):617–633, 1988.
+
+[12] O. Guéant, C.-A. Lehalle, and J. Fernandez-Tapia. Optimal portfolio liquidation with limit
+     orders. SIAM Journal on Financial Mathematics, 3(1):740–764, 2012.
+
+[13] O. Guéant, C.-A. Lehalle, and J. Fernandez-Tapia. Dealing with the inventory risk: a
+     solution to the market making problem. Mathematics and financial economics, 7(4):477–
+     507, 2013.
+
+[14] O. Guéant and C.-A. Lehalle. General intensity shapes in optimal liquidation. Mathematical
+     Finance, 25(3):457–495, 2015.
+
+[15] O. Guéant. The Financial Mathematics of Market Liquidity: from Optimal Execution to
+     Market Making. CRC Press, Taylor and Francis, 2016.
+
+[16] F. Guilbaud and H. Pham. Optimal high-frequency trading with limit and market orders.
+     Quantitative Finance, 13(1):79–94, 2013.
+
+[17] T. Ho and H. Stoll. Optimal dealer pricing under transactions and return uncertainty.
+     Journal of Financial Economics, 9(1):47–73, 1981.
+
+[18] T. Ho and H. Stoll. The dynamics of dealer markets under competition. The Journal of
+     Finance, 38(4):1053–1074, 1983.
+
+
+
+                                              42
+[19] R. Huitema. Optimal portfolio execution using market and limit orders. working paper,
+     2012.
+
+[20] A. Menkveld. High frequency trading and the new market makers. Journal of Financial
+     Markets, 16(4):712–740, 2013.
+
+[21] K. Nyström, S. M. Ould Aly, and C. Zhang. Market making and portfolio liquidation under
+     uncertainty. International Journal of Theoretical and Applied Finance, 2014.
+
+
+
+
+                                            43
+

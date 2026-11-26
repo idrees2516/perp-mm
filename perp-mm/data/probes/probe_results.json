@@ -1,0 +1,26 @@
+{
+ "derive": {
+  "ok": true,
+  "summary": "server_time ok; BTC instruments: perps=1 options=100; BTC-PERP b/a=62034.1/62034.2 mark=62040.3 index=62001.5 funding_rate=0.000012500 oi=460.843; funding_history: dict points"
+ },
+ "derive_testnet": {
+  "ok": true,
+  "summary": "testnet time ok: 1795146294080"
+ },
+ "paradex": {
+  "ok": true,
+  "summary": "markets: 10397; by kind: {'PERP': 65, 'OPTION': 10330, 'SPOT': 2}; BTC-USD-PERP tick=0.1; perp book: 20x20 levels, best ['61813', '0.03575']/['62721', '0.01329']; option book BTC-USD-11DEC26-40000-C: 0x0"
+ },
+ "aevo": {
+  "ok": true,
+  "summary": "ping: {'success': True, 'name': '7871b966f85d4b73bd6b8e1e8d0ba468', 'latency': {'engine': 558565, 'risk': 766648, 'sequencer': 318250}, 'timestamp': '1795146295724029682', 'time': '2026-11-20T03:44:55.724029682Z'}; markets: 2828"
+ },
+ "okx": {
+  "ok": true,
+  "summary": "BTC-USD option instruments: 1528 (e.g. BTC-USD-261120-56000-C); BTC-USDT-SWAP book 20x20 best 62072.4/62083.3"
+ },
+ "binance_options": {
+  "ok": true,
+  "summary": "time: {'serverTime': 1795146296835}; option symbols: 1922 total, 0 BTC"
+ }
+}

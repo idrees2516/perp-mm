@@ -1,0 +1,38 @@
+[
+  {
+    "url": "https://www.ml-quant.com",
+    "name": "Deep Learning Option Pricing with Market Implied Volatility",
+    "snippet": "Sep 28, 2026 — The study introduces a deep learning framework for pricing options based on market -implied volatility surfaces , providing an efficient and ...",
+    "host_name": "www.ml-quant.com",
+    "rank": 0,
+    "date": "Sep 28, 2026",
+    "favicon": ""
+  },
+  {
+    "url": "https://www.arxiv.org",
+    "name": "Quantitative Finance",
+    "snippet": "Title: Public Opinion as an Option : Leveraging Prediction Markets to Hedge Exposure to Spot Crypto Volatility ... Market Theory for Reinforcement Learning Trading. Read more",
+    "host_name": "www.arxiv.org",
+    "rank": 1,
+    "date": "",
+    "favicon": ""
+  },
+  {
+    "url": "https://arxiv.org",
+    "name": "Market Self-Learning of Signals, Impact and Optimal Trading",
+    "snippet": "by I Halperin · 2018 · Cited by 9 — This paper presents a simple 'structural' model of price dynamics in a financial market . Though based on concepts not commonly used in Finance ( ... Read more",
+    "host_name": "arxiv.org",
+    "rank": 2,
+    "date": "",
+    "favicon": ""
+  },
+  {
+    "url": "https://edoardo-v.github.io",
+    "name": "Publications | Edoardo Vittori",
+    "snippet": "Year: 2025 . Venue: arXiv . PDF. Optimal Execution with Reinforcement Learning in a Multi-Agent Market Simulator. Authors: Yadh Hafsi, Edoardo Vittori Year: 2026 Read more",
+    "host_name": "edoardo-v.github.io",
+    "rank": 3,
+    "date": "",
+    "favicon": ""
+  }
+]

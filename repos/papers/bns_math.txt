@@ -1,0 +1,2485 @@
+                                                                  Limit theorems for bipower variation
+                                                                        in financial econometrics
+                                                                         Ole E. Barndorff-Nielsen
+                                                                      Department of Mathematical Sciences,
+                                                       University of Aarhus, Ny Munkegade, DK-8000 Aarhus C, Denmark
+                                                                                oebn@imf.au.dk
+arXiv:math/0503711v1 [math.PR] 30 Mar 2005
+
+
+
+
+                                                                           Svend Erik Graversen
+                                                                      Department of Mathematical Sciences,
+                                                       University of Aarhus, Ny Munkegade, DK-8000 Aarhus C, Denmark
+                                                                               matseg@imf.au.dk
+                                                                                     Jean Jacod
+                                                       Laboratoire de Probabilités et Modèles Aléatoires (CNRS UMR 7599)
+                                                                         Université Pierre et Marie Curie,
+                                                                  4 Place Jussieu, 75252 Paris Cedex 05, France
+                                                                                jj@ccr.jussieu.fr
+                                                                                 Neil Shephard
+                                                           Nuffield College, University of Oxford, Oxford OX1 1NF, UK
+                                                                           neil.shephard@nuf.ox.ac.uk
+
+
+                                                                                           Abstract
+                                                     In this paper we provide an asymptotic analysis of generalised bipower measures of the
+                                                  variation of price processes in financial economics. These measures encompass the usual
+                                                  quadratic variation, power variation and bipower variations which have been highlighted in
+                                                  recent years in financial econometrics. The analysis is carried out under some rather general
+                                                  Brownian semimartingale assumptions, which allow for standard leverage effects.
+
+
+
+                                                 Keywords: Bipower variation; Power variation; Quadratic variation; Semimartingales; Stochas-
+                                             tic volatility.
+                                                Mathematics Subject Classification (2000): 60F17, 60G44
+
+
+
+
+                                                                                               1
+1    Introduction
+
+In this paper we discuss the limiting theory for a novel, unifying class of non-parametric measures
+of the variation of financial prices. The theory covers commonly used estimators of variation
+such as realised volatility, but it also encompasses more recently suggested quantities like realised
+power variation and realised bipower variation. We considerably strengthen existing results on
+the latter two quantities, deepening our understanding and unifying their treatment. We will
+outline the proofs of these theorems, referring for the very technical, detailed formal proofs of the
+general results to a companion probability theory paper (Barndorff-Nielsen, Graversen, Jacod, Podolskij, and Sheph
+Our emphasis is on exposition, explaining where the results come from and how they sit within
+the econometrics literature.
+    Our theoretical development is motivated by the advent of complete records of quotes or
+transaction prices for many financial assets. Although market microstructure effects (e.g. dis-
+creteness of prices, bid/ask bounce, irregular trading etc.) mean that there is a mismatch
+between asset pricing theory based on semimartingales and the data at very fine time intervals
+it does suggest the desirability of establishing an asymptotic distribution theory for estima-
+tors as we use more and more highly frequent observations. Papers which directly model the
+impact of market microstructure noise on realised variance include (Bandi and Russell 2003),
+(Hansen and Lunde 2003), (Zhang, Mykland, and Aı̈t-Sahalia 2005), (Barndorff-Nielsen, Hansen, Lunde, and Shep
+and (Zhang 2004). Related work in the probability literature on the impact of noise on discretely
+observed diffusions can be found in (Gloter and Jacod 2001a) and (Gloter and Jacod 2001b),
+while (Delattre and Jacod 1997) report results on the impact of rounding on sums of functions
+of discretely observed diffusions. In this paper we ignore these effects.
+    Let the d-dimensional vector of the log-prices of a set of assets follow the process
+                                                          ′
+                                         Y = Y 1 , ..., Y d .
+
+At time t ≥ 0 we denote the log-prices as Yt . Our aim is to calculate measures of the variation
+of the price process (e.g. realised volatility) over discrete time intervals (e.g. a day or a month).
+Without loss of generality we can study the mathematics of this by simply looking at what
+happens when we have n high frequency observations on the time interval t = 0 to t = 1 and
+study what happens to our measures of variation as n → ∞ (e.g., for introductions to this,
+(Barndorff-Nielsen and Shephard 2002)). In this case returns will be measured over intervals of
+length n−1 as
+                               ∆ni Y = Yi/n − Y(i−1)/n ,   i = 1, 2, ..., n,                     (1)
+
+where n is a positive integer.
+
+                                                   2
+   We will study the behaviour of the realised generalised bipower variation process
+                                    ⌊nt⌋
+                                  1X √            √
+                                    g( n ∆ni Y )h( n ∆ni+1 Y ),                                 (2)
+                                  n
+                                     i=1
+
+as n becomes large and where g and h are two given, matrix functions of dimensions d1 × d2
+and d2 × d3 respectively, whose elements have at most polynomial growth. Here ⌊x⌋ denotes the
+largest integer less than or equal to x.
+   Although (2) looks initially rather odd, in fact most of the non-parametric volatility measures
+used in financial econometrics fall within this class (a measure not included in this setup is the
+range statistic studied in, for example, (Parkinson 1980)). Here we give an extensive list of
+examples and link them to the existing literature. More detailed discussion of the literature on
+the properties of these special cases will be given later.
+
+                                           2
+Example 1 (a) Suppose g(y) = y j                and h(y) = 1, then (2) becomes
+
+                                                 ⌊nt⌋
+                                                 X                2
+                                                        ∆ni Y j        ,
+                                                 i=1
+
+which is called the realised quadratic variation process of Y j in econometrics, e.g. (Jacod 1994),
+(Jacod and Protter 1998), (Barndorff-Nielsen and Shephard 2002), (Barndorff-Nielsen and Shephard 2004a)
+and (Mykland and Zhang 2005). The increments of this quantity, typically calculated over a day
+or a week, are often called the realised variances in financial economics and have been highlighted
+by (Andersen, Bollerslev, Diebold, and Labys 2001) and (Andersen, Bollerslev, and Diebold 2005)
+in the context of volatility measurement and forecasting.
+(b) Suppose g(y) = yy ′ and h(y) = I, then (2) becomes, after some simplification,
+                                            ⌊nt⌋
+                                                   (∆ni Y ) (∆ni Y )′ .
+                                            X
+
+                                            i=1
+
+
+
+This is the realised covariation process. It has been studied by (Jacod and Protter 1998), (Barndorff-Nielsen and She
+and (Mykland and Zhang 2005). (Andersen, Bollerslev, Diebold, and Labys 2003) study the in-
+crements of this process to produce forecast distributions for vectors of returns.
+                         r
+(c) Suppose g(y) = y j       for r > 0 and h(y) = 1, then (2) becomes
+
+                                                        ⌊nt⌋
+                                                        X                  r
+                                           n−1+r/2             ∆ni Y j         ,
+                                                        i=1
+
+which is called the realised r-th order power variation. When r is an integer it has been stud-
+ied from a probabilistic viewpoint by (Jacod 1994) while (Barndorff-Nielsen and Shephard 2003)
+
+                                                          3
+look at the econometrics of the case where r > 0. The increments of these types of high
+frequency volatility measures have been informally used in the financial econometrics litera-
+ture for some time when r = 1, but until recently without a strong understanding of their
+properties. Examples of their use include (Schwert 1990), (Andersen and Bollerslev 1998) and
+(Andersen and Bollerslev 1997), while they have also been informally discussed by (Shiryaev 1999,
+pp. 349–350) and (Maheswaran and Sims 1993). Following the work by (Barndorff-Nielsen and Shephard 2003),
+(Ghysels, Santa-Clara, and Valkanov 2004) and (Forsberg and Ghysels 2004) have successfully
+used realised power variation as an input into volatility forecasting competitions.
+                         r                        s
+(d) Suppose g(y) = y j       and h(y) = y j           for r, s > 0, then (2) becomes
+
+                                                  ⌊nt⌋
+                                     −1+(r+s)/2
+                                                  X                 r            s
+                                 n                        ∆ni Y j       ∆ni+1 Y j ,
+                                                  i=1
+
+which is called the realised r, s-th order bipower variation process. This measure of variation was
+introduced by (Barndorff-Nielsen and Shephard 2004b), while a more formal discussion of its be-
+haviour in the r = s = 1 case was developed by (Barndorff-Nielsen and Shephard 2005a). These
+authors’ interest in this quantity was motivated by its virtue of being resistant to finite activity
+jumps so long as max(r, s) < 2. Recently (Barndorff-Nielsen, Shephard, and Winkel 2004) and
+(Woerner 2004) have studied how these results on jumps extend to infinite activity processes,
+while (Corradi and Distaso 2004) have used these statistics to test the specification of parametric
+volatility models.
+(e) Suppose
+                                           yj                                    yj
+                                                                                   
+                                                   0
+                             g(y) =                  2        ,    h(y) =                .
+                                           0      yj                             1
+Then (2) becomes,                                                         
+                                           ⌊nt⌋
+                                           X
+                                       
+                                             ∆ni Y j ∆ni+1 Y j            
+                                                                           
+                                        i=1
+                                                                           .
+                                                                           
+                                            ⌊nt⌋
+                                            X             2              
+                                                  ∆ni Y j                 
+                                                  i=1
+
+(Barndorff-Nielsen and Shephard 2005a) used the joint behaviour of the increments of these two
+statistics to test for jumps in price processes. (Huang and Tauchen 2003) have empirically stud-
+ied the finite sample properties of these types of jump tests. (Andersen, Bollerslev, and Diebold 2003)
+and (Forsberg and Ghysels 2004) use bipower variation as an input into volatility forecasting.
+
+   We will derive the probability limit of (2) under a general Brownian semimartingale, the
+workhorse process of modern continuous time asset pricing theory. Only the case of realised
+quadratic variation, where the limit is the usual quadratic variation QV (defined for general
+semimartingales), has been previously been studied under such wide conditions. Further, under
+
+                                                           4
+some stronger but realistic conditions, we will derive a limiting distribution theory for (2), so
+extending a number of results previously given in the literature on special cases of this framework.
+    The outline of this paper is as follows. Section 2 contains a detailed listing of the assumptions
+used in our analysis. Section 3 gives a statement of a weak law of large numbers for these
+statistics and the corresponding central limit theory is presented in Section 4. Extensions of
+the results to higher order variations is briefly indicated in Section 5. Section 6 illustrates the
+theory by discussing how it gives rise to tests for jumps in the price processes, using bipower
+and tripower variation. The corresponding literature which discusses various special cases of
+these results is also given in these sections. Section 8 concludes, while there is an Appendix
+which provides an outline of the proofs of the results discussed in this paper. For detailed, quite
+lengthy and highly technical formal proofs we refer to our companion probability theory paper
+(Barndorff-Nielsen, Graversen, Jacod, Podolskij, and Shephard 2004).
+
+
+2    Notation and models
+                                                                    
+We start with Y on some filtered probability space Ω, F, (Ft )t≥0 , P . In most of our analysis
+we will assume that Y follows a d-dimensional Brownian semimartingale (written Y ∈ BSM).
+It is given in the following statement.
+Assumption (H): We have
+                                            Z t             Z t
+                                Yt = Y0 +         au du +          σ u− dWu ,                    (3)
+                                             0                 0
+
+where W is a d′ -dimensional standard Brownian motion (BM), a is a d-dimensional process
+whose elements are predictable and has locally bounded sample paths, and the spot covolatility
+d, d′ -dimensional matrix σ has elements which have càdlàg sample paths.
+    Throughout we will write
+                                             Σt = σ t σ ′t ,
+
+the spot covariance matrix. Typically Σt will be full rank, but we do not assume that here. We
+will write Σjk
+            t to denote the j, k-th element of Σt , while we write
+
+
+                                             σ 2j,t = Σjj
+                                                       t .
+
+
+Remark 1 Due to the fact that t 7→ σ jk                             jk
+                                      t is càdlàg all powers of σ t are locally integrable with
+                                                     Rt
+respect to the Lebesgue measure. In particular then 0 Σjj u du < ∞ for all t and j.
+
+
+Remark 2 Both a and σ can have, for example, jumps, intraday seasonality and long-memory.
+
+
+
+
+                                                    5
+Remark 3 The stochastic volatility (e.g. (Ghysels, Harvey, and Renault 1996) and (Shephard 2005))
+component of Y ,                                 Z t
+                                                       σ u− dWu ,
+                                                  0
+                                                                                           Rt  jj
+is always a vector of local martingales each with continuous sample paths, as               0 Σu du < ∞ for
+
+all t and j. All continuous local martingales with absolutely continuous quadratic variation can be
+written in the form of a stochastic volatility process. This result, which is due to (Doob 1953), is
+discussed in, for example, (Karatzas and Shreve 1991, p. 170–172). Using the Dambis-Dubins-
+Schwartz Theorem, we know that the difference between the entire continuous local martingale
+class and the SV class are the local martingales which have only continuous, not absolutely con-
+                        Rt
+tinuous1 , QV. The drift 0 au du has elements which are absolutely continuous. This assumption
+looks ad hoc, however if we impose a lack of arbitrage opportunities and model the local martin-
+gale component as a SV process then this property must hold ((Karatzas and Shreve 1998, p. 3)
+and (Andersen, Bollerslev, Diebold, and Labys 2003, p. 583)). Hence (3) is a rather canonical
+model in the finance theory of continuous sample path processes.
+
+        We are interested in the asymptotic behaviour, for n → ∞, of the following volatility mea-
+suring process:
+                                              ⌊nt⌋
+                               n         1X √            √
+                             Y (g, h)t =   g( n ∆ni Y )h( n ∆ni+1 Y ),                                      (4)
+                                         n
+                                              i=1
+
+where g and h are two given conformable matrix functions and recalling the definition of ∆ni Y
+given in (1).
+
+
+3        Law of large numbers
+
+To build a weak law of large numbers for Y n (g, h)t we need to make the pair (g, h) satisfy the
+following assumption.
+Assumption (K): All the elements of f on Rd are continuous with at most polynomial growth.
+        This amounts to there being suitable constants C > 0 and p ≥ 2 such that
+
+                                   x ∈ Rd    ⇒        kf (x)k ≤ C(1 + kxkp ).                               (5)
+
+        We also need the following notation.
+
+                            ρσ (g) = E {g(X)} ,        where X|σ ∼ N (0, σσ ′ ),
+    1
+     An example of a continuous local martingale which has no SV representation is a time-change Brownian
+motion where the time-change takes the form of the so-called “devil’s staircase,” which is continuous and non-
+decreasing but not absolutely continuous (see, for example, (Munroe 1953, Section 27)). This relates to the work
+of, for example, (Calvet and Fisher 2002) on multifractals.
+
+
+
+
+                                                         6
+and
+                                          ρσ (gh) = E {g(X)h(X)} .
+
+Example 2 (a) Let g(y) = yy ′ and h(y) = I, then ρσ (g) = Σ and ρσ (h) = I.
+                          r
+(b) Suppose g(y) = y j        then ρσ (g) = µr σ rj , where σ 2j is the j, j-th element of Σ, µr = E(|u|r )
+and u ∼ N (0, 1).
+
+   This setup is sufficient for the proof of Theorem 1.2 of (Barndorff-Nielsen, Graversen, Jacod, Podolskij, and Shep
+which is restated here.
+
+Theorem 1 Under (H) and assuming g and h satisfy (K) we have that
+                                             Z t
+                     n
+                    Y (g, h)t → Y (g, h)t :=     ρσu (g)ρσu (h)du,                                                       (6)
+                                                                        0
+
+where the convergence is in probability, locally uniform in time.
+
+
+
+   The result is quite clean as it is requires no additional assumptions on Y and so is very close
+to dealing with the whole class of financially coherent continuous sample path processes.
+   This Theorem covers a number of existing setups which are currently receiving a great deal
+of attention as measures of variation in financial econometrics. Here we briefly discuss some of
+the work which has studied the limiting behaviour of these objects.
+
+                                                                                         2
+Example 3 (Example 1(a) continued). Then g(y) = y j                                           and h(y) = 1, so (6) becomes
+
+                                  ⌊nt⌋                        Z t
+                                  X                  2
+                                          ∆ni Y j         →           σ 2j,u du = [Y j ]t ,
+                                  i=1                             0
+
+
+the quadratic variation (QV) of Y j . This well known result in probability theory is behind much of
+the modern work on realised volatility, which is compactly reviewed in (Andersen, Bollerslev, and Diebold 2005).
+(Example 1(b) continued). As g(y) = yy ′ and h(y) = I, then
+                                ⌊nt⌋                                  Z t
+                                       (∆ni Y ) (∆ni Y )′ →
+                                X
+                                                                            Σu du = [Y ]t ,
+                                i=1                                     0
+
+the well known multivariate version of QV.
+                                                                  r
+(Example 1(c) continued). Then g(y) = y j                             and h(y) = 1 so
+
+                                              ⌊nt⌋                               Z t
+                                     −1+r/2
+                                              X              r
+                                 n                    ∆ni Y j →             µr         σ rj,u du.
+                                              i=1                                 0
+
+
+This result is due to (Jacod 1994) and (Barndorff-Nielsen and Shephard 2003).
+
+
+                                                              7
+                                                                    r                            s
+(Example 1(d) continued). Then g(y) = y j                                   and h(y) = y j           for r, s > 0, so
+                                       ⌊nt⌋                                                 Z t
+                          −1+(r+s)/2
+                                       X                  r            s                               r+s
+                      n                           ∆ni Y j     ∆ni+1 Y j →           µr µs            σ j,u du,
+                                        i=1                                                  0
+
+a result due to (Barndorff-Nielsen and Shephard 2004b), who derived it under stronger condi-
+tions than those used here.
+(Example 1(e) continued). Then
+                            j
+                                                                                            yj
+                                                                                                   
+                             y                           0
+                    g(y) =                                 2           ,     h(y) =                     ,
+                              0                         yj                                  1
+
+so                                                                 
+                               ⌊nt⌋
+                               X
+                                 ∆ni Y j ∆ni+1 Y j                    2 Z t
+                                                                         µ1
+                                                                   
+                                                                                σ 2j,u du.
+                            i=1
+                                                                    →
+                                                                    
+                                ⌊nt⌋                                    1
+                                X             2                           0
+                                      ∆ni Y j                      
+                                      i=1
+(Barndorff-Nielsen and Shephard 2005a) used this type of result to test for jumps as this partic-
+ular bipower variation is robust to jumps.
+
+
+4     Central limit theorem
+4.1   Motivation
+
+It is important to be able to quantify the difference between the estimator Y n (g, h) and Y (g, h).
+                                                                     √
+In this subsection we do this by giving a central limit theorem for n(Y n (g, h) − Y (g, h)). We
+have to make some stronger assumptions both on the process Y and on the pair (g, h) in order
+to derive this result.
+
+4.2   Assumptions on the process
+
+We start with a variety of assumptions which strengthen (H) and (K) given in the previous
+subsection.
+Assumption (H0): We have (H) with
+                            Z t          Z t             Z t
+                  σt = σ0 +     a∗u du +     σ ∗u− dWu +      ∗
+                                                             vu− dZu ,                                                  (7)
+                                              0                 0                       0
+
+where Z is a d′′ -dimensional Lévy process, independent of W . Further, the processes a∗ , σ ∗ , v ∗
+are adapted càdlàg arrays, with a∗ also being predictable and locally bounded.
+Assumption (H1): We have (H) with
+               Z t         Z t            Z t
+                    ∗            ∗             ∗
+    σt = σ0 +      au du +     σ u− dWu +     vu− dVu                                     (8)
+                0           0              0
+            Z tZ                                    Z tZ
+          +        ϕ ◦ w(u−, x) (µ − ν) (du, dx) +       (w − ϕ ◦ w) (u−, x) µ (du, dx) .
+                  0   E                                                         0   E
+
+
+                                                                8
+Here a∗ , σ ∗ , v ∗ are adapted càdlàg arrays, with a∗ also being predictable and locally bounded.
+V is a d′′ -dimensional Brownian motion independent of W . µ is a Poisson measure on (0, ∞) × E
+independent of W and V , with intensity measure ν(dt, dx) = dt ⊗ F (dx) and F is a σ-finite
+                                                                                         ′
+measure on the Polish space (E, E). ϕ is a continuous truncation function on Rdd (a function
+with compact support, which coincide with the identity map on the neighbourhood of 0). Finally
+w(ω, u, x) is a map Ω × [0, ∞) × E into the space of d × d′ arrays which is Fu ⊗ E−measurable
+in (ω, x) for all u and càdlàg in u, and such that for some sequences (Sk ) of stopping times
+increasing to +∞ we have
+                                                          Z
+                                                                  1 ∧ ψ k (x)2 F (dx) < ∞.
+                                                                              
+                sup        kw(ω, u, x)k ≤ ψ k (x) where
+            ω∈Ω,u<Sk (ω)                                      E
+
+Assumption (H2): Σ = σσ ′ is everywhere invertible.
+
+Remark 4 Assumption (H1) looks quite complicated but has been setup so that the same con-
+ditions on the coefficients can be applied both to σ and Σ = σσ ′ . If there were no jumps then it
+would be sufficient to employ the first line of (8). The assumption (H1) is rather general from
+an econometric viewpoint as it allows for flexible leverage effects, multifactor volatility effects,
+jumps, non-stationarities, intraday effects, etc.
+
+4.3   Assumptions on g and h
+
+In order to derive a central limit theorem we need to impose some regularity on g and h.
+Assumption (K1): f is even (that is f (x) = f (−x) for x ∈ Rd ) and continuously differentiable,
+with derivatives having at most polynomial growth.
+   In order to handle some of the most interesting cases of bipower variation, where we are
+mostly interested in taking low powers of absolute values of returns which may not be differen-
+tiable at zero, we sometimes need to relax (K1). The resulting condition is quite technical and
+is called (K2). It is discussed in the Appendix.
+Assumption (K2): f is even and continuously differentiable on the complement B c of a closed
+subset B ⊂ Rd and satisfies
+
+                       ||y|| ≤ 1 =⇒ |f (x + y) − f (x)| ≤ C(1 + ||x||p )||y||r
+
+for some constants C, p ≥ 0 and r ∈ (0, 1]. Moreover
+   a) If r = 1 then B has Lebesgue measure 0.
+
+
+
+
+                                                    9
+   b) If r < 1 then B satisfies
+
+                                                                         
+                       for any positive definite d × d matrix C and      
+                                                                         
+                       any N (0, C)-random vector U the distance d(U, B)
+                                                                         
+                                                                                                    (9)
+                       from U to B has a density ψ C on R+ , such that  
+                       supx∈R+ ,|C|+|C −1|≤A ψ C (x) < ∞ for all A < ∞,
+                                                                         
+
+         and we have
+                                                                           p)
+                              ^ d(x, B)                 k∇f (x)k ≤ C(1+kxk
+                                                                    d(x,B)1−r
+                                                                               ,
+          x ∈ B c , kyk ≤ 1                      ⇒                                                 (10)
+                                       2                k∇f (x + y) − ∇f (x)k ≤ C(1+kxkp )kyk .
+                                                                                       d(x,B)2−r
+
+                                                                                   r
+Remark 5 These conditions accommodate the case where f equals xj : this function satisfies
+(K1) when r > 1, and (K2) when r ∈ (0, 1] (with the same r of course). When B is a finite
+union of hyperplanes it satisfies (9). Also, observe that (K1) implies (K2) with r = 1 and B = ∅.
+
+4.4     Central limit theorem
+
+Each of the following assumptions (J1) and (J2) are sufficient for the statement of Theorem 1.3
+of (Barndorff-Nielsen, Graversen, Jacod, Podolskij, and Shephard 2004) to hold.
+Assumption (J1): We have (H1) and g and h satisfy (K1).
+Assumption (J2): We have (H1), (H2) and g and h satisfy (K2).
+
+
+   The result of the Theorem is restated in the following.
+
+Theorem 2 Assume at least one of (J1) and (J2) holds, then the process
+                                           √
+                                               n (Y n (g, h)t − Y (g, h)t )
+
+converges stably in law towards a limiting process U (g, h) having the form
+                                     d1 Xd3 Z t
+                                 jk
+                                     X                           ′ ′    ′ ′
+                         U (g, h)t =            α(σ u , g, h)jk,j k dBuj ,k ,                      (11)
+                                           j ′ =1 k ′ =1 0
+
+where
+                       d1 X
+                       X  d3
+                                                                  ′ ′              ′ ′
+                                 α(σ, g, h)jk,lm α(σ, g, h)j k ,lm = A(σ, g, h)jk,j k ,
+                       l=1 m=1
+and
+                           d2 X
+                           X  d2 n                                ′ ′  ′ ′ 
+                 ′ ′                            ′ ′         ′ ′
+   A(σ, g, h)jk,j k    =               ρσ gjl gj l ρσ hlk hl k + ρσ gjl ρσ hl k ρσ gj l hlk
+                           l=1 l′ =1
+                               ′ ′             ′ ′
+                                                        
+                           +ρσ gj l ρσ hlk ρσ gjl hl k
+                                  ′ ′     ′ ′ o
+                           −3ρσ gjl ρσ gj l ρσ hlk ρσ hl k .
+                                                                                                  
+Furthermore, B is a standard Wiener process which is defined on an extension of Ω, F, (Ft )t≥0 , P
+and is independent of the σ–field F.
+
+                                                             10
+Remark 6 Convergence stably in law is slightly stronger than convergence in law. It is discussed
+in, for example, (Jacod and Shiryaev 2003, pp. 512-518).
+
+Remark 7 Suppose d3 = 1, which is the situation looked at in Example 1(e). Then Y n (g, h)t
+                                      √
+is a vector and so the limiting law of n(Y n (g, h) − Y (g, h)) simplifies. It takes on the form of
+                                                            d1 Z t
+                                            U (g, h)jt =
+                                                            X                                   ′   ′
+                                                                       α(σ u , g, h)j,j dBuj ,                             (12)
+                                                            j ′ =1 0
+
+where
+                                      d1
+                                      X                                       ′                         ′
+                                              α(σ, g, h)j,l α(σ, g, h)j ,l = A(σ, g, h)j,j .
+                                      l=1
+
+Here
+                                      d2 X
+                                      X  d2 n
+                         ′                                      ′ ′                ′                          ′   ′ ′
+         A(σ, g, h)j,j            =                   ρσ (gjl gj l )ρσ (hl hl ) + ρσ (g jl )ρσ (hl )ρσ (g j l hl )
+                                          l=1 l′ =1
+                                               ′ ′                   ′                    ′ ′               ′
+                                                                                                              o
+                                      + ρσ (g j l )ρσ (hl )ρσ (gjl hl ) − 3ρσ (gjl )ρσ (gj l )ρσ (hl )ρσ (hl ) .
+
+In particular, for a single point in time t,
+                                                              Z t
+                    √
+                                                                                  
+                                      n
+                             n (Y (g, h)t − Y (g, h)t ) → M N 0,   A(σ u , g, h)du ,
+                                                                                            0
+
+where M N denotes a mixed Gaussian distribution. and A(σ, g, h) denotes a matrix whose j, j ′ -th
+                              ′
+element is A(σ, g, h)j,j .
+
+Remark 8 Suppose g(y) = I, then A becomes
+
+                                                      ′ ′                   ′ ′                             ′ ′
+                                  A(σ, g, h)jk,j k = ρσ (hjk hj k ) − ρσ (hjk )ρσ (hj k ).
+
+4.5     Leading examples of this result
+
+Example 4 Suppose d1 = d2 = d3 = 1, then
+                                       Z tp
+                           U (g, h)t =      A(Σu , g, h) dBu ,                                                             (13)
+                                                                0
+
+where
+               A(σ, g, h) = ρσ (gg)ρσ (hh) + 2ρσ (g)ρσ (h)ρσ (gh) − 3 {ρσ (g)ρσ (h)}2 .
+
+We consider two concrete examples of this setup.
+                                                                                       r
+(i) Power variation. Suppose g(y) = 1 and h(y) = y j                                       where r > 0, then ρσ (g) = 1,
+
+                                      ρσ (h) = ρσ (gh) = µr σ rj ,                ρσ (hh) = µ2r σ 2r
+                                                                                                  j .
+
+
+
+
+                                                                       11
+This implies that
+
+                            A(σ, g, h) = µ2r σ 2r    2 2r      2 2r
+                                               j + 2µr σ j − 3µr σ j
+
+                                       = µ2r − µ2r σ 2r
+                                                   
+                                                      j
+
+                                            = vr σ 2r
+                                                   j ,
+
+
+where vr = Var(|u|r ) and u ∼ N (0, 1). When r = 2, this yields a central limit theorem for the
+realised quadratic variation process, with
+                                                     Z tq
+                                    U (g, h)t =              2σ 4j,u dBu ,
+                                                      0
+
+a result which appears in (Jacod 1994), (Mykland and Zhang 2005) and, implicitly, (Jacod and Protter 1998),
+while the case of a single value of t appears in (Barndorff-Nielsen and Shephard 2002). For the
+more general case of r > 0 (Barndorff-Nielsen and Shephard 2003) derived, under much stronger
+conditions, a central limit theorem for U (g, h)1 . Their result ruled out leverage effects, which
+are allowed under Theorem 2. The finite sample behaviour of this type of limit theory is studied
+in, for example, (Barndorff-Nielsen and Shephard 2005b), (Goncalves and Meddahi 2004) and
+(Nielsen and Frederiksen 2005).
+                                                 r                       s
+(ii) Bipower variation. Suppose g(y) = y j            and h(y) = y j         where r, s > 0, then
+
+                     ρσ (g) = µr σ rj ,      ρσ (h) = µs σ sj ,     ρσ (gg) = µ2r σ 2r
+                                                                                    j ,
+
+                    ρσ (hh) = µ2s σ 2s
+                                    j ,        ρσ (gh) = µr+s σ jr+s .
+
+This implies that
+
+                                                                    r+s
+               A(σ, g, h) = µ2r σ 2r      2s        r      s
+                                  j µ2s σ j + 2µr σ j µs σ j µr+s σ j   − 3µ2r σ 2r 2 2s
+                                                                                 j µs σ j
+
+                          = µ2r µ2s + 2µr+s µr µs − 3µ2r µ2s σ j2r+2s .
+                                                                
+
+
+In the r = s = 1 case (Barndorff-Nielsen and Shephard 2005a) derived, under much stronger
+conditions, a central limit theorem for U (g, h)1 . Their result ruled out leverage effects, which
+are allowed under Theorem 2. In that special case, writing
+
+                                                  π2
+                                            ϑ=       + π − 5,
+                                                  4
+
+we have                                          Z tq
+                               U (g, h)t = µ21             (2 + ϑ) σ 4j,u dBu .
+                                                  0
+
+Example 5 Suppose g = I, h(y) = yy ′ . Then we have to calculate
+
+                                      ′ ′                  ′ ′                    ′ ′
+                        A(σ, g, h)jk,j k = ρσ (hjk hj k ) − ρσ (hjk )ρσ (hj k ).
+
+                                                      12
+However,
+                                                          ′ ′                        ′ ′       ′       ′             ′     ′
+                     ρσ (hjk ) = Σjk ,       ρσ (hjk hj k ) = Σjk Σj k + Σjj Σkk + Σjk Σkj ,
+
+so
+
+                                       ′ ′                 ′ ′                   ′     ′       ′       ′                 ′ ′
+                      A(σ, g, h)jk,j k       = Σjk Σj k + Σjj Σkk + Σjk Σkj − Σjk Σj k
+                                                      ′         ′                ′     ′
+                                             = Σjj Σkk + Σjk Σkj .
+
+This is the result found in (Barndorff-Nielsen and Shephard 2004a), but proved under stronger
+conditions, and is implicit in the work of (Jacod and Protter 1998).
+
+Example 6 Suppose d1 = d2 = 2, d3 = 1 and g is diagonal. Then
+                                                     2 Z t
+                                      U (g, h)jt =
+                                                     X                                     ′       ′
+                                                                        α(σ u , g, h)j,j dBuj ,                                    (14)
+                                                     j ′ =1     0
+
+
+where
+                                    2
+                                    X                                        ′                             ′
+                                          α(σ, g, h)j,l α(σ, g, h)j ,l = A(σ, g, h)j,j .
+                                    l=1
+
+Here
+
+                            ′                  ′ ′                  ′                          ′               ′ ′
+            A(σ, g, h)j,j       = ρσ (gjj gj j )ρσ (hj hj ) + ρσ (gjj )ρσ (hj )ρσ (g j j hj )
+                                              ′ ′                            ′                                 ′ ′             ′
+                                    +ρσ (gj j )ρσ (hj )ρσ (gjj hj ) − 3ρσ (gjj )ρσ (gj j )ρσ (hj )ρσ (hj ).
+
+Example 7 Joint behaviour of realised QV and realised bipower variation. This sets
+
+                                                          yj
+                                j                             
+                                   y   0
+                       g(y) =              , h(y) =            2   .
+                                                          yj
+                                                             
+                                   0 1
+
+The implication is that
+
+     ρσ (g 11 ) = ρσ (g22 g11 ) = ρσ (g11 g22 ) = µ1 σ j , ρσ (g22 ) = 1, ρσ (g11 g 11 ) = σ 2j , ρσ (g 22 g22 ) = 1,
+
+     ρσ (h1 ) = µ1 σ j , ρσ (h2 ) = ρσ (h1 h1 ) = σ 2j , ρσ (h1 h2 ) = ρσ (h2 h1 ) = µ3 σ 3j , ρσ (h2 h2 ) = 3σ 4j ,
+
+                ρσ (g 11 h1 ) = σ 2j , ρσ (g11 h2 ) = µ3 σ 3j , ρσ (g22 h1 ) = µ1 σ j , ρσ (g 22 h2 ) = σ 2j .
+
+Thus
+
+                      A(σ, g, h)1,1 = σ 2j σ 2j + 2µ1 σ j µ1 σ j σ 2j − 3µ1 σ j µ1 σ j µ1 σ j µ1 σ j
+
+                                    = σ 4j 1 + 2µ21 − 3µ41 = µ41 (2 + ϑ)σ 4j ,
+                                                                
+
+
+while
+                                      A(σ, g, h)2,2 = 3σ 4j + 2σ 4j − 3σ 4j = 2σ 4j ,
+
+
+                                                                        13
+and
+
+              A(σ, g, h)1,2 = µ1 σ j µ3 σ 3j + µ1 σ j σ 2j µ1 σ j + µ1 σ j µ3 σ 3j − 3µ1 σ j µ1 σ j σ 2j
+
+                            = 2σ 4j µ1 µ3 − µ21 = 2µ21 σ 4j .
+                                                  
+
+
+This generalises the result given in (Barndorff-Nielsen and Shephard 2005a) to the leverage case.
+In particular we have that
+                                            Z tp                 Z tp          
+                                           2           4    1   2         4   2
+                         U (g, h)1t      µ1        2σ u dBu + µ1      ϑσ u dBu 
+                                   
+                                      =  Z t 0                    0            
+                         U (g, h)2t          p          1
+                                                                                
+                                                2σ 4u dBu .
+                                                 0
+
+
+5     Multipower variation
+
+A natural extension of generalised bipower variation is to generalised multipower variation
+                                                                     
+                                     ⌊nt⌋ I∧(i+1)
+                          n        1 X       Y         √   n
+                                                                      
+                         Y (g)t =                  gi ( n ∆i−i′ +1 Y ) .
+                                                     ′
+                                   n       ′                         
+                                             i=1         i =1
+
+This measure of variation, for the gi′ being absolute powers, was introduced by (Barndorff-Nielsen and Shephard 200
+     We will be interested in studying the properties of Y n (g)t for given functions {gi } with the
+following properties.
+Assumption (K∗ ): All the {gi } are continuous with at most polynomial growth.
+     The previous results suggests that if Y is a Brownian semimartingale and Assumption (K∗ )
+holds then
+                                                                   I
+                                                                Z tY
+                                     n
+                                   Y (g)t → Y (g)t :=                      ρσu (gi )du.
+                                                                  0 i=0
+
+
+Example 8 (a) Suppose I = 4 and gi (y) = y j , then ρσ (gi ) = µ1 σ j so
+                                                                Z t
+                                             Y (g)t = µ41             σ 4j,u du,
+                                                                 0
+
+a scaled version of integrated quarticity.
+                                          4/3
+(b) Suppose I = 3 and gi (y) = y j              , then
+
+                                                                        4/3
+                                                 ρσ (gi ) = µ4/3 σ j
+
+so                                                              Z t
+                                           Y (g)t = µ34/3              σ 4j,u du.
+                                                                  0
+
+
+
+
+                                                           14
+                                                                                                                     2/I
+Example 9 Of some importance is the generic case where gi (y) = y j                                                        , which implies
+                                                                      Z t
+                                               Y (g)t = µI2/I                  σ 2j,u du.
+                                                                          0
+
+Thus this class provides an interesting alternative to realised variance as an estimator of inte-
+grated variance. Of course it is important to know a central limit theory for these types of quan-
+tities.   (Barndorff-Nielsen, Graversen, Jacod, Podolskij, and Shephard 2004) show that when
+(H1) and (H2) hold then
+                                                                          Z tq
+                                √        n
+                                    n [Y (g)t − Y (g)t ] →                              ω 2I σ 4j,u dBu ,
+                                                                              0
+
+where
+                                 I                          I−1                   I                       I
+                                                   !                                                                        !
+                                             2/I                                                2/I                   2/I
+                                 Y                          X                     Y                       Y
+                   ω 2I = Var          |ui |           +2         Cov                   |ui |         ,         |ui−j |         ,
+                                 i=1                        j=1                   i=1                     i=1
+
+with ui ∼ N ID(0, 1). Clearly ω21 = 2, while recalling that µ1 =
+                                                                                                      p
+                                                                                                       2/π,
+
+                            ω 22 = Var(|u1 | |u2 |) + 2Cov(|u1 | |u2 | , |u2 | |u3 |)
+
+                                 = 1 + 2µ21 − 3µ41 ,
+
+and
+
+            ω 23 = Var((|u1 | |u2 | |u3 |)2/3 ) + 2Cov((|u1 | |u2 | |u3 |)2/3 , (|u2 | |u3 | |u4 |)2/3 )
+
+                   +2Cov((|u1 | |u2 | |u3 |)2/3 , (|u3 | |u4 | |u5 |)2/3 )
+                                                                           
+                 =  µ34/3 − µ62/3 + 2 µ24/3 µ22/3 − µ62/3 + 2 µ4/3 µ42/3 − µ62/3 .
+
+Example 10 The law of large numbers and the central limit theorem also hold for linear combi-
+nations of processes like Y (g) above. For example one may denote by ζ ni the d × d matrix whose
+(k, l) entry is d−1    n    k n     l
+               P
+                 j=0 ∆i+j Y ∆i+j Y . Then
+
+                                                                [nt]
+                                                            d−1 X
+                                                     n
+                                               Ztn =                          det(ζ ni )
+                                                            d!
+                                                                      i=1
+
+is a linear combinations of processes Y n (g) for functions gl being of the form gl (y) = y j y k . It
+is proved in (Jacod, Lejay, and Talay 2005) that under (H)
+                                              Z t
+                                 Ztn → Zt :=      det(σ u σ ′u )du
+                                                                  0
+
+in probability, whereas under (H1) and (H2) the associated CLT is the following convergence in
+law:                                                              Z tp
+                                     √
+                                         n(Ztn − Zt ) →                           Γ(σ u ) dBu ,
+                                                                      0
+
+
+                                                                 15
+where Γ(σ) denotes the covariance of the variable det(ζ)/d!, and ζ is a d × d matrix whose (k, l)
+entry is d−1   k l                                                                        ′
+        P
+          j=0 Uj Uj and the Uj ’s are i.i.d. centered Gaussian vectors with covariance σσ .
+
+    This kind of result may be used for testing whether the rank of the diffusion coefficient is
+everywhere smaller than d (in which case one could use a model with a d′ < d for the dimension
+of the driving Wiener process W ).
+
+
+6       Conclusion
+
+This paper provides some rather general limit results for realised generalised bipower variation.
+In the case of power variation and bipower variation the results are proved under much weaker
+assumptions than those which have previously appeared in the literature. In particular the no-
+leverage assumption is removed, which is important in the application of these results to stock
+data.
+    There are a number of open questions. It is rather unclear how econometricians might exploit
+the generality of the g and h functions to learn about interesting features of the variation of
+price processes. It would be interesting to know what properties g and h must possess in order
+for these statistics to be robust to finite activity and infinite activity jumps. A challenging
+extension is to construct a version of realised generalised bipower variation which is robust
+to market microstructure effects. Following the work on the realised volatility there are two
+leading strategies which may be able to help: the kernel based approach, studied in detailed
+by (Barndorff-Nielsen, Hansen, Lunde, and Shephard 2004), and the subsampling approach of
+(Zhang, Mykland, and Aı̈t-Sahalia 2005) and (Zhang 2004). In the realised volatility case these
+methods are basically equivalent, however it is perhaps the case that the subsampling method
+is easier to extend to the non-quadratic case.
+
+
+7       Acknowledgments
+
+Ole E. Barndorff-Nielsen’s work is supported by CAF (www.caf.dk), which is funded by the
+Danish Social Science Research Council. Neil Shephard’s research is supported by the UK’s
+ESRC through the grant “High frequency financial econometrics based upon power variation.”
+
+
+8       Proof of Theorem 2
+8.1     Strategy for the proof
+
+Below we give a fairly detailed account of the basic techniques in the proof of Theorem 2, in the
+one-dimensional case and under some relatively minor simplifying assumptions. Throughout we
+
+
+
+                                                 16
+set h = 1 for the main difficulty in the proof is being able to deal with the generality in the g func-
+tion. Once that has been mastered the extension to the bipower measure is not a large obstacle.
+We refer the reader to (Barndorff-Nielsen, Graversen, Jacod, Podolskij, and Shephard 2004) for
+readers who wish to see the more general case. In this subsection we provide a brief outline of
+the content of the Section.
+   The aim of this Section is to show that
+                                                 
+                    [nt]               Z t           Z tq
+           √     1  X      √     n
+                                    
+             n          g   n △i Y −      ρσu (g) →
+                                                         ρσu (g2 ) − ρσu (g)2 dBu                (15)
+                 n                      0             0
+                      i=1
+
+where B is a Brownian motion independent of the process Y and the convergence is (stably) in
+law. This case is important for the extension to realised generalised bipower (and multipower)
+variation is relatively simple once this fundamental result is established.
+   The proof of this result is done in a number of steps, some of them following fairly standard
+reasoning, others requiring special techniques.
+   The first step is to rewrite the left hand side of (15) as follows
+                                                                   
+                                   [nt]                Z t
+                          √      1 X      √
+                            n          g( n △ni Y ) −     ρσu (g)du
+                                 n                      0
+                                       i=1
+                                [nt]
+                             1 Xn √                        h              io
+                       =    √          g( n △ni Y ) − E g(△ni Y ) | F i−1
+                              n                                         n
+                                i=1
+                                                                               
+                                        [nt]                       Z t
+                             √       1 X      h                 i
+                            + n             E g(△ni Y ) | F i−1 −     ρσu (g)du .
+                                     n                        n
+                                                                    0
+                                          i=1
+
+It is rather straightforward to show that the first term of the right hand side satisfies
+              [nt]                                         Z tq
+           1 Xn √                  h                  io
+          √        g( n △ni Y ) − E g(△ni Y ) | F i−1    →      ρσu (g2 ) − ρσu (g)2 dBu .
+            n                                      n
+                                                            0
+               i=1
+
+Hence what remains is to verify that
+                                                                   
+                             [nt]                    i Z t
+                   √      1 X      h
+                     n           E g(△ni Y ) | F i−1 −    ρσu (g)du → 0.                        (16)
+                          n                        n
+                                                        0
+                                 i=1
+
+We have
+                                                                        
+                                 [nt]                       Z t
+                           √   1 X     h                 i
+                            n        E g(△ni Y ) | F i−1 −     ρσu (g)du
+                               n                       n
+                                                             0
+                                    i=1
+                               [nt]                     i √ X  [nt] Z i/n
+                            1 X h
+                     =     √         E g(△ni Y ) | F i−1 − n                 ρσu (g)du
+                             n                        n
+                                                                     (i−1)/n
+                               i=1                             i=1
+                                                                          
+                                    [nt] Z i/n                t
+                            √      X                        Z
+                           + n                 ρσu (g)du −     ρσu (g)du                        (17)
+                                   i=1    (i−1)/n             0
+
+
+                                                    17
+where                                                                  
+                                 [nt] Z i/n                Z t
+                            √   X                                      
+                             n                 ρσu (g)du −     ρσu (g)du → 0.
+                               
+                                   i=1 (i−1)/n              0           
+
+The first term on the right hand side of (17) is now split into the difference of
+                                           [nt]
+                                        1 Xn h                     i        o
+                                       √        E g(△ni Y ) | F i−1 − ρ i−1                            (18)
+                                         n                       n       n
+                                           i=1
+
+where
+                                                                 h                             i
+                                ρ i−1 = ρσ i−1 (g) = E               g(σ i−1 △ni W ) | F i−1
+                                   n             n                        n               n
+
+
+and
+                                      [nt] Z
+                                   √ X i/n                   n                 o
+                                    n                         ρσu (g)du − ρ i−1 du.                    (19)
+                                                                                  n
+                                          i=1    (i−1)/n
+
+It is rather easy to show that (18) tends to 0 in probability uniformly in t. The challenge is thus
+to show the same result holds for (19).
+   To handle (19) one splits the individual terms in the sum into
+                            √            Z i/n              
+                                  ′
+                              n Φ σ i−1             σ u − σ i−1 du                                     (20)
+                                                     n                            n
+                                                             (i−1)/n
+
+plus                    Z i/n
+                √                  n                                         o
+                    n                  Φ(σ u ) − Φ σ i−1 − Φ′ σ i−1 · σ u − σ i−1    du,               (21)
+                                                             n                n                    n
+                         (i−1)/n
+
+where Φ(x) is a shorthand for ρx (g) and Φ′ (x) denotes the derivative with respect to x. That
+(21) tends to 0 may be shown via splitting it into two terms, each of which tends to 0 as is
+verified by a sequence of inequalities, using in particular Doob’s inequality. To prove that (20)
+converges to 0, again one splits, this time into three terms, using the differentiability of g in
+the relevant regions and the mean value theorem for differentiable functions. The two first of
+these terms can be handled by relatively simple means, the third poses the most difficult part
+of the whole proof and is treated via splitting it into seven parts. It is at this stage that the
+assumption that g be even comes into play and is crucial.
+   This section has six other subsections. In subsection 8.2 we introduce our basic notation,
+while in 8.3 we set out the model and review the assumptions we use. In subsection 8.4 we state
+the theorem we will prove. Subsections 8.5, 8.6 and 8.7 give the proofs of the successive steps.
+
+8.2     Notational conventions
+
+All processes mentioned in the following are defined on a given filtered probability space (Ω, F, (Ft ), P ).
+We shall in general use standard notation and conventions. For instance, given a process (Zt )
+we write
+                                          △ni Z := Z i − Z i−1 ,            i, n ≥ 1.
+                                                         n            n
+
+
+
+                                                                 18
+   We are mainly interested in convergence in law of sequences of càdlàg processes. In fact all
+results to be proved will imply convergence ‘stably in law’ which is a slightly stronger notion.
+For this we shall use the notation
+                                                   (Ztn ) → (Zt ),
+
+where (Ztn ) and (Zt ) are given càdlàg processes. Furthermore we shall write
+
+                      P
+                (Ztn ) → 0 meaning           sup |Zsn | → 0 in probability for all t ≥ 0,
+                                             0≤s≤t
+
+                                     P                                         P
+                               (Ztn ) → (Zt ) meaning (Ztn − Zt ) → 0.
+
+Often
+                                               [nt]
+                                               X
+                                      Ztn =            ani    for all t ≥ 0,
+                                                i=1
+
+where the ani ’s are F i−1 -measurable. Recall here that given càdlàg processes (Ztn ), (Ytn ) and
+                          n
+
+(Zt ) we have
+                                                                  P
+                       (Ztn ) → (Zt ) if (Ztn − Ytn ) → 0 and (Ytn ) → (Zt ).
+
+   Moreover, for h : R → R Borel measurable of at most polynomial growth we note that
+x 7→ ρx (h) is locally bounded and continuous if h is continuous at 0.
+
+In what follows many arguments will consist of a series of estimates of terms indexed by i, n and
+t. In these estimates we shall denote by C a finite constant which may vary from place to place.
+Its value will depend on the constants and quantities appearing in the assumptions of the model
+but it is always independent of i, n and t.
+
+8.3     Model and basic assumptions
+
+Throughout the following (Wt ) denotes a ((Ft ), P )-Wiener process and (σ t ) a given càdlàg (Ft )-
+adapted process. Define                        Z t
+                                      Yt :=            σ s− dWs       t ≥ 0,
+                                                   0
+
+implying that is (Yt ) is a continuous local martingale. We have deleted the drift of the (Yt )
+process as taking care of it is a simple technical task, while its presence increase the clutter of
+the notation. Our aim is to study the asymptotic behaviour of the processes
+
+                                              {(Xtn (g)) | n ≥ 1 }
+
+where
+                                             [nt]
+                                        1    X        √
+                              Xtn (g) =             g( n △ni Y ),      t ≥ 0, n ≥ 1.
+                                         n
+                                             i=1
+
+
+
+                                                             19
+Here g : R → R is a given continuous function of at most polynomial growth. We are especially
+interested in g’s of the form x 7→ |x|r (r > 0) but we shall keep the general notation since
+nothing is gained in simplicity by assuming that g is of power form. We shall throughout the
+following assume that g furthermore satisfies the following.
+Assumption (K): g is an even function and continuously differentiable in B c where B ⊆ R is
+a closed Lebesgue null-set and ∃ M, p ≥ 1 such that
+
+                             |g(x + y) − g(x)| ≤ M (1 + |x|p + |y|p ) · |y| ,
+
+for all x, y ∈ R.
+
+Remark 9 The assumption (K) implies, in particular, that if x ∈ B c then
+
+                                            |g′ (x)| ≤ M (1 + |x|p ).
+
+Observe that only power functions corresponding to r ≥ 1 do satisfy (K). The remaining case 0 <
+r < 1 requires special arguments which will be omitted here (for details see (Barndorff-Nielsen, Graversen, Jacod, Po
+
+   In order to prove the CLT-theorem we need some additional structure on the volatility
+process (σ t ). A natural set of assumptions would be the following.
+Assumption (H0): (σ t ) can be written as
+                                Z t         Z t           Z t
+                                     ∗            ∗            ∗
+                     σt = σ0 +      as ds +     σ s dWs +     vs− dZs
+                                            0                0                  0
+
+where (Zt ) is a ((Ft ), P )-Lévy process independent of (Wt ) and (σ ∗t ) and (vt∗ ) are adapted càdlàg
+processes and (a∗t ) a predictable locally bounded process.
+   However, in modelling volatility it is often more natural to define (σ 2t ) as being of the above
+form, i.e.                                 Z t              Z t                Z t
+                           σ 2t = σ 20 +         a∗s ds +         σ ∗s dWs +          ∗
+                                                                                     vs− dZs .
+                                            0                0                  0
+Now this does not in general imply that (σ t ) has the same form; therefore we shall replace (H0)
+by the more general structure given by the following assumption.
+Assumption (H1): (σ t ) can be written, for t ≥ 0, as
+                                 Z t         Z t           Z t
+                                      ∗            ∗            ∗
+                 σt = σ0 +           as ds +     σ s dWs +     vs− dVs
+                             Z tZ  0          0             0
+
+                           +         q ◦ φ(s−, x) (µ − ν)(ds dx)
+                             Z0 t ZE
+                           +          {φ(s−, x) − q ◦ φ(s−, x)} µ(ds dx).
+                                      0     E
+
+Here (a∗t ), (σ ∗t ) and (vt∗ ) are as in (H0) and (Vt ) is another ((Ft ), P )-Wiener process independent
+of (Wt ) while q is a continuous truncation function on R, i.e. a function with compact support
+
+                                                            20
+coinciding with the identity on a neighbourhood of 0. Further µ is a Poisson random measure
+on (0, ∞) × E independent of (Wt ) and (Vt ) with intensity measure ν(ds dx) = ds ⊗ F (dx), F
+being a σ-finite measure on a measurable space (E, E) and
+
+                                           (ω, s, x) 7→ φ(ω, s, x)
+
+is a map from Ω × [ 0, ∞) × E into R which is Fs ⊗ E measurable in (ω, x) for all s and càdlàg
+in s, satisfying furthermore that for some sequence of stopping times (Sk ) increasing to +∞ we
+have for all k ≥ 1                   Z
+                                              1 ∧ ψ k (x)2 F (dx) < ∞,
+                                          
+                                      E
+
+where
+                                    ψ k (x) =        sup         |φ(ω, s, x)|.
+                                                 ω∈Ω, s<Sk (ω)
+
+
+
+
+Remark 10 (H1) is weaker than (H0), and if (σ 2t ) satisfies (H1) then so does (σ t ).
+
+
+
+    Finally we shall also assume a non-degeneracy in the model.
+Assumption (H2): (σ t ) satisfies
+
+                                          0 < σ 2t (ω) for all (t, ω).
+
+
+
+    According to general stochastic analysis theory it is known that to prove convergence in law of
+a sequence (Ztn ) of càdlàg processes it suffices to prove the convergence of each of the stopped pro-
+cesses (ZTnk ∧t ) for at least one sequence of stopping times (Tk ) increasing to +∞. Applying this
+together with standard localisation techniques (for details see (Barndorff-Nielsen, Graversen, Jacod, Podolskij, and
+we may assume that the following more restrictive assumptions are satisfied.
+Assumption (H1a): (σ t ) can be written as
+             Z t         Z t            Z t           Z tZ
+                  ∗            ∗             ∗
+   σt = σ0 +     as ds +     σ s− dWs +     vs− dVs +      φ(s−, x)(µ − ν)(ds dx)               t ≥ 0.
+                 0            0                  0                  0   E
+
+Here (a∗t ), (σ ∗t ) and (vt∗ ) are real valued uniformly bounded càdlàg (Ft )-adapted processes; (Vt ) is
+another ((Ft ), P )-Wiener process independent of (Wt ). Further µ is a Poisson random measure
+on (0, ∞) × E independent of (Wt ) and (Vt ) with intensity measure ν(ds dx) = ds ⊗ F (dx), F
+being a σ-finite measure on a measurable space (E, E) and
+
+                                           (ω, s, x) 7→ φ(ω, s, x)
+
+                                                       21
+is a map from Ω × [ 0, ∞) × E into R which is Fs ⊗ E measurable in (ω, x) for all s and càdlàg
+in s, satisfying furthermore
+                                                                            Z
+               ψ(x) =     sup      |φ(ω, s, x)| ≤ M < ∞ and                     ψ(x)2 F (dx) < ∞.
+                        ω∈Ω, s≥0
+
+
+
+
+   Likewise, by a localisation argument, we may assume
+Assumption (H2a): (σ t ) satisfies
+
+                       a < σ 2t (ω) < b      for all (t, ω) for some a, b ∈ (0, ∞).
+
+
+
+   Observe that under the more restricted assumptions (Yt ) is a continuous martingale having
+moments of all orders and (σ t ) is represented as a sum of three square integrable martingales
+plus a continuous process of bounded variation. Furthermore, the increments of the increas-
+ing processes corresponding to the three martingales and of the bounded variation process are
+dominated by a constant times △t, implying in particular that
+                          h             i
+                         E |σ v − σ u |2 ≤ C (v − u),                  for all 0 ≤ u < v.           (22)
+
+
+8.4   Main result
+
+
+As already mentioned, our aim is to show the following special version of the general CLT-result
+given as Theorem 2.
+
+
+Theorem 3 Under assumptions (K), (H1a) and (H2a), there exists a Wiener process (Bt )
+defined on some extension of (Ω, F, (Ft ), P ) and independent of F such that
+                                                
+                [nt]               Z t                   Z tq
+       √      1 X      √   n
+      n            g( n △i Y ) −     ρσu (g) du   →       ρσu− (g 2 ) − ρσu− (g)2 dBu .         (23)
+              n                     0                     0
+                 i=1
+
+
+
+
+   Introducing the notation
+                                     Z tq
+                          Ut (g) =           ρσu− (g2 ) − ρσu− (g)2 dBu            t≥0
+                                        0
+
+we may reexpress (23) as
+                                                    Z t
+                               √
+                                                                     
+                                n       Xtn (g) −         σ u (g) du        → (Ut (g)).             (24)
+                                                     0
+
+
+                                                          22
+To prove this, introduce the set of variables {β ni | i, n ≥ 1} given by
+
+                                              √
+                                     β ni =    n · σ i−1 · △ni W,      i, n ≥ 1.
+                                                      n
+
+                                                               √
+   The β ni ’s should be seen as approximations to                 n △ni Y . In fact, since
+                                                          Z i/n
+                              √                   √
+                                  n △ni Y − β ni = n                 (σ s − σ i−1 ) dWs
+                                                                              n
+                                                           (i−1)/n
+
+and (σ t ) is uniformly bounded, a straightforward application of (22) and the Burkholder-Davis-
+Gundy-inequalities (e.g. (Revuz and Yor 1999, pp. 160-171)) gives for every p > 0 the following
+simple estimates.
+                                     h √                         i  Cp
+                                    E | n △ni Y − β ni |p | F i−1 ≤ p∧1                               (25)
+                                                               n   n
+and
+                                     h √                             i
+                                    E | n △ni Y |p + |β ni |p | F i−1 ≤ Cp                            (26)
+                                                                       n
+
+
+for all i, n ≥ 1. Observe furthermore that
+                               h                i
+                              E g(β ni ) | F i−1 = ρσ i−1 (g),        for all i, n ≥ 1.
+                                               n          n
+
+
+
+   Introduce for convenience, for each t > 0 and n ≥ 1, the shorthand notation
+                                        [nt] n
+                               1        X       √             h √                   io
+                    Utn (g) = √               g( n △ni Y ) − E g( n △ni Y ) | F i−1
+                                    n                                                     n
+                                        i=1
+
+and
+                       [nt]                               [nt]
+                    1 X                                  1 X n               h                 io
+        Ũtn (g) = √            g(β ni ) − ρσ i−1 (g) = √        g(β ni ) − E g(β ni ) | F i−1    .
+                     n                         n          n                                 n
+                       i=1                                           i=1
+
+
+The asymptotic behaviour of (Ũtn (g)) is well known. More precisely under the the given assump-
+tions ( in fact much less is needed ) we have
+
+                                               (Utn (g)) → (Ut (g)).
+
+
+This result is a rather straightforward consequence of (Jacod and Shiryaev 2003, Theorem IX.7.28).
+                               P
+Thus, if (Utn (g) − Ũtn (g)) → 0 we may deduce the following result.
+
+Theorem 4       Let (Bt ) and (Ut (g)) be as above. Then
+
+                                               (Ũtn (g)) → (Ut (g)).
+
+
+
+
+                                                          23
+Proof.
+   As pointed out just above it is enough to prove that
+
+                                                                                 P
+                                                 (Utn (g) − Ũtn (g)) → 0.
+
+But for t ≥ 0 and n ≥ 1
+                                                             [nt]              h             i
+                                                             X
+                                  Utn (g) − Ũtn (g) =                  ξ ni − E ξ ni | F i−1
+                                                                                             n
+                                                              i=1
+
+where
+                                         1  √
+                                 ξ ni = √ g( n△ni Y ) − g(β ni ) ,                        i, n ≥ 1.
+                                          n
+Thus we have to prove                                                                
+                                           [nt] n              h                 io
+                                                                                       P
+                                           X
+                                                   ξ ni − E ξ ni | F i−1             → 0.
+                                                                             n
+                                           i=1
+
+But, as the left hand side of this relation is a sum of martingale differences, this is implied by
+Doob’s inequality (e.g. (Revuz and Yor 1999, pp. 54-55)) if for all t > 0
+                         [nt]                       [nt]
+                         X                          X
+                                E[(ξ ni )2 ] = E[          E[(ξ ni )2 | F i−1 ] ] → 0        as n → ∞.
+                                                                             n
+                         i=1                        i=1
+
+Fix t > 0. Using the Cauchy-Schwarz inequality and the Burkholder-Davis-Gundy inequalities
+we have for all i, n ≥ 1.
+ h                 i 1 h √ n                                2
+                                                                      i
+E (ξ ni )2 | F i−1   = E g( n△i Y ) − β ni + β ni − g(β ni ) | F i−1
+             n       n                                             n
+
+                     C h       √ n p                     √                         i
+                   ≤   E (1 + | n△i Y | + |β ni |p )2 · ( n△ni Y − β ni )2 | F i−1
+                     nr                                                         n
+
+                     C    h      √ n 2p                        i r h√                          i
+                   ≤     E (1 + | n△i Y | + |β ni |2p ) | F i−1 · E ( n△ni Y − β ni )4 | F i−1
+                     n                                       n                              n
+                       v                                               
+                       u
+                       u     Z i/n                         !4
+                                                     
+                   ≤ C tE            σ u− − σ i−1 dWu           | F i−1 
+                       u 
+                                                                         n                           n
+                                            (i−1)/n
+                       v                                                           
+                       u   Z i/n                                         !2
+                       u                                           2
+                   ≤ C tE                              σ u− − σ i−1    du   | F i−1 .
+                       u 
+                                                                         n                       n
+                                           (i−1)/n
+
+
+
+
+                                                                   24
+Thus
+                                             v
+                                              u  Z                                        
+         [nt]                                 [nt]                              !2
+                                                      i/n
+                                        t X u                           2
+         X                                    u             
+                E[(ξ ni )2 ]    ≤    Cn    E tE             σ u− − σ i−1    du    | F i−1 
+                                                                                            
+                                        n           (i−1)/n            n                n
+         i=1                                  i=1
+                                          v
+                                          u [nt]  Z                             !2 
+                                                       i/n
+                                          u1                                 2
+                                          u X                              
+                                ≤    C tn t     E             σ u− − σ i−1    du 
+                                            n        (i−1)/n             n
+                                                     i=1
+                                         v
+                                                [nt]
+                                         u             "Z                             #
+                                         u1 X               i/n                4
+                                ≤    Ctn t           E             σ u− − σ i−1    du
+                                           n2             (i−1)/n            n
+                                                i=1
+                                        v
+                                        u [nt] Z
+                                        u X i/n                        2 
+                                ≤    Ct t               E σ u− − σ i−1         du
+                                                                                     n
+                                             i=1      (i−1)/n
+
+                                →    0,
+
+as n → ∞ by Lebesgue’s Theorem and the boundedness of (σ t ).
+
+    To prove the convergence (24) it suffices, using Theorem 4 above, to prove that
+                                                   Z t
+                                  √
+                                                                
+                          n                 n                        P
+                         Ut (g) − n Xt (g) −           ρσu (g) du    → 0.
+                                                                           0
+
+But as
+                                                                        [nt]
+                                        √               1               X       h √                   i
+                               Utn (g) − n Xtn (g) = − √                       E g( n △ni Y ) | F i−1
+                                                                    n                                    n
+                                                                         i=1
+and, as is easily seen,
+                                                                                                    
+                                     Z t                [nt]     Z i/n
+                                √                       X    √                                           P
+                                n         ρσu (g) du −        n                         ρσu (g) du → 0,
+                                      0                       i=1              (i−1)/n
+
+
+the job is to prove that
+                                                  [nt]
+                                                              P
+                                                  X
+                                                         η ni → 0 for all t > 0,
+                                                   i=1
+where for i, n ≥ 1
+                                        h √                 i √                          Z i/n
+                                     1
+                          η ni =    √ E g( n △ni Y ) | F i−1 − n                                    ρσu (g) du.
+                                      n                   n
+                                                                                          (i−1)/n
+
+Fix t > 0 and write, for all i, n ≥ 1,
+
+                                                         η ni = η(1)ni + η(2)ni
+
+where
+                                                          √
+                                                      h                                 
+                                          1                                i
+                                η(1)ni = √                    n
+                                                      E g( n △i Y ) | F i−1 − ρσ i−1 (g)                          (27)
+                                              n                                     n            n
+
+
+
+                                                                    25
+and                                               Z i/n
+                                        √
+                                                                                 
+                                η(2)ni = n                    ρσu (g) − ρσ i−1 (g) du.                                 (28)
+                                                   (i−1)/n                        n
+
+
+   We will now separately prove
+                                                            [nt]
+                                                                             P
+                                                            X
+                                                 η(1)n =           η(1)ni → 0                                          (29)
+                                                             i=1
+
+and
+                                                           [nt]
+                                                                             P
+                                                           X
+                                              η(2)n =              η(2)ni → 0.                                         (30)
+                                                             i=1
+
+
+8.5    Some auxiliary estimates
+
+In order to show (29) and (30) we need some refinements of the estimate (22) above. To state
+                   √
+these we split up ( n △ni Y − β ni ) into several terms. By definition
+                                                           Z i/n
+                               √                √                                  
+                                n △ni Y − β ni = n                      σ u− − σ i−1 dWu
+                                                                                        n
+                                                             (i−1)/n
+
+for all i, n ≥ 1. Writing
+                                                                   √
+                                          En = {x ∈ E | |Ψ(x)| > 1/ n }
+
+the difference σ u − σ i−1 equals
+                           n
+
+       Z u                    Z u                      Z u                        Z u           Z
+                   a∗s ds +              σ ∗s− dWs +                 ∗
+                                                                    vs− dVs +                       φ(s−, x) (µ − ν)(ds dx)
+         (i−1)/n               (i−1)/n                    (i−1)/n                     (i−1)/n   E
+       5
+       X
+   =         ξ(j)ni (u),
+       j=1
+
+for i, n ≥ 1 and u ≥ (i − 1)/n where
+                   Z u                Z u                            Z u                    
+          n                   ∗                     ∗     ∗                         ∗
+      ξ(1)i (u) =            as ds +              σ s− − σ i−1 dWs +               vs− − v ∗i−1 dVs
+                     (i−1)/n            (i−1)/n             n            (i−1)/n             n
+                                                             
+      ξ(2)ni (u) = σ ∗i−1 Wu − W i−1 + v ∗i−1 Vu − V i−1
+                                      n                       n
+                   Z un      Z                  n
+
+
+      ξ(3)ni (u) =                φ(s−, x) (µ − ν)(ds dx)
+                     (i−1)/n En c
+                   Z u       Z                              
+                                                      i−1
+      ξ(4)ni (u) =                  φ(s−, x) − φ           ,x     (µ − ν)(ds dx)
+                     (i−1)/n En                        n
+                   Z u                        
+                                      i−1
+                             Z
+          n
+      ξ(5)i (u) =                 φ         , x (µ − ν)(ds dx)
+                     (i−1)/n En          n
+
+That is, for i, n ≥ 1,
+                                                                      5
+                                             √                        X
+                                                 n △ni Y − β ni =            ξ(j)ni                                    (31)
+                                                                       j=1
+
+
+
+                                                              26
+where                            Z i/n
+                            √
+                    ξ(j)ni = n                ξ(j)ni (u−) dWu           for j = 1, 2, 3, 4, 5.
+                                  (i−1)/n
+
+The specific form of the variables implies, using Burkholder-Davis-Gundy inequalities, that for
+every q ≥ 2 we have
+                                                                                    !q/2 
+                                                            Z i/n
+                   E[ |ξ(j)ni |q ] ≤ Cq nq/2 E                        ξ(j)ni (u)2 du     
+                                                             (i−1)/n
+                                            Z i/n
+                                 ≤ n                   E[ |ξ(j)ni (u)|q ] du
+                                             (i−1)/n
+                                 ≤             sup          E[ |ξ(j)ni (u)|q ]
+                                       (i−1)/n≤u≤i/n
+
+for all i, n ≥ 1 and all j. These terms will now be estimated. This is done in the following series
+of lemmas where i and n are arbitrary and we use the notation
+      Z i/n      "                                                          2       #
+                                2           2 Z               
+                                                                     i−1
+  n                    ∗     ∗        ∗    ∗
+di =           E     σ s− − σ i−1 + vs− − v i−1 +     φ(s−, x) − φ       ,x     F (dx) ds.
+       (i−1)/n                 n             n     E                  n
+
+Lemma 1
+                                 E[ (ξ(1)ni )2 ] ≤ C1 · (1/n2 + dni ).
+
+Lemma 2
+                                           E[ (ξ(2)ni )2 ] ≤ C2 /n.
+
+Lemma 3
+                                                           √
+                                  E[ (ξ(3)ni )2 ] ≤ C3 ϕ(1/ n)/n,
+
+where                                         Z
+                                  ϕ(ǫ) =                    Ψ(x)2 F (dx).
+                                                { |Ψ|≤ǫ }
+
+Lemma 4
+                                           E[ (ξ(4)ni )2 ] ≤ C4 dni .
+
+Lemma 5
+                                           E[ (ξ(5)ni )2 ] ≤ C5 /n.
+
+   The proofs of these five Lemmas rely on straightforward martingale inequalities.
+   Observe that Lebesgue’s Theorem ensures, since the processes involved are assumed càdlàg
+and uniformly bounded, that as n → ∞
+                                     [nt]
+                                     X
+                                            dni → 0        for all t > 0.
+                                     i=1
+
+   Taken together these statements imply the following result.
+
+                                                       27
+Corollary 1 For all t > 0 as n → ∞
+                          [nt]
+                          X
+                                    E[ (ξ(1)ni )2 ] + E[ (ξ(3)ni )2 ] + E[ (ξ(4)ni )2 ] ) → 0.
+                               
+
+                          i=1
+
+   Below we shall invoke this Corollary as well as Lemmas 2 and 5.
+
+
+                                P
+8.6   Proof of η(2)n → 0
+
+Recall we wish to show that
+                                                                 [nt]
+                                                                                  P
+                                                                 X
+                                                     n
+                                                 η(2) =                 η(2)ni → 0.                                          (32)
+                                                                 i=1
+¿From now on let t > 0 be fixed. We split the η(2)ni ’s according to
+
+                                         η(2)ni = η ′ (2)ni + η ′′ (2)ni              i, n ≥ 1
+
+where, writing Φ(x) for ρx (g),
+                                        √                  Z i/n                                 
+                               η (2)ni = n Φ′
+                                ′
+                                                     σ i−1                            σ u − σ i−1       du
+                                                             n                                  n
+                                                                        (i−1)/n
+
+and                            Z i/n
+                   √                       n                                         o
+          η (2)ni = n
+            ′′
+                                               Φ(σ u ) − Φ σ i−1 − Φ′ σ i−1 · σ u − σ i−1    du.
+                                                                        n                  n                      n
+                                (i−1)/n
+
+Observe that the assumptions on g imply that x 7→ Φ(x) is differentiable with a bounded
+derivative on any bounded interval not including 0; in particular (see (H2a))
+
+                 | Φ(x) − Φ(y) − Φ′ (y) · (x − y) | ≤ Ψ(|x − y|) · |x − y|,                             x2 , y 2 ∈ (a, b),   (33)
+
+where Ψ : R+ → R+ is continuous, increasing and Ψ(0) = 0.
+
+   With this notation we shall prove (32) by showing
+                                                      [nt]
+                                                                            P
+                                                      X
+                                                             η ′ (2)ni → 0
+                                                      i=1
+
+and
+                                                     [nt]
+                                                                            P
+                                                     X
+                                                             η ′′ (2)ni → 0.
+                                                      i=1
+
+Inserting the description of (σ t ) (see (H1a)) we may write
+
+                                            η ′ (2)ni = η ′ (2, 1)ni + η ′ (2, 2)ni
+
+where for all i, n ≥ 1
+                                                                                                         !
+                                     √                    Z i/n                 Z u
+                         η (2, 1)ni = n Φ′
+                           ′
+                                                    σ i−1                                       a∗s ds       du
+                                                         n
+                                                                    (i−1)/n           (i−1)/n
+
+
+                                                                   28
+and
+                                                                              "Z
+                                     √             Z i/n                          u                        Z u
+             η (2, 2)ni
+               ′
+                               =               ′
+                                         n Φ σ i−1                                           σ ∗s− dWs +                 ∗
+                                                                                                                        vs− dVs
+                                                         n
+                                                                (i−1)/n            (i−1)/n                    (i−1)/n
+                                         Z                           
+                                     +        φ(s−, x) (µ − ν)(ds dx) du.
+                                          E
+
+By (H2a) and (33) and the uniform boundedness of (a∗t ) we have
+                                     Z i/n
+                    ′      n      √
+                  |η (2, 1)i | ≤ C n       {u − (i − 1)/n} du ≤ C/n3/2
+                                                               (i−1)/n
+
+for all i, n ≥ 1 and thus
+                                                               [nt]
+                                                                                        P
+                                                               X
+                                                                      η ′ (2, 1)ni → 0.
+                                                               i=1
+
+Since                                                          Z t Z                               
+                                   (Wt ), (Vt ) and                           φ(s−, x)(µ − ν)(ds dx)
+                                                                     0    E
+
+are all martingales we have
+                                          h                    i
+                                         E η ′ (2, 2)ni | F i−1 = 0 for all                     i, n ≥ 1.
+                                                                     n
+
+
+
+   By Doob’s inequality it is therefore feasible to estimate
+                                                              [nt]
+                                                              X
+                                                                     E[ (η ′ (2, 2)ni )2 ].
+                                                              i=1
+
+Inserting again the description of (σ t ) we find, applying simple inequalities, in particular Jensen’s,
+that
+
+         (η ′ (2, 2)ni )2
+                  Z i/n            (Z                               )         !2                          (Z                      )        !2
+                                      u                                                       Z i/n            u
+       ≤ Cn                                            σ ∗s− dWs         du        +Cn                                   ∗
+                                                                                                                        vs− dVs       du
+                       (i−1)/n         (i−1)/n                                                  (i−1)/n       (i−1)/n
+                        Z i/n          Z u             Z                             !2
+           +C n                                               φ(s−, x) (µ − ν)(ds dx) du
+                           (i−1)/n      (i−1)/n           E
+              Z i/n            Z u                            !2                   Z i/n        Z u                     !2
+       ≤ C                                    σ ∗s− dWs              du + C                                   ∗
+                                                                                                             vs− dVs         du
+                   (i−1)/n         (i−1)/n                                          (i−1)/n        (i−1)/n
+                   Z i/n           Z u             Z                                          !2
+           +C                                           φ(s−, x) (µ − ν)(ds dx)                    du.
+                     (i−1)/n         (i−1)/n       E
+
+The properties of the Wiener integrals and the uniform boundedness of (σ ∗t ) and (vt∗ ) ensure
+that                                                                    !2             
+                                         Z u                                                         
+                                                                                                  i−1
+                               E                        σ ∗s− dWs            | F i−1  ≤ C · u −
+                                          (i−1)/n                                  n               n
+
+
+                                                                           29
+and likewise                                                      !2                   
+                                     Z u                                                        
+                                                   ∗                                         i−1
+                             E                   vs− dVs                  | F i−1 ≤ C · u −
+                                                                                  
+                                       (i−1)/n                                  n             n
+
+for all i, n ≥ 1. Likewise for the Poisson part we have
+                                                                   !2         
+                                 Z u     Z
+                           E               φ(s−, x) (µ − ν)(ds dx)    | F i−1 
+                                                                                                               n
+                                             (i−1)/n       E
+                                     Z u         Z
+                          ≤ C                          E[φ2 (s, x) | F i−1 ] F (dx) ds
+                                                                                    n
+                                      (i−1)/n      E
+
+yielding a similar bound. Putting all this together we have for all i, n ≥ 1
+                                                   Z i/n
+                          ′      n 2
+                     E[ (η (2, 2)i ) | F i−1 ] ≤ C       (u − (i − 1)/n) du
+                                                       n
+                                                                                (i−1)/n
+                                                                  ≤ C/n2 .
+
+Thus as n → ∞ so
+                                                   [nt]
+                                                   X
+                                                           E[ (η ′ (2, 2)ni )2 ] → 0.
+                                                   i=1
+
+and since
+                                      h                    i
+                                     E η ′ (2, 2)ni | F i−1 = 0                         for all   i, n ≥ 1
+                                                               n
+
+
+we deduce from Doob’s inequality that
+                                                           [nt]
+                                                                                        P
+                                                           X
+                                                                   η ′ (2, 2)ni → 0
+                                                           i=1
+
+proving altogether
+                                                            [nt]
+                                                                                    P
+                                                            X
+                                                                   η ′ (2)ni → 0.
+                                                            i=1
+
+Applying once more (H2a) and (33) we have for every ǫ > 0 and every i, n that
+                             Z i/n
+                     √                                                
+    |η (2)ni |
+      ′′
+                 ≤       n              Ψ        σ u − σ i−1               · σ u − σ i−1 du
+                                                               n                              n
+                              (i−1)/n
+                     √
+                                     Z i/n
+                                                                                        √        √     Z i/n                     2
+                 ≤       n Ψ(ǫ)                   σ u − σ i−1 du +                          n Ψ(2 b)/ǫ             σ u − σ i−1       du.
+                                                                   n                                                       n
+                                      (i−1)/n                                                            (i−1)/n
+
+Thus from (22) and its consequence
+                                                     h                          i       √
+                                                 E         σ u − σ i−1              ≤ C/ n
+                                                                           n
+
+
+
+we get
+                                        [nt]
+                                        X                                    C Ψ(b)
+                                               E[ |η ′′ (2)ni | ] ≤ Ct Ψ(ǫ) + √
+                                                                               nǫ
+                                        i=1
+
+
+                                                                           30
+for all n and all ǫ. Letting here first n → ∞ and then ǫ → 0 we may conclude that as n → ∞
+                                           [nt]
+                                           X
+                                                  E[ |η ′′ (2)ni | ] → 0
+                                           i=1
+
+implying the convergence
+                                              [nt]
+                                                                 P
+                                              X
+                                                       η(2)ni → 0.
+                                                 i=1
+
+Thus ending the proof of (30).
+
+
+                          P
+8.7    Proof of η(1)n → 0
+
+Recall we are to show that
+                                                       [nt]
+                                                                       P
+                                                       X
+                                              n
+                                         η(1) =               η(1)ni → 0.                          (34)
+                                                       i=1
+Let still t > 0 be fixed. Recall that
+                                               √
+                                          h                                
+                                      1                         i
+                      η(1)ni   =     √             n
+                                          E g( n △i Y ) | F i−1 − ρσ i−1 (g)
+                                       n                     n            n
+
+                                      1   h  √                          i
+                               =     √ E g( n △ni Y ) − g(β ni ) | F i−1 .
+                                       n                              n
+
+
+Introduce the notation (recall the assumption (K))
+                                        √
+                               Ani = { | n △ni Y − β ni | > d(β ni , B)/2 }.
+
+Since B is a Lebesgue null set and β ni is absolutely continuous, g ′ (β ni ) is defined a.s. and, by
+assumption, g is differentiable on the interval joining △ni Y (ω) and β ni (ω) for all ω ∈ Ani c . Thus,
+using the Mean Value Theorem, we may for all i, n ≥ 1 write
+                               √
+                             g( n △ni Y ) − g(β ni )
+                              √
+                           =  g( n △ni Y ) − g(β ni ) · 1Ani
+                                             √
+                             +g ′ (β ni ) · ( n △ni Y − β ni ) · 1Ani c
+                                                          √
+                             + g′ (αni ) − g ′ (β ni ) · ( n △ni Y − β ni ) · 1Ani c
+                               
+
+                             √
+                           =   n {δ(1)ni + δ(2)ni + δ(3)ni } ,
+                                                         √
+where αni are random points lying in between                  n △ni Y and β ni , i.e.
+                                √                                 √
+                                    n △ni Y ∧ β ni ≤ αni ≤            n △ni Y ∨ β ni ,
+
+and                         √                                      √                          √
+            δ(1)ni = [ {g( n △ni Y ) − g(β ni )} − g ′ (β ni ) · ( n △ni Y − β ni ) ] · 1Ani / n
+                                                  √                           √
+            δ(2)ni = {g′ (αni ) − g ′ (β ni )} · ( n △ni Y − β ni ) · 1Ani c / n
+                                   √                  √
+            δ(3)ni = g′ (β ni ) · ( n △ni Y − β ni )/ n.
+
+                                                         31
+Thus it suffices to prove
+                                  [nt]    h              i
+                                                           P
+                                  X
+                                         E δ(k)ni | F i−1 → 0,         k = 1, 2, 3.
+                                                         n
+                                  i=1
+
+       Consider the case k = 1. Using (K) and the fact that β ni is absolutely continuous we have
+a.s.
+
+                             √
+                          |g( n △ni Y ) − g(β ni )|
+                                  √                                  √
+                        ≤ M (1 + | n △ni Y − β ni |p + |β ni |p ) · | n △ni Y − β ni |
+                                           √                           √
+                        ≤ (2p + 1)M (1 + | n △ni Y |p + |β ni |p ) · | n △ni Y − β ni |,
+
+and
+                                     √                                          √
+                     | g′ (β ni ) · ( n △ni Y − β ni ) | ≤ M (1 + |β ni |p ) · | n △ni Y − β ni |.
+
+By Cauchy-Schwarz’s inequality E[ |δ(1)ni | ] is therefore for all i, n ≥ 1 less than
+
+                          √                                   √
+              C · E[ 1 + | n △ni Y |3p + |β ni |3p ]1/3 · E[ ( n △ni Y − β ni )2 /n ]1/2 · P (Ani )1/6
+
+
+implying for fixed t, by means of (16), that
+                                 
+                    [nt]                                 [nt]
+                    X                                    X
+                               n                  n  1/6
+                E[      | δ(1)i | ≤ C · sup P (Ai )         E[ (△ni Y − β ni )2 /n ]1/2
+                       i=1                        i≥1               i=1
+                                                                [nt]
+                                                                X
+                                                          n 1/6
+                                          ≤   C · sup P (Ai )        1/n
+                                                  i≥1           i=1
+                                          ≤ Ct · sup P (Ani )1/6 .
+                                                   i≥1
+
+For all i, n ≥ 1 we have for every ǫ > 0
+
+                   P (Ani ) ≤ P (Ani ∩ {d(β ni , B) ≤ ǫ}) + P (Ani ∩ {d(β ni , B) > ǫ})
+                                                        √
+                            ≤ P (d(β ni , B) ≤ ǫ) + P (| n △ni Y − β ni | > ǫ/2)
+                                                     4      √
+                            ≤ P (d(β ni , B) ≤ ǫ) + 2 · E[ ( n △ni Y − β ni )2 ]
+                                                    ǫ
+                                      n               C
+                            ≤ P (d(β i , B) ≤ ǫ) +       .
+                                                    n ǫ2
+
+But (H2a) implies that the densities of β ni are pointwise dominated by a Lebesgue integrable
+function ha,b providing, for all i, n ≥ 1, the estimate
+
+                                                                        C
+                                           Z
+                                   n
+                             P (Ai ) ≤                      ha,b dλ1 +                                   (35)
+                                             {x | d(x,B)≤ǫ}            n ǫ2
+                                                    C
+                                       = αǫ + 2 .
+                                                   nǫ
+
+                                                             32
+Observe limǫ→0 αǫ = 0. Taking now in (35) sup over i and then letting first n → ∞ and then
+ǫ ↓ 0 we get
+                                                       lim sup P (Ani ) = 0
+                                                        n    i≥1
+
+proving that                                                             
+                                                            [nt]
+                                                            X
+                                                  E               | δ(1)ni | → 0
+                                                            i=1
+
+and thus
+                                               [nt]     h              i
+                                                                         P
+                                               X
+                                                       E δ(1)ni | F i−1 → 0.
+                                                                          n
+                                               i=1
+
+   Consider next the case k = 2. As assumed in (K), g is continuously differentiable outside of
+B. Thus for each A > 1 and ǫ > 0 there exists a function GA, ǫ : (0, 1) → R+ such that for given
+0 < ǫ′ < ǫ/2
+
+                 g′ (x + y) − g′ (x) ≤ GA, ǫ (ǫ′ ) for all |x| ≤ A, |y| ≤ ǫ′ < ǫ < d(x, B).
+
+
+Observe that limǫ′ ↓0 GA, ǫ (ǫ′ ) = 0 for all A and ǫ. Fix A > 1 and ǫ ∈ (0, 1). For all i, n ≥ 1 we
+
+have
+
+                  |g′ (αni ) − g ′ (β ni )| · 1Ani c
+
+            = |g′ (αni ) − g ′ (β ni )| · 1Ani c (1{|αni |+|βni |>A} + 1{|αni |+|βni |≤A} )
+                                             |αni | + |β ni |
+            ≤ |g′ (αni ) − g ′ (β ni )| ·                     + |g′ (αni ) − g ′ (β ni )| · 1Ani c ∩ {|αni |+|βni |≤A}
+                                                    A
+                   C
+            ≤        · (1 + |αni |p + |β ni |p )2 + |g′ (αni ) − g ′ (β ni )| · 1Ani c ∩ {|αni |+|βni |≤A}
+                   A
+                   C         √
+            ≤        · (1 + | n △ni Y |2p + |β ni |2p ) + |g ′ (αni ) − g′ (β ni )| · 1Ani c ∩ {|αni |+|βni |≤A} .
+                   A
+
+Now writing
+
+                                         1 = 1{d(β ni ,B)≤ǫ} + 1{d(β ni ,B)>ǫ}
+
+                                              = 1{d(β ni ,B)≤ǫ}
+
+                                                   +1{d(β ni ,B)>ǫ} ∩ {|αni −β ni |≤ǫ′ }
+
+                                                   +1{d(β ni ,B)>ǫ} ∩ {|αni −β ni |>ǫ′ }
+
+for all 0 < ǫ′ < ǫ/2 we have
+
+               1Ani c ∩ {|αni |+|βni |≤A} ≤ 1{d(β ni ,B)≤ǫ} ∩ Ani c ∩ {|αni |+|βni |≤A}
+
+                                                  +1Ani c ∩ {|αni |+|βni |≤A} ∩ {d(β ni ,B)>ǫ} ∩ {|αni −β ni |≤ǫ′ }
+                                                                                                    |αni − β ni |
+                                                  +1Ani c ∩ {|αni |+|βni |≤A} ∩ {d(β ni ,B)>ǫ} ·                  .
+                                                                                                         ǫ′
+
+                                                                     33
+Combining this with the fact that
+
+                                  |g′ (αni ) − g ′ (β ni )| ≤ C(1 + |αni |p + |β ni |p )
+
+                                                            ≤ CAp
+
+on Ani c ∩ {|αni | + |β ni | ≤ A} we obtain that
+
+                            |g′ (αni ) − g ′ (β ni )| · 1Ani c ∩ {|αni |+|β ni |≤A}
+                                                               |αni − β ni |
+                                                                              
+                                 p
+                          ≤ CA · 1{d(β ni ,B)≤ǫ} +                               + GA, ǫ (ǫ′ )
+                                                                    ǫ′
+                                                              √
+                                 p                           | n △ni Y − β ni |
+                          ≤ CA · ( 1{d(β i ,B)≤ǫ} +
+                                              n                                     ) + GA, ǫ (ǫ′ ).
+                                                                        ǫ′
+
+   Putting this together means that
+
+           √                                           √
+            n |δ(2)ni | = |g′ (αni ) − g ′ (β ni )| · | n △ni Y − β ni | · 1Ani c
+                                          √                                             √
+                                                                                    
+                            C
+                        ≤       · (1 + | n △i Y | + |β i | ) + GA, ǫ (ǫ ) · | n △ni Y − β ni |
+                                                    n   2p     n 2p               ′
+                            A
+                                                                                     √
+                                                           √                        | n △ni Y − β ni |2
+                                                                                                       
+                                   p                              n         n
+                          + CA · 1{d(β ni ,B)≤ǫ} · | n △i Y − β i | +                                     .
+                                                                                            ǫ′
+
+Exploiting here the inequalities (16) and (17) we obtain, for all A > 1 and 0 < 2ǫ′ < ǫ < 1 and
+all i, n ≥ 1, using Hölder’s inequality, the following estimate
+                                                               √
+                                                 GA, ǫ (ǫ′ ) Ap αǫ    Ap
+                                                                          
+                               n            1
+                       E[ |δ(2)i | ] ≤ C      +             +      + ′ 3/2
+                                           An       n          n    ǫ n
+
+implying for all n ≥ 1 and t ≥ 0 that
+                       [nt]
+                                                                            √      Ap
+                                                                                               
+                       X                                1
+                              E[ |δ(2)ni | ] ≤ Ct         + GA, ǫ (ǫ′ ) + Ap αǫ + ′ 1/2             .
+                                                        A                        ǫ n
+                        i=1
+
+
+Choosing in this estimate first A sufficiently big, then ǫ small (recall that limǫ→0 αǫ = 0 ) and
+finally ǫ′ small, exploiting that limǫ′ ↓0 GA, ǫ (ǫ′ ) = 0 for all A and ǫ, we may conclude that
+
+                                                     [nt]
+                                                     X
+                                              lim           E [ |δ(2)ni | ] = 0
+                                                n
+                                                     i=1
+
+and thus
+                                            [nt]     h              i
+                                                                      P
+                                            X
+                                                    E δ(2)ni | F i−1 → 0.
+                                                                     n
+                                             i=1
+
+   So what remains to be proved is the convergence
+                                            [nt]     h              i
+                                                                      P
+                                            X
+                                                    E δ(3)ni | F i−1 → 0.
+                                                                     n
+                                             i=1
+
+
+
+                                                               34
+As introduced in (31)
+                                                                     5
+                                    √                                X
+                                        n △ni Y − β ni =                   ξ(j)ni = ψ(1)ni + ψ(2)ni
+                                                                     j=1
+
+for all i, n ≥ 1 where
+                                                  ψ(1)ni = ξ(1)ni + ξ(3)ni + ξ(4)ni ,
+
+                                                       ψ(2)ni = ξ(2)ni + ξ(5)ni ,
+
+and as
+                                                                                     √
+                                            δ(3)ni = g′ (β ni ) · (ψ(1)ni + ψ(2)ni )/ n
+
+it suffices to prove
+                                                                                       
+                              [nt]
+                              X         h                                       i    √    P
+                                    E g′ (β ni ) · ψ(k)ni | F i−1                  / n  → 0,        k = 1, 2.
+                                                                           n
+                              i=1
+
+
+    The case k = 1 is handled by proving
+                                             [nt]
+                                  1 X
+                                 √    E[ |g′ (β ni ) · ξ(j)ni | ] → 0,                        j = 1, 3, 4.        (36)
+                                   n
+                                            i=1
+
+Using Jensen’s inequality it is easily seen that for j = 1, 3, 4
+                                                         v                         v
+                [nt]                                     u [nt]                    u [nt]
+            1   X                                        u 1 X                     uX
+           √         E[ |g′ (β ni ) · ξ(j)ni | ] ≤ C t · t      E[ g′ (β ni )2 ] · t      E[ (ξ(j)ni )2 ]
+             n                                             n
+                    i=1                                                         i=1                      i=1
+
+and so using (26)                                                        v
+                               [nt]                                      u [nt]
+                            1  X                                         uX
+                           √        E[ |g ′ (β ni ) · ξ(j)ni | ] ≤ C t · t      E[ (ξ(j)ni )2 ]
+                             n
+                                     i=1                                                      i=1
+
+since almost surely
+                                                      |g′ (β ni )| ≤ C (1 + |β ni |p )
+
+for all i, n ≥ 1. From here, (36) is an immediate consequence of Lemmas 1-5.
+
+    The remaining case k = 2 is different. The definition of ψ(2)ni implies, using basic stochastic
+                       √
+calculus, that ψ(2)ni / n, for all i, n ≥ 1, may be written as
+                                     Z i/n           n                                   o
+                                                         σ ′i−1      Wu − W i−1 + M (n, i)u dWu
+                                                            n                           n
+                                        (i−1)/n
+                                                  Z i/n                                
+                                        ′
+                              = σ i−1                               Wu − W i−1              dWu
+                                            n                                       n
+                                                    (i−1)/n
+                                     +△ni M (n, i) · △ni W
+                                       Z i/n              
+                                     +           Wu − W i−1 dM (n, i)u ,
+                                                                            n
+                                                (i−1)/n
+
+
+                                                                           35
+where (M (n, i)t ) is the martingale defined by M (n, i)t ≡ 0 for t ≤ (i − 1)/n and
+                                          Z t      Z      
+                                                              i−1
+                                                                       
+                           ∗
+           M (n, i)t = v i−1 Vt − V i−1 +                 φ         , x (µ − ν)(ds dx)
+                             n         n
+                                              (i−1)/n En        n
+
+otherwise. Thus for fixed i, n ≥ 1
+                                            h                           i √
+                                           E g′ (β ni ) · ψ(2)ni | F i−1 / n
+                                                                            n
+
+
+
+is a linear combination of the following three terms
+                       "                    Z i/n                       #
+                                                             
+                      E g′ (β ni ) · σ ′i−1        Wu − W i−1 dWu | F i−1 ,
+                                             n                                   n                        n
+                                                   (i−1)/n
+
+                                   h                                          i
+                                  E g′ (β ni ) · △ni M (n, i) · △ni W | F i−1
+                                                                                         n
+
+
+and                                                Z i/n
+                               E[ g (β ni ) ·
+                                       ′
+                                                                Wu dM (n, i)u | F i−1 ].
+                                                                                             n
+                                                    (i−1)/n
+
+But these three terms are all equal to 0 as seen by the following arguments.
+
+   The conditional distribution of
+                                                                   
+                                                 Wt − W i−1                   |F i−1
+                                                                n    t≥ i−1
+                                                                         n
+                                                                                     n
+
+
+
+is clearly not affected by a change of sign. Thus since g being assumed even and g ′ therefore
+odd we have              "                 Z i/n                                                      #
+                                                                  
+                       E g′ (β ni )                      Wu − W i−1 dWu | F i−1                           =0
+                                                                        n                        n
+                                            (i−1)/n
+
+implying the vanishing of the first term.
+                                         
+   Secondly, by assumption, Wt − W i−1                                  and (M (n, i)t )t≥ i−1 are independent given
+                                                        n   t≥ i−1
+                                                                n
+                                                                                                          n
+                                 0 the σ-field generated by
+F i−1 . Therefore, denoting by Fi,n
+   n
+
+                                            
+                                   Wt − W i−1 i−1                               and F i−1 ,
+                                                    n
+                                                            n
+                                                                ≤t≤i/n                       n
+
+
+
+the martingale property of (M (n, i)t ) ensures that
+
+                               E[ g ′ (β ni ) · △ni M (n, i) · △ni W | Fi,n
+                                                                         0
+                                                                            ]=0
+
+and                           "                  Z i/n                                       #
+                          E[      g (β ni ) ·
+                                   ′                                          0
+                                                            Wu dM (n, i)u | Fi,n                     = 0.
+                                                  (i−1)/n
+
+Using this the vanishing of
+                                   h                                          i
+                                  E g′ (β ni ) · △ni M (n, i) · △ni W | F i−1
+                                                                                         n
+
+
+
+                                                                36
+and                             "              Z i/n                              #
+                              E g′ (β ni ) ·              Wu dM (n, i)u | F i−1
+                                                                             n
+                                                (i−1)/n
+
+is easily obtained by successive conditioning.
+
+     The proof of (29) is hereby completed.
+
+
+
+References
+
+    Andersen, T. G. and T. Bollerslev (1997). Intraday periodicity and volatility persistence in
+       financial markets. Journal of Empirical Finance 4, 115–158.
+
+    Andersen, T. G. and T. Bollerslev (1998). Deutsche mark-dollar volatility: intraday activ-
+       ity patterns, macroeconomic announcements, and longer run dependencies. Journal of
+       Finance 53, 219–265.
+
+    Andersen, T. G., T. Bollerslev, and F. X. Diebold (2003). Some like it smooth, and some
+       like it rough: untangling continuous and jump components in measuring, modeling and
+       forecasting asset return volatility. Unpublished paper: Economics Dept, Duke University.
+
+    Andersen, T. G., T. Bollerslev, and F. X. Diebold (2005). Parametric and nonparametric mea-
+       surement of volatility. In Y. Aı̈t-Sahalia and L. P. Hansen (Eds.), Handbook of Financial
+       Econometrics. Amsterdam: North Holland. Forthcoming.
+
+    Andersen, T. G., T. Bollerslev, F. X. Diebold, and P. Labys (2001). The distribution of
+       exchange rate volatility. Journal of the American Statistical Association 96, 42–55. Cor-
+       rection published in 2003, volume 98, page 501.
+
+    Andersen, T. G., T. Bollerslev, F. X. Diebold, and P. Labys (2003). Modeling and forecasting
+       realized volatility. Econometrica 71, 579–625.
+
+    Bandi, F. M. and J. R. Russell (2003). Microstructure noise, realized volatility, and optimal
+       sampling. Unpublished paper, Graduate School of Business, University of Chicago.
+
+    Barndorff-Nielsen, O. E., S. E. Graversen, J. Jacod, M. Podolskij, and N. Shephard (2004). A
+       central limit theorem for realised power and bipower variations of continuous semimartin-
+       gales. Economics working paper 2004-W29, Nuffield College, Oxford.
+
+    Barndorff-Nielsen, O. E., P. R. Hansen, A. Lunde, and N. Shephard (2004). Regular and
+       modified kernel-based estimators of integrated variance: the case with independent noise.
+       Unpublished paper: Nuffield College, Oxford.
+
+
+
+                                                          37
+Barndorff-Nielsen, O. E. and N. Shephard (2002). Econometric analysis of realised volatility
+   and its use in estimating stochastic volatility models. Journal of the Royal Statistical
+   Society, Series B 64, 253–280.
+
+Barndorff-Nielsen, O. E. and N. Shephard (2003). Realised power variation and stochastic
+   volatility. Bernoulli 9, 243–265. Correction published in pages 1109–1111.
+
+Barndorff-Nielsen, O. E. and N. Shephard (2004a). Econometric analysis of realised covaria-
+   tion: high frequency covariance, regression and correlation in financial economics. Econo-
+   metrica 72, 885–925.
+
+Barndorff-Nielsen, O. E. and N. Shephard (2004b). Power and bipower variation with stochas-
+   tic volatility and jumps (with discussion). Journal of Financial Econometrics 2, 1–48.
+
+Barndorff-Nielsen, O. E. and N. Shephard (2005a). Econometrics of testing for jumps in finan-
+   cial economics using bipower variation. Journal of Financial Econometrics. Forthcoming.
+
+Barndorff-Nielsen, O. E. and N. Shephard (2005b). How accurate is the asymptotic approxima-
+   tion to the distribution of realised volatility? In D. W. K. Andrews, J. Powell, P. A. Ruud,
+   and J. H. Stock (Eds.), Identification and Inference for Econometric Models. A Festschrift
+   in Honour of T.J. Rothenberg. Cambridge: Cambridge University Press. Forthcoming.
+
+Barndorff-Nielsen, O. E., N. Shephard, and M. Winkel (2004). Limit theorems for multipower
+   variation in the presence of jumps in financial econometrics. Unpublished paper: Nuffield
+   College, Oxford.
+
+Calvet, L. and A. Fisher (2002). Multifractality in asset returns: theory and evidence. Review
+   of Economics and Statistics 84, 381–406.
+
+Corradi, V. and W. Distaso (2004). Specification tests for daily integrated volatility, in the
+   presence of possible jumps. Unpublished paper: Queen Mary College, London.
+
+Delattre, S. and J. Jacod (1997). A central limit theorem for normalized functions of the
+   increments of a diffusion process in the presence of round off errors. Bernoulli 3, 1–28.
+
+Doob, J. L. (1953). Stochastic Processes. New York: John Wiley and Sons.
+
+Forsberg, L. and E. Ghysels (2004). Why do absolute returns predict volatility so well. Un-
+   published paper: Economics Department, UNC, Chapel Hill.
+
+Ghysels, E., A. C. Harvey, and E. Renault (1996). Stochastic volatility. In C. R. Rao and G. S.
+   Maddala (Eds.), Statistical Methods in Finance, pp. 119–191. Amsterdam: North-Holland.
+
+Ghysels, E., P. Santa-Clara, and R. Valkanov (2004). Predicting volatility: getting the most
+   out of return data sampled at different frequencies. Unpublished paper: Department of
+
+                                             38
+   Economics, University of North Carolina.
+
+Gloter, A. and J. Jacod (2001a). Diffusions with measurement errors. I — local asymptotic
+   normality. ESAIM: Probability and Statistics 5, 225–242.
+
+Gloter, A. and J. Jacod (2001b). Diffusions with measurement errors. II — measurement
+   errors. ESAIM: Probability and Statistics 5, 243–260.
+
+Goncalves, S. and N. Meddahi (2004). Bootstrapping realized volatility. Unpublished paper,
+   CIRANO, Montreal.
+
+Hansen, P. R. and A. Lunde (2003). An optimal and unbiased measure of realized variance
+   based on intermittent high-frequency data. Unpublished paper, Department of Economics,
+   Stanford University.
+
+Huang, X. and G. Tauchen (2003). The relative contribution of jumps to total price variation.
+   Unpublished paper: Department of Economics, Duke University.
+
+Jacod, J. (1994). Limit of random measures associated with the increments of a Brownian
+   semimartingale. Preprint number 120, Laboratoire de Probabilitiés, Université Pierre et
+   Marie Curie, Paris.
+
+Jacod, J., A. Lejay, and D. Talay (2005). Testing the multiplicity of a diffusion. In preparation.
+
+Jacod, J. and P. Protter (1998). Asymptotic error distributions for the Euler method for
+   stochastic differential equations. Annals of Probability 26, 267–307.
+
+Jacod, J. and A. N. Shiryaev (2003). Limit Theorems for Stochastic Processes (2 ed.). Springer-
+   Verlag: Berlin.
+
+Karatzas, I. and S. E. Shreve (1991). Brownian Motion and Stochastic Calculus (2 ed.),
+   Volume 113 of Graduate Texts in Mathematics. Berlin: Springer–Verlag.
+
+Karatzas, I. and S. E. Shreve (1998). Methods of Mathematical Finance. New York: Springer–
+   Verlag.
+
+Maheswaran, S. and C. A. Sims (1993). Empirical implications of arbitrage-free asset markets.
+   In P. C. B. Phillips (Ed.), Models, Methods and Applications of Econometrics, pp. 301–316.
+   Basil Blackwell.
+
+Munroe, M. E. (1953). Introduction to Measure and Integration. Cambridge, MA: Addison-
+   Wesley Publishing Company, Inc.
+
+Mykland, P. and L. Zhang (2005). ANOVA for diffusions. Annals of Statistics 33. Forthcoming.
+
+Nielsen, M. O. and P. H. Frederiksen (2005). Finite sample accuracy of integrated volatility
+   estimators. Unpublished paper, Department of Economics, Cornell University.
+
+                                              39
+Parkinson, M. (1980). The extreme value method for estimating the variance of the rate of
+   return. Journal of Business 53, 61–66.
+
+Revuz, D. and M. Yor (1999). Continuous Martingales and Brownian motion (3 ed.). Heidel-
+   berg: Springer-Verlag.
+
+Schwert, G. W. (1990). Indexes of U.S. stock prices from 1802 to 1987. Journal of Business 63,
+   399–426.
+
+Shephard, N. (2005). Stochastic Volatility: Selected Readings. Oxford: Oxford University
+   Press. Forthcoming.
+
+Shiryaev, A. N. (1999). Essentials of Stochastic Finance: Facts, Models and Theory. Singa-
+   pore: World Scientific.
+
+Woerner, J. (2004). Power and multipower variation: inference for high frequency data. Un-
+   published paper.
+
+Zhang, L. (2004). Efficient estimation of stochastic volatility using noisy observations: a multi-
+   scale approach. Unpublished paper: Department of Statistics, Carnegie Mellon University.
+
+Zhang, L., P. Mykland, and Y. Aı̈t-Sahalia (2005). A tale of two time scales: determining
+   integrated volatility with noisy high-frequency data. Journal of the American Statistical
+   Association. Forthcoming.
+
+
+
+
+                                              40
+

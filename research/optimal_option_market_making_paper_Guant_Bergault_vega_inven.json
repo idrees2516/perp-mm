@@ -1,0 +1,56 @@
+[
+  {
+    "url": "https://www.researchgate.net",
+    "name": "Stochastic Volatility Modeling: Chapter 2 - Local Volatility",
+    "snippet": "In this chapter the local volatility model is surveyed as a market model for the underlying together with its associated vanilla options . First, relationships ... Read more",
+    "host_name": "www.researchgate.net",
+    "rank": 0,
+    "date": "",
+    "favicon": ""
+  },
+  {
+    "url": "https://arxiv.org",
+    "name": "High-frequency dynamics of the implied volatility surface",
+    "snippet": "by B Baldacci · 2020 — We show that our microscopic model can be used as a backtesting environment for trading and market - making strategies on options . At the ... Read more",
+    "host_name": "arxiv.org",
+    "rank": 1,
+    "date": "",
+    "favicon": ""
+  },
+  {
+    "url": "https://www.scribd.com",
+    "name": "Aydogan2022 Article OptimalLimitOrderBookTradingSt1",
+    "snippet": "Guéant , O. (2017). Optimal market making . Applied Mathematical Finance, 24(2), 112–154. Guéant , O., & Lehalle, C. A. (2015). General intensity shapes in ... Read more",
+    "host_name": "www.scribd.com",
+    "rank": 2,
+    "date": "",
+    "favicon": ""
+  },
+  {
+    "url": "https://www.alphaxiv.org",
+    "name": "알고리즘 기반 옵션 시장 조성",
+    "snippet": "본 논문에서는 단일 유동성 기초 자산에 대한 옵션 포트폴리오를 관리하는 시장 조성자의 문제를 다룹니다. 포트폴리오의 베가를 기준으로 한 근사를 사용하여, ...",
+    "host_name": "www.alphaxiv.org",
+    "rank": 3,
+    "date": "",
+    "favicon": ""
+  },
+  {
+    "url": "https://ideas.repec.org",
+    "name": "Bid, ask and transaction prices in a specialist market with",
+    "snippet": "\"Risk-Sensitive Option Market Making with Arbitrage-Free eSSVI ... \"Funding-Aware Optimal Market Making for Perpetual DEXs,\" Papers 2605.06405, arXiv.org. Read more",
+    "host_name": "ideas.repec.org",
+    "rank": 4,
+    "date": "",
+    "favicon": ""
+  },
+  {
+    "url": "https://papers.ssrn.com",
+    "name": "The Foreign Exchange Market*",
+    "snippet": "Bergault , O. Guéant , 2021. Market making by an FX dealer: tiers, pricing ladders and hedging rates for optimal risk control. Preprint arXiv:2112.02269 ...",
+    "host_name": "papers.ssrn.com",
+    "rank": 5,
+    "date": "",
+    "favicon": ""
+  }
+]

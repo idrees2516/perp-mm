@@ -1,0 +1,16 @@
+[package]
+name = "rl"
+description = "RL tuning for the market-making engine: PPO + GAE over a from-scratch MLP (policy + value), tuning spread/skew/size multipliers per market state with action clamping as the safety layer"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+engine = { path = "../engine" }
+micro = { path = "../micro" }
+xconn = { path = "../xconn" }
+laya = { path = "../laya" }
+ob = { path = "../ob" }

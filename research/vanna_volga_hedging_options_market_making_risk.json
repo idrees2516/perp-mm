@@ -1,0 +1,56 @@
+[
+  {
+    "url": "https://arxiv.org",
+    "name": "Curved Greeks: A Geometric Layer for Option P&L",
+    "snippet": "May 24, 2026 — Vanna – Volga smile targets, liquidity and execution-cost penalties, and book-level hedge netting are used as representative applications, ... Read more",
+    "host_name": "arxiv.org",
+    "rank": 0,
+    "date": "May 24, 2026",
+    "favicon": ""
+  },
+  {
+    "url": "https://ora.ox.ac.uk",
+    "name": "Vanna-Volga and Karasinski Risk Correction Methods",
+    "snippet": "by M Tao · 2009 — Using only one or two hedging vanillas will result in a substantial increase of error ; using only one hedging vanilla will make the VV method ...",
+    "host_name": "ora.ox.ac.uk",
+    "rank": 1,
+    "date": "",
+    "favicon": ""
+  },
+  {
+    "url": "https://www.researchgate.net",
+    "name": "Vanna-Volga Method for Normal Volatilities",
+    "snippet": "May 25, 2026 — Vanna-volga is a popular method for interpolation/extrapolation of volatility smiles . The technique is widely used in the FX markets context ... Read more",
+    "host_name": "www.researchgate.net",
+    "rank": 2,
+    "date": "May 25, 2026",
+    "favicon": ""
+  },
+  {
+    "url": "https://search.worldcat.org",
+    "name": "FX options and smile risk",
+    "snippet": "This book is a unique guide to running an FX options book from the market maker perspective. Striking a balance between mathematical rigour and market ... Read more",
+    "host_name": "search.worldcat.org",
+    "rank": 3,
+    "date": "",
+    "favicon": ""
+  },
+  {
+    "url": "https://oye.odwire.org",
+    "name": "OPTION VOLATILITY PRICING ADVANCED TRADING",
+    "snippet": "Sep 25, 2026 — Vanna hedging involves managing the sensitivity of an options position to changes in both the price of the underlying asset and volatility. Read more",
+    "host_name": "oye.odwire.org",
+    "rank": 4,
+    "date": "Sep 25, 2026",
+    "favicon": ""
+  },
+  {
+    "url": "https://www.slideshare.net",
+    "name": "On building FX Volatility surface - The Vanna Volga method",
+    "snippet": "May 29, 2017 — The method constructs a hedging portfolio. We find the market price of the volatility risk . In this way, VV method produces smile-consistent ...",
+    "host_name": "www.slideshare.net",
+    "rank": 5,
+    "date": "May 29, 2017",
+    "favicon": ""
+  }
+]

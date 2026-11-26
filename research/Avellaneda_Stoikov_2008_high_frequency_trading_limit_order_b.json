@@ -1,0 +1,56 @@
+[
+  {
+    "url": "https://quantmemo.com",
+    "name": "The Avellaneda-Stoikov Model, Explained | Quant Memo",
+    "snippet": "A vellaneda and Stoikov (2008) gave market-making its cleanest quantitative recipe. Avellaneda & Stoikov (2008), High-Frequency Trading in a Limit Order Book Ho ...",
+    "host_name": "quantmemo.com",
+    "rank": 0,
+    "date": "",
+    "favicon": ""
+  },
+  {
+    "url": "https://ui.adsabs.harvard.edu",
+    "name": "On Bellman equation in the limit order optimization",
+    "snippet": "by MI Balakaeva · 2025 · Cited by 1 — Abstract. An approximation method for construction of optimal strategies in the bid \\& ask limit order book in the high - frequency trading ( HFT ) is studied.",
+    "host_name": "ui.adsabs.harvard.edu",
+    "rank": 1,
+    "date": "",
+    "favicon": ""
+  },
+  {
+    "url": "https://www.academia.edu",
+    "name": "Optimal high-frequency trading with limit and market orders",
+    "snippet": "Avellaneda M. and S. Stoikov ( 2008 ): \" High frequency trading in a limit order book \", Quanti- tative Finance, 8(3), 217- ...",
+    "host_name": "www.academia.edu",
+    "rank": 2,
+    "date": "",
+    "favicon": ""
+  },
+  {
+    "url": "https://www.alphaxiv.org",
+    "name": "Understanding the worst-kept secret of high-frequency",
+    "snippet": "Avellaneda , Marco and Sasha Stoikov ( 2008 ). “ High - frequency trading in a limit order book ”. In: Quantitative Finance 8.3, pp. 217–224. Simulating and analyzing ...",
+    "host_name": "www.alphaxiv.org",
+    "rank": 3,
+    "date": "",
+    "favicon": ""
+  },
+  {
+    "url": "https://theses.hal.science",
+    "name": "Untitled",
+    "snippet": "Avellaneda and S. Stoikov , High - frequency trading in a limit order book , Quantitative Finance, vol.8, issue.3, pp.217-224, 2008 . inventory constraints and ...",
+    "host_name": "theses.hal.science",
+    "rank": 4,
+    "date": "",
+    "favicon": ""
+  },
+  {
+    "url": "https://arxiv.org",
+    "name": "On Optimal Pricing Model for Multiple Dealers in a",
+    "snippet": "Dec 30, 2015 — Avellaneda and Stoikov ( 2008 ) tested the performance of their “ inventory ... high frequency trading with limit and market orders , working paper.",
+    "host_name": "arxiv.org",
+    "rank": 5,
+    "date": "Dec 30, 2015",
+    "favicon": ""
+  }
+]

@@ -1,0 +1,34 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<feed xmlns:opensearch="http://a9.com/-/spec/opensearch/1.1/" xmlns:arxiv="http://arxiv.org/schemas/atom" xmlns="http://www.w3.org/2005/Atom">
+  <id>https://arxiv.org/api/78NFmv8WYBz6gDD7s9uwzpva2ZA</id>
+  <title>arXiv Query: search_query=all:"Estimation of bid-ask spreads in the presence of serial dependence"&amp;id_list=&amp;start=0&amp;max_results=5</title>
+  <updated>2026-10-03T07:27:48Z</updated>
+  <link href="https://arxiv.org/api/query?search_query=all:%22Estimation+of+bid-ask+spreads+in+the+presence+of+serial+dependence%22&amp;start=0&amp;max_results=5&amp;id_list=" type="application/atom+xml"/>
+  <opensearch:itemsPerPage>5</opensearch:itemsPerPage>
+  <opensearch:totalResults>1</opensearch:totalResults>
+  <opensearch:startIndex>0</opensearch:startIndex>
+  <entry>
+    <id>http://arxiv.org/abs/2407.17401v3</id>
+    <title>Estimation of bid-ask spreads in the presence of serial dependence</title>
+    <updated>2025-01-06T11:14:28Z</updated>
+    <link href="https://arxiv.org/abs/2407.17401v3" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2407.17401v3" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Starting from a basic model in which the dynamic of the transaction prices is a geometric Brownian motion disrupted by a microstructure white noise, corresponding to the random alternation of bids and asks, we propose moment-based estimators along with their statistical properties. We then make the model more realistic by considering serial dependence: we assume a geometric fractional Brownian motion for the price, then an Ornstein-Uhlenbeck process for the microstructure noise. In these two cases of serial dependence, we propose again consistent and asymptotically normal estimators. All our estimators are compared on simulated data with existing approaches, such as Roll, Corwin-Schultz, Abdi-Ranaldo, or Ardia-Guidotti-Kroencke estimators.</summary>
+    <category term="q-fin.ST" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="q-fin.MF" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="q-fin.TR" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="stat.AP" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="stat.ME" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2024-07-24T16:26:20Z</published>
+    <arxiv:primary_category term="q-fin.ST"/>
+    <author>
+      <name>Xavier Brouty</name>
+    </author>
+    <author>
+      <name>Matthieu Garcin</name>
+    </author>
+    <author>
+      <name>Hugo Roccaro</name>
+    </author>
+  </entry>
+</feed>

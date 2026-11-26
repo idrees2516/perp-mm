@@ -1,0 +1,13 @@
+[package]
+name = "prod"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+engine = { path = "../engine" }
+xconn = { path = "../xconn" }
+
+[lints]
+workspace = true

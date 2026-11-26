@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=Noto+Serif+SC:wght@400;700;900&family=Inter:wght@300;400;500&family=Noto+Sans+SC:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    @page { size: 794px 1123px; margin: 0; }
+    :root {
+      --c-bg: #0a1628;
+      --c-accent: #4da8da;
+      --c-text: #e8f0f8;
+      --c-muted: #7a9bb8;
+      --c-glow: #2d7ab3;
+    }
+    html, body { margin: 0; padding: 0; width: 794px; height: 1123px; background: var(--c-bg); color: var(--c-text); font-family: 'Inter', 'Noto Sans SC', sans-serif; }
+    @media screen {
+      html { height: auto; display: flex; justify-content: center; min-height: 100vh; background: var(--c-bg); }
+      body { transform-origin: top center; scale: min(1, calc(100vw / 794), calc(100vh / 1123)); margin: 0 auto; box-shadow: 0 0 60px rgba(0,0,0,0.4); }
+    }
+    .cover { width: 794px; height: 1123px; position: relative; box-sizing: border-box; border: none; outline: none; box-shadow: none; }
+    /* Layer 1 - background glow (clipped) */
+    .bg-layer { position: absolute; inset: 0; overflow: hidden; z-index: 1; }
+    .glow-a { position: absolute; left: -120px; top: -80px; width: 520px; height: 520px;
+              background: radial-gradient(circle, rgba(45,122,179,0.16) 0%, rgba(45,122,179,0) 70%); }
+    .glow-b { position: absolute; right: -140px; bottom: -100px; width: 620px; height: 620px;
+              background: radial-gradient(circle, rgba(45,122,179,0.13) 0%, rgba(45,122,179,0) 70%); }
+    /* Layer 2 - structure frame */
+    .frame { position: absolute; left: 60px; right: 60px; top: 80px; bottom: 80px;
+             border: 2px solid var(--c-accent); z-index: 2; }
+    /* Layer 3 - content */
+    .content { position: absolute; inset: 0; z-index: 3; }
+    .kicker { position: absolute; left: 90px; top: 135px; font-size: 11pt; color: var(--c-accent);
+              letter-spacing: 5px; text-transform: uppercase; font-weight: 300; }
+    .title { position: absolute; left: 90px; top: 236px; font-size: 42pt; font-weight: 900;
+             line-height: 1.15; font-family: 'Playfair Display', 'Noto Serif SC', serif;
+             color: var(--c-text); max-width: 600px;
+             text-shadow: 0 0 24px rgba(77,168,218,0.25); }
+    .summary { position: absolute; left: 90px; top: 505px; font-size: 15px; line-height: 1.7;
+               color: var(--c-muted); max-width: 520px; }
+    .org { position: absolute; left: 90px; top: 719px; font-size: 18pt; color: var(--c-text); font-weight: 500; }
+    .org-sub { position: absolute; left: 90px; top: 762px; font-size: 11pt; color: var(--c-muted); font-weight: 300; }
+    .date { position: absolute; left: 90px; top: 968px; font-size: 10pt; color: var(--c-muted);
+            letter-spacing: 3px; text-transform: uppercase; }
+  </style>
+</head>
+<body>
+  <div class="cover">
+    <div class="bg-layer">
+      <div class="glow-a"></div>
+      <div class="glow-b"></div>
+    </div>
+    <div class="frame"></div>
+    <div class="content">
+      <div class="kicker">Perp-MM &middot; RL Market-Making System &middot; v0.7</div>
+      <div class="title">Production<br>Readiness &amp; the<br>Path to Profitability</div>
+      <div class="summary">An engineering and trading report built on a fresh 39.5-minute live sweep:
+        46 tapes across Gate, Kraken, Bitget, OKX, Coinbase and Deribit, a full RL regrade at the
+        1.5 bps desk fee, and a six-tier maker-fee sensitivity study from the desk rate down to
+        rebate pricing. Includes the honest profitability diagnosis, the quantified levers, and the
+        phased plan from research system to production desk.</div>
+      <div class="org">Quant Desk Engineering</div>
+      <div class="org-sub">Fee-tier study &middot; ladder geometry &middot; gate verdicts &middot; rollout plan</div>
+      <div class="date">24 November 2026 &middot; 46 live tapes &middot; 6 fee tiers &middot; 43 graded pairs</div>
+    </div>
+  </div>
+</body>
+</html>

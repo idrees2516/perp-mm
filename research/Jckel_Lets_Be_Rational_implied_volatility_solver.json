@@ -1,0 +1,56 @@
+[
+  {
+    "url": "https://raeidsaqur.github.io",
+    "name": "fast-vollib",
+    "snippet": "Machine-precision IV — Jäckel \"Let's Be Rational\" solver ( jackel/ ) with Householder(3)×3; max relative error ~10⁻¹⁴; GPU-fused Jäckel — single-pass Triton ... Read more",
+    "host_name": "raeidsaqur.github.io",
+    "rank": 0,
+    "date": "",
+    "favicon": ""
+  },
+  {
+    "url": "https://www.researchgate.net",
+    "name": "A Fast Implied Volatility Library for Python with PyTorch",
+    "snippet": "Aug 5, 2026 — ... Jäckel's \"Let's Be Rational\" (LBR) algorithm with NumPy/Numba, torch.compile, JAX, and Triton single-pass GPU kernels for batched option chains. Read more",
+    "host_name": "www.researchgate.net",
+    "rank": 1,
+    "date": "Aug 5, 2026",
+    "favicon": ""
+  },
+  {
+    "url": "https://www.scribd.com",
+    "name": "Implied Volatility Calculation Challenges | PDF",
+    "snippet": "The document discusses the challenges of calculating implied volatility from option prices using the Black-Scholes model. Specifically: 1) Implied ... Read more",
+    "host_name": "www.scribd.com",
+    "rank": 2,
+    "date": "",
+    "favicon": ""
+  },
+  {
+    "url": "https://quant.stackexchange.com",
+    "name": "implied volatility - Heston Model numerical instabilities",
+    "snippet": "Aug 5, 2024 — I hope that all is well, I am working on creating a neural network to compute the implied volatilities of options using the Heston Model. However, I am ...",
+    "host_name": "quant.stackexchange.com",
+    "rank": 3,
+    "date": "Aug 5, 2024",
+    "favicon": ""
+  },
+  {
+    "url": "https://masonblog.com",
+    "name": "A (sort of) novel root-finding algorithm applied to options",
+    "snippet": "Dec 9, 2025 — This creates an inverse problem: given the market price, solve backwards to find the implied volatility . Why does this matter? For market making ... Read more",
+    "host_name": "masonblog.com",
+    "rank": 4,
+    "date": "Dec 9, 2025",
+    "favicon": ""
+  },
+  {
+    "url": "https://arxiv.org",
+    "name": "ward nonlinear PDEs for implied volatility",
+    "snippet": "by P Carr · 2019 · Cited by 5 — We derive a backward and forward nonlinear PDEs that govern the implied volatil- ity of a contingent claim whenever the latter is ... Read more",
+    "host_name": "arxiv.org",
+    "rank": 5,
+    "date": "",
+    "favicon": ""
+  }
+]

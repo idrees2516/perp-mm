@@ -1,0 +1,37 @@
+[
+ {
+  "baseAsset": "XAG",
+  "quoteAsset": "USDT",
+  "underlying": "XAGUSDT",
+  "settleAsset": "USDT",
+  "nakedSell": false
+ },
+ {
+  "baseAsset": "BTC",
+  "quoteAsset": "USDT",
+  "underlying": "BTCUSDT",
+  "settleAsset": "USDT",
+  "nakedSell": true
+ },
+ {
+  "baseAsset": "CL",
+  "quoteAsset": "USDT",
+  "underlying": "CLUSDT",
+  "settleAsset": "USDT",
+  "nakedSell": false
+ },
+ {
+  "baseAsset": "ETH",
+  "quoteAsset": "USDT",
+  "underlying": "ETHUSDT",
+  "settleAsset": "USDT",
+  "nakedSell": true
+ },
+ {
+  "baseAsset": "BZ",
+  "quoteAsset": "USDT",
+  "underlying": "BZUSDT",
+  "settleAsset": "USDT",
+  "nakedSell": false
+ }
+]

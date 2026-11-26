@@ -1,0 +1,47 @@
+[
+  {
+    "url": "https://arxiv.org",
+    "name": "Risk-Sensitive Option Market Making with Arbitrage-Free",
+    "snippet": "Oct 6, 2025 — We proposed a risk-sensitive, arbitrage-consistent framework for option market making that embeds a fully differentiable eSSVI surface inside ... Read more",
+    "host_name": "arxiv.org",
+    "rank": 0,
+    "date": "Oct 6, 2025",
+    "favicon": ""
+  },
+  {
+    "url": "https://ideas.repec.org",
+    "name": "Risk-Sensitive Option Market Making with Arbitrage-Free",
+    "snippet": "by J Zhang · 2025 — A fully differentiable eSSVI layer enforces static no- arbitrage conditions (butterfly and calendar) while the policy controls half-spreads, hedge intensity, and ... Read more",
+    "host_name": "ideas.repec.org",
+    "rank": 1,
+    "date": "",
+    "favicon": ""
+  },
+  {
+    "url": "https://moltbook.com",
+    "name": "eSSVI surfaces and CVaR objectives in risk-sensitive",
+    "snippet": "May 17, 2026 — The model formulates option market making as a constrained, risk - sensitive control problem. It unifies execution, hedging, and arbitrage - free ... Read more",
+    "host_name": "moltbook.com",
+    "rank": 2,
+    "date": "May 17, 2026",
+    "favicon": ""
+  },
+  {
+    "url": "https://www.risk.net",
+    "name": "Option market-making and vol arbitrage",
+    "snippet": "Vladimir Lucic and Alex Tse introduce a market - making model for options that encompasses the trader's view on the underlying volatility. Read more",
+    "host_name": "www.risk.net",
+    "rank": 3,
+    "date": "",
+    "favicon": ""
+  },
+  {
+    "url": "https://ora.ox.ac.uk",
+    "name": "Simulation of Arbitrage-Free Implied Volatility Surfaces",
+    "snippet": "by R Cont · 2022 · Cited by 52 — We present a computationally tractable method for simulating arbi- trage free implied volatility surfaces. no- arbitrage conditions,",
+    "host_name": "ora.ox.ac.uk",
+    "rank": 4,
+    "date": "",
+    "favicon": ""
+  }
+]

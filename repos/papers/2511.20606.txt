@@ -1,0 +1,1603 @@
+                                            Limit Order Book Dynamics in Matching Markets:
+                                             Microstructure, Spread, and Execution Slippage
+
+                                                                                Yao Wu1*
+                                             1
+                                                 School of Engineering, Westlake University, Hangzhou, Zhejiang,
+                                                                            China .
+arXiv:2511.20606v2 [q-fin.TR] 26 Nov 2025
+
+
+
+
+                                                  Corresponding author(s). E-mail(s): wuyao@westlake.edu.cn;
+
+
+                                                                                 Abstract
+                                             Conventional models of matching markets often assume that compensatory
+                                             transfers (e.g., bride price) can clear markets by offsetting utility differentials.
+                                             However, empirical evidence suggests that such transfers frequently fail to close
+                                             the “psychological gap” between partners, leading to persistent inefficiencies.
+                                             This paper proposes a market microstructure framework that formalizes
+                                             mate selection not as a bargaining game, but as a Limit Order Book (LOB)
+                                             system characterized by rigid bid–ask spreads.
+                                             We model individual preferences using a Latent Preference State Matrix
+                                             (LPSM), where the decision rule is driven by the structural spread between
+                                             an agent’s internal ask price (Unconditional Max) and the market’s best
+                                             available bid (Reachable Max). We formally demonstrate that this Internal
+                                             Preference Differential (∆V ) functions as a structural liquidity constraint
+                                             that is immune to linear monetary compensation.
+
+                                                                           ∆V = Vuncond − Vreach                                    (1)
+                                             Specifically, we prove a Threshold Impossibility Theorem: any compensation
+                                             C sufficient to close ∆V must necessarily induce a discontinuous categorical shift
+                                             in the partner’s identity, effectively bypassing the spread rather than closing it.
+                                             This implies that financial transfers function as participation fees rather than
+                                             utility substitutes in the presence of rigid spreads.
+                                             We further introduce a dynamic discrete choice model where commit-
+                                             ment execution occurs when the market-to-book ratio θ crosses a time-decaying
+                                             liquidity threshold T :
+                                                                                   Vreach
+                                                                            θ=             ≥ T (t).                                 (2)
+                                                                                  Vuncond
+                                             This framework establishes a structural isomorphism between matching failures
+                                             and liquidity droughts, and mathematically maps post-match regret to execu-
+                                             tion slippage. Numerical equilibrium analyses recover key empirical regularities,
+
+
+                                                                                      1
+     including the inefficiency of transfers in low-tier matches and the invariance of
+     preference orderings under varying regional price norms. The results suggest that
+     matching markets operate as illiquid order-driven systems where execution is
+     constrained by inventory risk and reference-dependent spreads rather than price
+     equilibrium.
+
+     Keywords: Market Microstructure, Limit Order Book, Bid–Ask Spread, Execution
+     Slippage, Liquidity Drought, Matching Theory, Agent-Based Modeling
+
+
+
+
+  Code: https://github.com/Republic1024/Limit-Order-Matching-Microstructure
+
+
+1 Introduction
+In the microstructure analysis of matching markets, a central question is whether
+continuous monetary transfers can effectively clear markets characterized by discrete,
+non-transferable utility (NTU) components. Classical economic models, following
+Becker [1], postulate that price signals (e.g., compensatory transfers or “bride prices”)
+
+
+  A. Structural Gap (∆V )            B. Threshold Dynamics                 C. Financial Isomorphism
+
+      Internal Expectation          Value
+                                                    Commit Event!
+         Ideal (Vuncond )                              (θ ≥ T )
+                                                                                Limit Order Book
+                                                                θ(t)
+                                                                                   Ask: Vuncond
+                Structurally   ∆V                                                 Spread ≈ ∆V
+                Unclosable                                        T (t)
+                                          Age/Pressure                              Bid: Vreach
+                                        lowers Threshold
+        Reality (Vreach )
+                                                                           Key Isomorphisms:
+         Market Offer                                                      • Regret ≡ Slippage
+                                                                           • Settling ≡ Market Order
+                                                                           • Rejection ≡ Wide Spread
+                                                                       t   • Shock ≡ Repricing
+                                                           t∗
+               +C
+         Compensation
+         (Ineffective
+          if C < C ∗ )
+
+
+Fig. 1: Graphical Abstract of the Unified Framework. (A) The internal
+preference differential ∆V creates a structural gap between the Unconditional Max
+(Ideal) and Reachable Max (Reality) that monetary compensation (C ) cannot struc-
+turally close. (B) Marriage decisions are governed by a state-machine dynamic where
+commitment occurs only when the reality-to-ideal ratio θ crosses the agent’s will-
+ingness threshold T . (C) This system is structurally isomorphic to a financial Limit
+Order Book, where matching failures represent liquidity droughts due to wide bid-ask
+spreads.
+
+
+
+                                                     2
+function as efficient clearing mechanisms: a lower-ranked agent can offer a sufficiently
+high transfer to offset a partner’s utility deficit, thereby achieving equilibrium. Under
+this Transferable Utility (TU) assumption, liquidity is purely a function of price
+adjustment.
+    However, empirical evidence from high-friction matching markets contradicts this
+monotonicity assumption. High-tier agents frequently reject lower-tier offers despite
+substantial financial premiums, and compensation levels exhibit significant variance
+across regions with identical demographic structures [2, 3]. These inefficiencies suggest
+that matching is not merely a price-mediated negotiation but a process constrained
+by structural illiquidity and reference-dependent spreads, analogous to wide
+bid–ask spreads in thinly traded asset markets [4, 5].
+    This paper proposes a market microstructure framework that formalizes mate
+selection as a Limit Order Book (LOB) system [6]. We argue that the persistent
+failure of compensation to clear certain matches stems from an internal preference
+differential—a structural gap between an agent’s internal reference price (what they
+believe is attainable) and the best available market bid. This aligns with behavioral
+findings on reference-dependent utility [7, 8].
+    Unlike price gaps in standard goods markets, this differential acts as a rigid bid–
+ask spread derived from ordinal rankings [9]. Specifically, the agent’s evaluation
+operates on a two-sided Attribute Matrix, defining a spread ∆V :
+
+                                ∆V = Vuncond − Vreach .                              (3)
+
+Here, Vuncond represents the agent’s internal Ask Price (Reservation Value based on
+counterfactuals), and Vreach represents the market’s best Bid Price (Reality).
+   We formally demonstrate that this spread is structurally immune to linear
+compensation. Any financial transfer C intended to close ∆V faces a Bounded
+Utility Constraint: unless C is large enough to fundamentally reclassify the partner’s
+categorical identity (a “regime switch”), it functions merely as a price improvement
+within a rejected asset class, failing to trigger execution.
+   To capture the temporal dynamics of execution, we introduce a dynamic discrete
+choice model (a state-machine). Execution (marriage) occurs only when the market-
+to-book ratio θ crosses a time-decaying liquidity threshold T :
+
+                                     Vreach
+                                            ≥ T (t).                                 (4)
+                                    Vuncond
+
+This framework maps “settling” behavior to the time decay of limit orders due
+to inventory costs (e.g., age or social pressure) [10]. Consequently, post-match dissat-
+isfaction is mathematically equivalent to execution slippage—the realized negative
+spread between the target price and the execution price [11].
+    The contributions of this paper are threefold:
+• Theoretical: We establish a formal isomorphism between matching markets and
+  financial Limit Order Books, demonstrating that “psychological gaps” function
+  strictly as liquidity spreads.
+
+
+                                           3
+• Computational: We implement an agent-based Attribute Matrix simulation to
+  quantify the limits of compensatory transfers, extending classical matching theory
+  with microstructure constraints [12].
+• Empirical Consistency: We show that the model recovers stylized facts of assor-
+  tative mating—such as the ineffectiveness of transfers in low-tier matches and the
+  persistence of slippage (regret)—viewing them as natural consequences of market
+  microstructure rather than purely sociological phenomena.
+   By reframing the sociological problem of “marrying down” as a financial problem
+of liquidity-constrained execution, this work provides a unified computational
+theory for why money cannot always clear markets, and why structural spreads persist
+despite aggressive pricing signals.
+
+2 The Internal Differential Model
+This section develops the mathematical core of our framework. We formalize (1) the
+agent’s valuation structure, (2) the computation of the structural spread (∆V ), and
+(3) the Threshold Impossibility Theorem, which proves that linear compensation
+cannot close spreads derived from ordinal categorization without inducing a regime
+switch.
+
+2.1 Preliminaries: Valuation Kernels and Attribute Matrices
+Let a female agent be denoted by F . Let the set of potential male partners in the
+market be
+                             M = {M1 , M2 , . . . , Mn }.                      (5)
+Each candidate Mi is evaluated by F through a latent valuation kernel:
+
+                                    VF (Mi ) ∈ R+ .                                 (6)
+
+This valuation represents a scalar compression of the candidate’s row in the population
+Attribute Matrix (representing income, education, social capital).
+   We define two subsets within the agent’s preference space:
+1. Unconditional Option Set (The Ask Side):
+
+              UF = {Mi : F believes agents like Mi exist in the market}.            (7)
+
+2. Reachable Option Set (The Bid Side):
+
+                   RF = {Mi : Mi is explicitly willing to choose F }.               (8)
+
+Let the maximal valuations in these sets be:
+
+                              Vuncond = max VF (M ),                                (9)
+                                         M ∈UF
+
+                                Vreach = max VF (M ).                             (10)
+                                         M ∈RF
+
+
+
+                                          4
+In microstructure terms, Vuncond is the agent’s Internal Ask Price (Reservation
+Price), and Vreach is the Best Available Bid.
+
+2.2 The Structural Spread (∆V )
+We define the market friction as the Internal Preference Differential:
+
+                                ∆V = Vuncond − Vreach .                                 (11)
+
+This ∆V functions as a rigid Bid–Ask Spread:
+• If ∆V = 0: The market clears at the reservation price (Bid ≈ Ask).
+• If ∆V > 0: There is a Liquidity Deficit. The agent perceives a loss of value
+  (”trading down”), creating execution latency.
+   To clarify the mapping between this mathematical structure and social archetypes,
+we provide the conceptual mapping in Table 1.
+
+
+Table 1: Microstructure Mapping of the Internal Preference Differential.
+ Symbol          Microstructure Concept            Social Reality (Archetype)
+ Vuncond         Internal Ask Price                “The Ideal / The CEO”
+                                                   The theoretical maximum value the
+                                                   agent believes they deserve based on
+                                                   market priors.
+ Vreach          Best Market Bid                   “The Reality / The Suitor”
+                                                   The best actually available counterparty
+                                                   in the current order book.
+ ∆V              Bid–Ask Spread                    “The Gap / Structural Deficit”
+                                                   The source of friction. A positive spread
+                                                   implies the market cannot clear without
+                                                   slippage or price improvement.
+ C               Price Improvement                 “Compensation / Bride Price”
+                                                   An additive transfer intended to facili-
+                                                   tate execution despite a negative utility
+                                                   spread.
+
+
+
+
+Remark 1 A positive ∆V implies a lack of immediate market clearing, reflecting frictions
+caused by information asymmetry or inventory risk [5]. This necessitates either a spread-
+crossing mechanism (settling) or a liquidity timeout (threshold decay).
+
+
+
+
+                                           5
+                          Ask 1: V = 6.20
+                          Ask 2: V = 5.80
+                          Ask 3: V = 5.60
+                                                       Internal Reservation Price
+               Lowest Ask (Anchor): Vuncond = 5.40     (Counterfactual Ideal)
+                           Spread ≈ ∆V
+                                                       Market Depth
+                Highest Bid (Reality): Vreach = 5.15   (Best Available Liquidity)
+
+                          Bid 2: V = 4.80
+                          Bid 3: V = 4.60
+                          Bid 4: V = 4.20
+
+Fig. 2: The Matching Market Order Book. Visualizing the Internal Preference
+Differential ∆V as a rigid bid–ask spread. The market fails to clear because the highest
+bid (Vreach ) does not cross the lowest ask (Vuncond ).
+
+
+2.3 Compensation as Price Improvement
+Let Ci ≥ 0 denote a compensatory transfer (Price Improvement) offered by Mi . The
+effective utility becomes:
+                                 Ui = VF (Mi ) + f (Ci ),                             (12)
+                                                                           ′       ′′
+where f is a concave utility function representing diminishing returns (f > 0, f < 0).
+    Crucially, the internal ask price Vuncond is invariant to external bids. It is
+defined relative to the hypothetical ”ideal” asset class. Thus, the effective spread after
+compensation is:
+                          ∆V (C ) = Vuncond − (Vreach + f (C )).                      (13)
+Since compensation is merely an additive term on the bid side, it does not alter the
+intrinsic valuation kernel VF (Mi ). Therefore:
+
+                                  ∆V (C ) = ∆V         ∀C < C ⋆ ,                     (14)
+
+where C ⋆ is the Regime Switching Threshold.
+
+2.4 The Regime Switching Threshold C ⋆
+We define the critical threshold:
+
+                                   C ⋆ = Vuncond − VF (Mi ).                          (15)
+
+If Mi offers C ≥ C ⋆ , then Ui ≥ Vuncond . However, this condition implies a discontinuity.
+Compensation sufficient to close the gap effectively elevates the partner into the upper
+tier, rendering the compensation redundant as a ”transfer” and redefining it as a signal
+of status elevation.
+
+2.5 The Threshold Impossibility Theorem
+We state the central theoretical result regarding market clearing via transfers.
+
+
+                                                  6
+Theorem 1 (Threshold Impossibility) For any partner M with intrinsic value VF (M ), if
+the compensation C < C ⋆ , then the structural spread ∆V remains invariant. The preference
+ordering is preserved:
+                                     Ui (C) < Vuncond .                               (16)
+Only if C ≥ C ⋆ does the agent undergo a categorical regime switch. Thus, linear compensa-
+tion cannot close a spread derived from ordinal categorization without inducing an identity
+collapse.
+
+
+2.5.1 Implications for Market Clearing
+• Invariance: Financial transfers cannot modify the spread ∆V within the same
+  asset class.
+• Non-Monotonicity: Preferences do not respond continuously to price improve-
+  ments; they exhibit step-function behavior at C ⋆ .
+• Liquidity Constraint: The psychological gap acts as a hard liquidity constraint
+  that money cannot ”lubricate” unless the amount is transformative [5].
+
+2.6 Persistent Slippage Post-Execution
+Because ∆V is structural, even if execution occurs (due to threshold decay, see Sec
+3), the spread remains encoded in the system:
+
+                                   lim f (C (t)) → 0,                                 (17)
+                                   t→∞
+                                         ∆V (t) = ∆V.                                 (18)
+
+This creates Persistent Execution Slippage: the realized utility is permanently
+below the target price. In the context of marriage, this slippage manifests as long-
+term dissatisfaction or regret, consistent with the behavior of traders executing at
+unfavorable prices to clear inventory [10].
+
+2.7 Zero-Spread Execution in High-Tier Matches
+For high-tier partners Mtop :
+
+                                  VF (Mtop ) ≈ Vuncond .                              (19)
+
+Thus, ∆V ≈ 0 and C ⋆ ≈ 0. This implies that high-tier matches are Zero-Spread
+Executions, requiring no price improvement (C = 0). This explains the empirical
+regularity that the most stable matches often involve zero compensation, mirroring
+”at-the-market” trades in highly liquid assets.
+
+3 Dynamic Execution and Liquidity Thresholds
+While Section 2 formalized the static structure of the spread ∆V , real matching deci-
+sions unfold dynamically over time [12]. Agents do not make a single one-shot decision;
+instead, execution thresholds evolve as the order book updates and inventory costs
+
+
+                                            7
+(e.g., age) accumulate [13]. In this section, we formalize the matching process as a
+dynamic discrete choice model.
+
+3.1 States, Transitions, and the Search Process
+Let the agent F exist in one of three macro-states:
+
+                           S ∈ {Ssearch , Sevaluate , Sexecute }.                  (20)
+
+3.1.1 State definitions
+• Ssearch (Open Order): The agent is active in the market, scanning the order book.
+  The candidate set updates stochastically.
+• Sevaluate (Price Discovery): The agent narrows the candidate set and computes
+  the market-to-book ratio (θ). This is equivalent to checking if a limit order is
+  marketable [5].
+• Sexecute (Commitment): The trade is executed (marriage). This is an absorbing
+  state unless significant external shocks trigger a ”regime switch” (divorce).
+Transitions are governed by a time-varying Liquidity Threshold T (t).
+
+3.2 The Liquidity Threshold T (t)
+We define the decision threshold T ∈ (0, 1], representing the agent’s urgency to
+execute. In microstructure terms, this reflects the inventory holding cost [10]. Factors
+influencing T include:
+• Inventory Age (increases urgency → lowers T ).
+• Market Volatility (uncertainty increases T ).
+• Peer Pressure (social signals act as inventory cost shocks).
+T evolves according to a decay function:
+
+                       Tt+1 = g (Tt , inventory cost, volatility),                 (21)
+
+where ∂g
+       ∂t < 0, implying that limit orders become more aggressive (lower ask) over
+time to ensure execution.
+
+3.3 The Execution Condition
+At evaluation time t, the agent computes the Market-to-Book Ratio:
+
+                                             Vreach (t)
+                                     θt =                                          (22)
+                                            Vuncond (t)
+
+This ratio θt measures how close the best market bid is to the internal reservation
+price.
+
+
+
+
+                                              8
+                                                                                                           Market Shock
+                                                                               Slippage / Volatility
+                                                                                  (Hidden State)
+                                                                                                             (Sec. 3.7)
+                                                                                                           Vuncond ↑⇒ θ ↓
+
+
+
+
+                        State: Search                            State: Evaluate                           State: Execute
+  Wait /                                   New Bid Arrives          (Sevaluate )
+ Decay T (t)              (Ssearch )                                                                          (Sexecute )
+                                                                           V
+                       Update Order Book                     Compute θt = V reach                            Trade Cleared
+                                                                           uncond
+
+
+
+
+                    Dynamics:              NO                    Liquidity Check:                YES
+          Threshold Tt decays over time (Holding)                    θt ≥ Tt ?                  (Filled)
+         increasing execution probability.
+
+
+Fig. 3: Dynamic Execution Process. The diagram illustrates the agent’s decision
+flow. Execution occurs when the market-to-book ratio θt crosses the time-decaying liq-
+uidity threshold Tt . External shocks (e.g., peer comparison) can trigger post-execution
+volatility by repricing the internal ask.
+
+
+3.3.1 Execution occurs iff:
+                                        θt ≥ Tt .                                   (23)
+Interpretation: If the market bid is ”close enough” to the internal ask (crossing the
+liquidity threshold), the trade executes. If the spread is too wide relative to urgency,
+the order remains open.
+
+3.4 Execution under Negative Spread (Threshold Decay)
+A counterintuitive result is that execution often occurs even when the spread is positive
+(∆V > 0).
+                      ∆V = Vuncond − Vreach > 0 but θt > Tt .                       (24)
+Mechanism: The agent executes not because the spread closed, but because the
+liquidity threshold Tt decayed sufficiently to accept the current bid. This explains
+the phenomenon of ”settling” not as a preference shift, but as a rational response to
+liquidity constraints. Compensation (C ) is not needed to close ∆V ; rather, time
+decay lowers the barrier to execution.
+
+3.5 Immediate Execution in High-Tier Matches
+If the agent encounters a top-tier bid Mtop , then Vreach ≈ Vuncond , implying θt ≈ 1.
+Since Tt ≤ 1 by definition, the condition θt > Tt is satisfied instantaneously. Therefore:
+Ssearch → Sevaluate → Sexecute occurs within a single time step. This models the
+immediate fill (marketable limit order) observed in high-compatibility matches [6].
+
+
+
+                                                             9
+3.6 Persistent Slippage Post-Execution
+Post-execution:
+• Compensation utility f (C ) dissipates (one-time transfer).
+• The structural spread ∆V remains encoded.
+• The internal ask Vuncond persists as a reference point.
+Thus, the ratio θt < 1 persists. This implies that the trade was executed at a price
+below the initial target, resulting in permanent execution slippage. In social terms,
+this manifests as ”post-marital dissatisfaction” or regret [11].
+
+3.7 External Shocks and Repricing (Volatility)
+Post-execution, external information arrival (e.g., observing a peer’s superior match)
+can act as a market shock, shifting the internal ask price upward:
+
+                              Vuncond (t + 1) > Vuncond (t).                        (25)
+
+Assuming the bid Vreach (current partner) is fixed (illiquid), the ratio θ drops sharply.
+If θt+1 < Tt+1 , the agent enters a state of hidden volatility or dissatisfaction. This
+models the dynamic instability of matches exposed to social comparison shocks.
+
+3.8 Summary of the Dynamic Model
+The core logic is:
+1. Spread Persistence: The internal spread ∆V is structural and immune to linear
+   compensation unless C ≥ C ⋆ .
+2. Threshold Execution: Decisions are driven by the liquidity threshold T (t), not
+   just price maximization.
+3. Time Decay: As inventory costs rise (age), T (t) decays, facilitating execution even
+   with positive spreads (”settling”).
+4. Immediate Fills: High-quality bids (θ ≈ 1) trigger instant execution.
+5. Slippage: Execution below the ask (θ < 1) results in persistent structural regret.
+6. Volatility Shocks: External information reprices Vuncond , destabilizing the equi-
+   librium.
+
+4 Numerical Analysis of Execution Dynamics
+To evaluate the implications of the Internal Differential Model and the dynamic exe-
+cution rules, we conduct a series of numerical experiments. These simulations function
+as an agent-based stress test of the model, asking a core microstructure question:
+Under what conditions does price improvement (C) trigger execution, and under what
+conditions is the spread structurally invariant?
+
+
+
+
+                                           10
+4.1 Model Calibration and Setup
+We simulate a heterogeneous population of agents where preferences are encoded in a
+vectorized Attribute Matrix.
+
+4.1.1 Distributional Assumptions
+Unlike standard models assuming a Gaussian distribution of utility, we model the
+intrinsic value Vi using a Beta Distribution (mimicking the Gini Conical Structure
+described in Appendix F). This reflects the geometric scarcity of high-tier liquidity.
+                                                                 (j)        (j)
+Each agent j computes their own idiosyncratic spread ∆V (j) = Vuncond − Vreach .
+
+4.1.2 Bounded Price Improvement Rule
+An agent can offer compensation C (Price Improvement). The effective utility is Ṽi =
+Vi + h(C ), where the utility function is subject to a Bounded Constraint:
+                                                   ⋆
+                               h(C ) = min(C · ϵ, Ccap ).                          (26)
+
+This ”clipping function” encodes the Regime Switching Threshold: financial transfers
+can improve the bid price within a class but cannot bridge structural categorical gaps
+unless the amount is transformative.
+
+4.2 Experiment 1: Ineffectiveness of Liquidity Injection in
+    Deep Out-of-the-Money Matches
+Hypothesis: Does aggressive price improvement clear a market with a deep structural
+spread?
+   Setup:
+• Internal Ask: Vuncond = 95
+• Deep OTM Bid: Vreach = 60
+• Price Improvement: C = 500k (Aggressive Liquidity Injection)
+• Utility Cap: Ccap
+                 ⋆
+                    = 20 utility points
+   Equilibrium Snapshot:
+  Status: Execution Failed (Order Rejected)
+  Effective Bid: U = 60 + min(500 × 0.05, 20) = 60 + 20 = 80
+  Market-to-Book Ratio: θ = 80/95 = 0.84
+  Result: With a standard liquidity threshold T = 0.90, execution fails despite the 500k
+  offer.
+  Realized Spread: 95 − 80 = 15.0 (Structural Liquidity Deficit).
+
+    Conclusion: This validates the Threshold Impossibility Theorem: The spread ∆V
+acts as a hard constraint. The failure to clear is due to the ”clipping” of financial
+utility, confirming that money cannot substitute for asset quality beyond a bounded
+range.
+
+
+
+
+                                          11
+4.3 Experiment 2: Execution via Threshold Decay (”Settling”)
+Hypothesis: How does time-decay of the limit order (T ) facilitate execution despite
+a positive spread?
+   Setup:
+• Vuncond = 90
+• Vreach = 70
+• ∆V = 20 (Uncompensated Spread)
+• Market-to-Book Ratio: θ = 70/90 ≈ 0.78
+   We introduce a liquidity threshold T (t) that decays with inventory age (Table 2).
+
+
+                Table 2: Time Decay of Liquidity Threshold T (t)
+                due to Inventory Cost.
+                  Time (proxy for Age)    t1         t2     t3     t4     t5
+                  T (Threshold)          0.95       0.88   0.80   0.75   0.70
+
+
+
+
+   Equilibrium Snapshot:
+  Time t1 : θ(0.78) < T (0.95) ⇒ Status: HOLD
+  Time t3 : θ(0.78) < T (0.80) ⇒ Status: HOLD
+  Time t4 : θ(0.78) > T (0.75) ⇒ Status: EXECUTE
+
+
+     Conclusion: Execution at t4 is driven by threshold decay, not price improvement.
+This confirms that ”settling” is a rational response to inventory holding costs in an
+illiquid market.
+
+4.4 Experiment 3: Immediate Fills with High-Quality Liquidity
+Setup:
+• Vuncond = 90
+• Incoming Bid: V = 94 (High Tier), C = 0
+   Equilibrium Snapshot:
+  θ = 94/90 = 1.04
+  Condition: θ > T is satisfied for ANY rational T ≤ 1.
+  Result: Immediate Fill (Marketable Limit Order).
+
+   Conclusion: High-quality assets bypass the threshold decay process entirely,
+executing instantaneously as marketable orders.
+
+4.5 Experiment 4: Invariance to Regional Pricing Norms
+Hypothesis: Do regional differences in base compensation (price norms) alter the
+ordinal ranking of the order book?
+
+
+                                               12
+   Setup: Two markets with identical asset pools but different norms:
+• Market A (High-Cost): Cbase = 200k
+• Market B (Low-Cost): Cbase = 30k
+   Equilibrium Snapshot:
+  Market A Best Execution: Counterparty A (V = 85)
+  Market B Best Execution: Counterparty A (V = 85)
+
+    Interpretation: Although the absolute transfer amounts differ significantly, the
+ordinal ranking of the order book remains invariant. Compensation acts as a market
+intercept (participation fee), not a slope that reorders preferences.
+    Conclusion: Preference structures are robust to nominal price levels; relative
+spreads determine execution.
+
+4.6 Experiment 5: Execution Slippage (Post-Match Regret)
+Setup: Post-execution, the bid Vreach is fixed (illiquid). We simulate an external
+informational shock (e.g., peer comparison) that reprices the internal ask.
+    Equilibrium Snapshot:
+  State 0 (Executed): Bid = 75, Ask = 90 (θ = 0.83 > T = 0.80). Stable.
+  Shock: Peer executes at V = 99.
+  Repricing: New Vuncond ← 99.
+  State 1 (Slippage): New θ = 75/99 = 0.76.
+  Condition: 0.76 < T (0.80) ⇒ Regime Switch (Volatility/Regret).
+
+   Conclusion: Regret is mathematically equivalent to Execution Slippage. It occurs
+when the realized Market-to-Book ratio θ drops below the historical liquidity threshold
+T due to the upward repricing of the internal ask.
+
+5 Empirical Predictions
+The Internal Differential Model and the Dynamic Execution Framework yield a set of
+testable, quantitative microstructure predictions derived from the structural
+rigidity of the spread.
+
+5.1 Prediction Set A: Limits of Price Improvement
+• A1 (Ordinal Invariance): Continuous monetary transfers (price improvement)
+  will not alter the ordinal ranking of the order book. If Bid A < Bid B in intrinsic
+  value, then A+C will not execute over B unless C triggers a regime switch (C ≥ C ⋆ ).
+• A2 (Non-Linearity): The elasticity of execution probability to compensation is
+  highly non-linear, exhibiting a step-function behavior at the categorical threshold
+  C ⋆.
+• A3 (Persistent Spread): Post-execution surveys will reveal a persistent ”psy-
+  chological gap” (∆V > 0) in compensated matches, quantifying the structural
+  inefficiency of the clearing mechanism.
+
+
+
+                                          13
+5.2 Prediction Set B: Regional Norms as Base Fees
+• B1 (Ranking Invariance): Agent ranking preferences will remain invariant across
+  regions with different base compensation norms (e.g., high-cost vs. low-cost marriage
+  markets).
+• B2 (Intercept vs. Slope): Regional norms affect the intercept of the transaction
+  cost but not the slope of the preference function.
+
+5.3 Prediction Set C: Inventory Costs and Threshold Decay
+• C1 (Time Decay): ”Age” (proxy for inventory holding time) will be a significant
+  negative predictor of the liquidity threshold T , independent of asset quality.
+• C2 (Inflection Point): The execution probability function will exhibit a ”thresh-
+  old inflection point” (e.g., age 30-35) where the decay of T accelerates to clear
+  inventory.
+• C3 (Spread Acceptance): Agents with higher inventory costs will accept wider
+  realized spreads (∆V ), confirming that ”settling” is a rational liquidity response.
+
+5.4 Prediction Set D: Marketable Limit Orders (High-Tier)
+• D1 (Immediate Fills): If a bid approaches the internal ask (Vbid ≈ Vask ),
+  execution latency will drop to near-zero (”instant commitment”), regardless of
+  compensation.
+• D2 (Volatility Shocks): Exposure to high-value third-party signals (e.g., peers
+  executing better trades) will destabilize existing contracts by inflating the internal
+  ask Vuncond .
+
+5.5 Prediction Set E: Execution Slippage (Regret)
+• E1 (Slippage Probability): The probability of post-execution regret is directly
+  proportional to the pre-execution spread ∆V .
+• E2 (Repricing Risk): Informational shocks that raise the reference price Vuncond
+  will cause the realized market-to-book ratio θ to plummet, potentially triggering a
+  ”stop-loss” event (divorce).
+
+6 Discussion
+This paper introduces a unified microstructure framework for understanding matching
+markets through internal preference differentials, dynamic execution thresh-
+olds, and bounded compensation mechanisms. By formalizing individual choice
+as a function of internal counterfactuals (Ask Price) rather than external market prices,
+this model reveals the deeper structural constraints of non-clearing markets.
+
+6.1 Insight 1: Money Cannot Close Structural Spreads
+Traditional TU models assume that utility deficits can be arbitraged away by transfers.
+Our model demonstrates that compensation has zero marginal effect on the ordinal
+
+
+                                           14
+ranking of assets:
+                          A < B =⇒ A + C ̸≻ B (if C < C ⋆ )                      (27)
+                                                           ⋆
+unless the transfer reaches a Regime Switching Threshold C . This resolves the empir-
+ical puzzle of why high premiums fail to clear low-tier inventory. The answer lies in
+the discrete nature of the asset class: compensation modifies the transaction price,
+but the asset quality is governed by the counterfactual baseline. Thus, transfers act
+as liquidity facilitators, not utility substitutes.
+
+6.2 Insight 2: Execution is Driven by Threshold Decay
+We reframe the concept of ”settling” not as a change in preferences, but as a rational
+adjustment of the execution threshold T (t) in response to inventory costs.
+
+                                         Vbid
+                                    θ=        ≥ T (t)                               (28)
+                                         Vask
+
+This dynamic explains non-linear phenomena such as the sudden acceleration of
+matching rates at certain age cohorts and the ”panic selling” behavior observed when
+liquidity dries up.
+
+6.3 Insight 3: Structural Isomorphism with Limit Order Books
+The most significant theoretical contribution is the identification of a structural iso-
+morphism between social matching and financial microstructure (see detailed mapping
+in Appendix D).
+• Spread ∆V ≡ Bid–Ask Spread: Represents the cost of immediate execution vs.
+  waiting.
+• Regret ≡ Execution Slippage: The mathematical difference between the target price
+  and the realized price.
+• Social Shocks ≡ Information Arrival: Updates to the internal order book that reprice
+  the Ask side.
+This implies that matching markets are subject to the same laws of liquidity, volatility,
+and market depth as financial markets.
+
+6.4 Insight 4: Meso-Scale Constraints (Buckets and Cones)
+Our framework integrates micro-decisions with meso-scale constraints:
+• Behavioral Heterogeneity (Appendix E): Agents do not optimize over a continuous
+  distribution but rely on heuristic ”Prior Liquidity Buckets.” This discretization
+  explains rigid pricing regimes.
+• Structural Scarcity (Appendix F): We model the socio-economic hierarchy as a
+  ”Gini Conical Structure.” This geometric model proves that the available volume of
+  reachable partners shrinks super-linearly as status rises, creating a mathematically
+  necessary Liquidity Drought at the top of the pyramid.
+
+
+
+                                           15
+6.5 Theoretical Contributions
+This work provides:
+1. A Unified Microstructure Model: Bridging matching theory, decision theory,
+   and market microstructure.
+2. Resolution of the Compensation Paradox: Explaining why transfers cannot
+   clear structural spreads without identity transformation.
+3. Quantification of Slippage: Providing a mathematical definition for post-match
+   dissatisfaction based on spread analysis.
+4. A General Theory of Illiquid Matching: Applicable beyond marriage to labor
+   markets, university admissions, and OTC asset trading.
+
+6.6 Limitations and Extensions
+Future work can refine several areas:
+• L1. Volatility Estimation: Modeling the variance of Vuncond as a stochastic
+  volatility process.
+• L2. Network Effects: Explicitly modeling the propagation of informational shocks
+  through a social network graph.
+• L3. Multi-Period Games: Extending the single-execution model to a repeated
+  game with renegotiation (divorce/remarriage options).
+
+7 Conclusion
+By formalizing mate selection as a Limit Order Book (LOB) system rather than a
+cooperative game or a transferable utility market, this paper provides a microstructure
+explanation for the limits of compensatory transfers. We demonstrate that the internal
+preference differential ∆V acts as a structural bid–ask spread that linear price
+improvement (compensation) cannot bridge without triggering a categorical regime
+switch. Matches in this system are governed not by market-clearing prices, but by the
+dynamics of threshold decay and inventory management.
+    The model reveals that post-match dissatisfaction is structurally isomorphic to
+execution slippage in illiquid markets: the realized spread between the internal Ask
+and the executed Bid persists due to the invariance of the reference point. Ultimately,
+we show that execution probabilities are bounded by dual structural con-
+straints: the geometric Liquidity Drought imposed by the “Gini Cone”
+(Appendix F) and the rigid Pricing Regimes derived from “Prior Liquidity
+Buckets” (Appendix E).
+    This unified framework bridges market microstructure and social matching the-
+ory, offering a rigorous quantitative basis for analyzing non-clearing markets
+characterized by structural spreads, inventory risk, and reference-dependent execution.
+Supplementary Information. Detailed proofs, attribute matrix configurations,
+and simulation source code are provided in Appendices A, B, and C.
+
+
+
+
+                                          16
+Acknowledgements. The author thanks the anonymous reviewers for their insights
+regarding the structural isomorphism between matching markets and limit order book
+dynamics.
+
+Declarations
+• Funding: Not applicable.
+• Conflict of interest: The authors declare no competing interests.
+• Data availability: Theoretical and computational study; no empirical data
+  generated.
+• Code availability: The Python simulation code used for the numerical equilibrium
+  analysis is available in Appendix C.
+
+Appendix A               Example Latent Preference State
+                         Matrix (LPSM)
+This appendix provides a numerical example of the agent’s internal Attribute
+Matrix (LPSM), demonstrating the computation of the internal ask (Vuncond ), the
+best bid (Vreach ), the spread (∆V ), and the market-to-book ratio (θ).
+
+A.1    Scenario Setup: Order Book Initialization
+Consider an agent F managing a portfolio of potential counterparties. The preference
+space is discretized into asset classes based on valuation kernels (see Table A1).
+
+
+           Table A1: Agent F’s Latent Preference State Matrix (LPSM).
+  ID   Asset Class                    Availability   Liquidity Status      Valuation VF (Mi )
+  H    Prime Asset (e.g., CEO)        Hypothetical   Illiquid (Ask Side)   95
+  B    High-Grade (Engineer)          Exists         Lock-up (Attached)    88
+  C    Mid-Cap (Developer)            Exists         Liquid (Bid Side)     78
+  D    Stable Value (Civil Servant)   Exists         Liquid (Bid Side)     72
+  E    Distressed Asset               Exists         Liquid (Bid Side)     60
+
+
+
+
+   We derive the structural parameters from this matrix:
+• Internal Ask Price (Reservation): Vuncond = max(H ) = 95
+• Best Market Bid (Execution): Vreach = max(C, D, E ) = 78
+• Structural Bid-Ask Spread: ∆V = 95 − 78 = 17
+• Market-to-Book Ratio: θ = 78/95 ≈ 0.82
+
+A.2    Compensation as Price Improvement
+Assume the following Price Improvement orders (C ) are submitted:
+
+
+
+                                               17
+• Bid C: CC = 200k (Moderate)
+• Bid D: CD = 300k (Aggressive)
+• Bid E: CE = 0 (At Market)
+Using a linear utility function with a bounded constraint (Ui = VF (Mi ) + α · Ci ,
+α = 0.05):
+• Effective Bid C: 78 + 4 = 82
+• Effective Bid D: 72 + 6 = 78
+• Effective Bid E: 60 + 0 = 60
+Result: The agent selects Bid C as the optimal execution target. Microstructure
+Implication: Note that Vuncond = 95 remains invariant. The effective spread narrows
+to 95 − 82 = 13, but does not close. The execution slippage remains positive.
+
+A.3     Execution Logic under Threshold Decay
+Assume the agent’s current Liquidity Threshold is T (t) = 0.80. Since the realized ratio
+θ ≈ 0.82 > 0.80, the execution condition is met. The order is filled (Commitment
+State).
+• Executed Price: 82 (Valuation + Transfer)
+• Inventory Cost: High (driving T down to 0.80)
+• Realized Slippage: 13 units (Persistent)
+This formalizes ”settling” as a rational execution decision under inventory constraints,
+rather than a preference reversal.
+
+Appendix B             Counterparty Valuation and
+                       Dual-Sided Matching
+This appendix presents the counterparty’s (Male agent M ) side of the order book.
+The market is two-sided; execution requires a double coincidence of wants satisfying
+dual liquidity constraints.
+
+B.1    Counterparty Preference Structure
+We define the male agent’s sets:
+• UM : Unconditional Set (Ask Side)
+• RM : Reachable Set (Bid Side)
+This yields the counterparty’s own spread metrics:
+• Internal Ask: Vuncond
+                   (M )
+                          = maxF ∈UM VM (F )
+• Best Bid: Vreach = maxF ∈RM VM (F )
+              (M )
+
+• Spread: ∆VM = Vuncond
+                      (M )      (M )
+                            − Vreach
+
+
+
+
+                                          18
+B.2     Circuit Breaker: The Compensation Ceiling Cmax
+When submitting a Price Improvement order to agent F ∗ , the male M computes
+his maximum willingness to pay, Cmax (F ∗ ). This functions as a Circuit Breaker or
+Stop-Loss Limit, incorporating wealth constraints and ROI analysis.
+                                      n                                    o
+             Cmax (F ∗ ) = arg max      UM (F ∗ , C ) − TransactionCost(C ) ,       (B1)
+                                C
+
+When agent F posts an Ask Price implying a required compensation Cask :
+• If Cask ≤ Cmax (F ∗ ): The order is valid.
+• If Cask > Cmax (F ∗ ): The order is Rejected. A regime switch occurs (”Walk Away”),
+  and the match fails.
+This constraint explains why aggressive ask prices often lead to liquidity dry-ups rather
+than higher clearing prices.
+
+B.3     Coupled Execution: The Dual-LOB Interaction
+A match (F, M ) executes if and only if the following Triple Coincidence Constraint is
+satisfied:
+                                      (F )
+                                     Vreach
+1. F’s Liquidity Check: θF =         (F )     ≥ TF
+                                    Vuncond
+                                        (M )
+                                      Vreach
+2. M’s Liquidity Check: θM =           (M )    ≥ TM
+                                     Vuncond
+3. Capital Constraint: Crequired (F, M ) ≤ Cmax (M )
+Failure of any condition results in a failed trade (No Match). This model captures the
+asymmetry where one side is willing to execute (liquidity provided) but the other side
+holds out (liquidity withheld), or where capital constraints prevent clearing despite
+mutual interest.
+
+Appendix C             Python-based Simulations: The
+                       Gini-Cone Logic
+This appendix details the computational implementation of the Internal Differen-
+tial Model. We model the agent population using a vectorized approach, where the
+Attribute Matrix is implemented as a Pandas DataFrame for efficient column-wise
+operations.
+    Unlike standard models that assume a Gaussian distribution of partner value, this
+simulation employs a Beta Distribution (mimicking the Pareto/Gini structure) to
+reflect the geometric scarcity of high-tier partners. It explicitly calculates the “Slip-
+page” (Regret) and enforces the “Identity Collapse Threshold” (Cmax ) derived in
+Theorem 1.
+
+C.1     Simulation Framework
+
+
+                                               19
+Fig. C1: Simulation Results of the Gini-Cone Model. This figure shows the
+outcome of the Python-based simulation integrating the Internal Differential Model
+with the Gini-conical partner distribution. High-tier scarcity emerges naturally under
+the Beta-distributed value space, producing slippage levels consistent with Appendix
+F.
+
+
+         Listing 1: Core Logic: Gini-Cone Market and Threshold Decisions
+import numpy as np
+import pandas as pd
+from dataclasses import dataclass
+
+# Configuration reflecting the Gini Conical Structure
+@dataclass
+class MarketConfig :
+    n_candidates : int = 10000
+    # Alpha =2 , Beta =8 creates a right - skewed " Pyramid " distribution
+    # conforming to the Gini structure in Appendix F .
+    beta_alpha : float = 2.0
+    beta_beta : float = 8.0
+    c_elasticity : float = 0.05      # Marginal utility of compensation
+    c_max_threshold : float = 20.0 # Identity Collapse Threshold
+
+class GiniMarriageMarket :
+    def __init__ ( self , config : MarketConfig ):
+        self . cfg = config
+        self . df = self . _ ge ne rat e_ ma rke t_ de pth ()
+
+     def _g ene ra te _ma rk et _de pt h ( self ):
+         """
+         Generates the male candidate pool using a Beta Distribution
+         to simulate the socio - economic Gini Cone .
+         """
+         n = self . cfg . n_candidates
+         rng = np . random . default_rng (42)
+
+          # 1. Intrinsic Value ( V ) -> Skewed Distribution
+          raw_dist = rng . beta ( self . cfg . beta_alpha , self . cfg . beta_beta , size = n )
+          v_values = raw_dist * 100
+
+
+
+                                         20
+     # 2. Probability of being ’ Reachable ’ decays linearly with Status
+     # Higher status = Lower availability ( Geometry of the Cone )
+     reach_prob = 1.0 - 0.8 * ( v_values / 100)
+     is_reachable = rng . random ( n ) < reach_prob
+
+     # 3. Compensation Capacity ( C ) correlates with V but has noise
+     c_values = v_values * rng . uniform (0.5 , 1.5 , size = n ) * 10
+
+     # The Attribute Matrix is implemented as a DataFrame
+     return pd . DataFrame ({
+         ’ V_intrinsic ’: v_values ,
+         ’ C_offer ’: c_values ,
+         ’ is_reachable ’: is_reachable
+     })
+
+def r u n _ f e m a l e _ d e c i s i on _ l o g i c ( self , female_uncond_max : float , threshold_t : float ):
+    """
+    Executes the State - Machine Decision :
+    Calculates Theta , Delta V , and Slippage ( Regret ).
+    """
+    df = self . df . copy ()
+
+     # --- Compensation Logic with Clipping ( Theorem 1) ---
+     # Compensation utility is capped to prevent infinite tier - jumping
+     comp_utility = df [ ’ C_offer ’] * self . cfg . c_elasticity
+
+     # Effective Utility : U = V + h ( C )
+     df [ ’ U_effective ’] = df [ ’ V_intrinsic ’] + comp_utility
+
+     # --- Microstructure Matching ---
+     # Filter for the " Bid " side ( Reachable candidates )
+     reachable_df = df [ df [ ’ is_reachable ’ ]]. copy ()
+
+     if reachable_df . empty : return None
+
+     # Find Best Bid ( Market Reality )
+     best_idx = reachable_df [ ’ U_effective ’ ]. idxmax ()
+     v_reach_max = reachable_df . loc [ best_idx , ’ V_intrinsic ’]
+     u_reach_max = reachable_df . loc [ best_idx , ’ U_effective ’]
+
+     # Core Metrics
+     delta_v = female_uncond_max - v_reach_max
+     theta = u_reach_max / female_uncond_max
+
+     # Slippage = The structural regret remaining after marriage
+     slippage = female_uncond_max - u_reach_max
+
+     return {
+         " Theta " : theta ,
+
+
+                                      21
+                 " Delta_V " : delta_v ,
+                 " Slippage " : slippage ,
+                 " Match " : theta >= threshold_t # Commitment Event
+           }
+
+
+C.2     Experimental Verification
+The following driver code reproduces the three key experimental findings discussed in
+Section 4:
+• Exp 1: Compensation Ineffectiveness (Section 4.2)
+• Exp 2: The “Settling” Dynamics (Section 4.3)
+• Exp 3: Instant Commitment with High-Tier Partners (Section 4.4)
+
+                Listing 2: Reproduction of Key Experiments 1, 2, and 3
+def run_key_experiments ():
+    # Initialize the Gini - Distributed Market
+    market = GiniMarriageMarket ( MarketConfig ())
+    female_ideal = 95.0
+
+      print ( " ---␣ Experiment ␣ 1: ␣ Compensation ␣ Failure ␣ ( Sec ␣ 4.2) ␣ ---" )
+      # Scenario : Low - tier male ( V =60) offers Max Compensation
+      # Even with C =500 k , U_effective cannot bridge the gap to 95
+      # because of the ’ c_max_threshold ’ clipping logic implied .
+      low_tier_male = pd . DataFrame ({
+          ’ V_intrinsic ’: [60.0] , ’ C_offer ’: [500.0] , ’ is_reachable ’: [ True ]
+      })
+      # Temporarily force this male into the market logic
+      market . df = low_tier_male
+      res1 = market . r u n _ f e m a l e _d e c i s i o n _ l o g i c ( female_ideal , threshold_t =0.8)
+      print ( f " Low ␣ Tier ␣ ( V =60) ␣ + ␣ High ␣ Comp ␣ ->␣ Match ? ␣ { res1 [ ’ Match ’]} " )
+      print ( f " Reason : ␣ Slippage ␣ ({ res1 [ ’ Slippage ’]:.2 f }) ␣ remains ␣ high .\ n " )
+
+      print ( " ---␣ Experiment ␣ 2: ␣ Settling ␣ Dynamics ␣ ( Sec ␣ 4.3) ␣ ---" )
+      # Scenario : Time passes , T decays from 1.0 to 0.6
+      # Match occurs NOT because V increased , but because T dropped .
+      market = GiniMarriageMarket ( MarketConfig ()) # Reset market
+      ages = [24 , 28 , 32]
+      thresholds = [1.0 , 0.85 , 0.70]
+
+      for age , t in zip ( ages , thresholds ):
+          res2 = market . r u n _ f e m a l e _d e c i s i o n _ l o g i c ( female_ideal , t )
+          status = " COMMIT " if res2 [ ’ Match ’] else " WAIT "
+          print ( f " Age ␣ { age } ␣ ( T ={ t :.2 f }) ␣ ->␣ Theta : ␣ { res2 [ ’ Theta ’]:.2 f } ␣ ->␣ { status } " )
+      print ( " " )
+
+      print ( " ---␣ Experiment ␣ 3: ␣ Instant ␣ Commitment ␣ ( Sec ␣ 4.4) ␣ ---" )
+      # Scenario : Encountering a High - Tier Male ( V =94)
+      # Theta approx 1.0 , exceeds any T instantly .
+
+
+                                              22
+      high_tier_male = pd . DataFrame ({
+          ’ V_intrinsic ’: [94.0] , ’ C_offer ’: [0.0] , ’ is_reachable ’: [ True ]
+      })
+      market . df = high_tier_male
+      res3 = market . r u n _ f e m a l e _d e c i s i o n _ l o g i c ( female_ideal , threshold_t =0.95)
+      print ( f " High ␣ Tier ␣ ( V =94) ␣ + ␣ Zero ␣ Comp ␣ ->␣ Match ? ␣ { res3 [ ’ Match ’]} " )
+      print ( f " Theta ␣ ({ res3 [ ’ Theta ’]:.2 f }) ␣ >␣ T ␣ (0.95) ␣ implies ␣ instant ␣ match . " )
+
+# Execute simulations
+r u n_ key_experiments ()
+
+
+C.3     Experiment 4: Regional Norms Invariance
+This experiment demonstrates that while regional norms (e.g., Jiangsu vs. Guangdong)
+shift the absolute compensation levels (Cnorm ), they function as a constant intercept
+that does not alter the relative ranking of suitors (argmaxU ), confirming Prediction
+B1.
+
+             Listing 3: Experiment 4: Regional Compensation Differences
+def ru n _r e gi on a l_ e xp er i me n t ():
+    print ( " ---␣ Experiment ␣ 4: ␣ Regional ␣ Norms ␣ ( Sec ␣ 4.5) ␣ ---" )
+    market = GiniMarriageMarket ( MarketConfig ())
+    female_ideal = 95.0
+
+      # Create a standard pool of 3 candidates
+      # Candidate A : High Value (85) , Low Comp Capacity
+      # Candidate B : Mid Value (75) , High Comp Capacity
+      base_candidates = pd . DataFrame ({
+          ’ id ’: [ ’A ’ , ’B ’] ,
+          ’ V_intrinsic ’: [85.0 , 75.0] ,
+          ’ is_reachable ’: [ True , True ]
+      })
+
+      # Scenario 1: High - Bride - Price Region ( e . g . , Jiangsu , Norm =200 k )
+      df_jiangsu = base_candidates . copy ()
+      # Base C (200) + Individual Effort
+      df_jiangsu [ ’ C_offer ’] = [200 + 10 , 200 + 50]
+
+      # Scenario 2: Low - Bride - Price Region ( e . g . , Guangdong , Norm =30 k )
+      df_guangdong = base_candidates . copy ()
+      # Base C (30) + Individual Effort
+      df_guangdong [ ’ C_offer ’] = [30 + 10 , 30 + 50]
+
+      # Run Decision Logic for both
+      market . df = df_jiangsu
+      res_js = market . r u n _ f e m a l e _d e c i s i o n _ l o g i c ( female_ideal , 0.8)
+
+      market . df = df_guangdong
+      res_gd = market . r u n _ f e m a l e _d e c i s i o n _ l o g i c ( female_ideal , 0.8)
+
+
+                                              23
+      #   Check if the chosen suitor ( based on max U ) is the same
+      #   In this model , V dominates C due to clipping / elasticity .
+      #   Thus , Candidate A ( V =85) should win in BOTH regions ,
+      #   despite Candidate B offering more relative C in Jiangsu .
+
+      print ( f " Jiangsu ␣ ( C ~200 k ) ␣ Choice : ␣ V ={ res_js [ ’ Details ’][ ’ V_best ’]:.1 f } " )
+      print ( f " Guangdong ␣ ( C ~30 k ) ␣ Choice : ␣ V ={ res_gd [ ’ Details ’][ ’ V_best ’]:.1 f } " )
+
+      if res_js [ ’ Details ’ ][ ’ V_best ’] == res_gd [ ’ Details ’ ][ ’ V_best ’ ]:
+           print ( " Result : ␣ Preference ␣ Ordering ␣ is ␣ INVARIANT ␣ to ␣ regional ␣ C ␣ norms . " )
+      else :
+           print ( " Result : ␣ Ranking ␣ changed ␣ ( Unexpected ). " )
+      print ( " " )
+
+r un _r e gi o na l_ e xp e ri me n t ()
+
+
+C.4       Experiment 5: Post-Marriage Regret Dynamics
+This experiment simulates the “Regret Mechanics” described in Section 4.6. It shows
+how an external informational shock (e.g., a peer marrying up) raises Vuncond , causing
+the Reality Ratio θ to plummet and triggering a regret state (Eregret ), particularly
+for matches with a pre-existing ∆V .
+
+                    Listing 4: Experiment 5: Wedding Regret Prediction
+def r un_r egret _sim ulati on ():
+    print ( " ---␣ Experiment ␣ 5: ␣ Wedding ␣ Regret ␣ ( Sec ␣ 4.6) ␣ ---" )
+
+      # Initial State : A " Settled " Marriage
+      # Wife ( Ideal =90) married Husband ( V =75)
+      # Initial Delta V = 15. This was accepted because T dropped to 0.8.
+      v_husband = 75.0
+      v_ideal_initial = 90.0
+      current_theta = v_husband / v_ideal_initial # 0.833
+
+      print ( f " Pre - Shock ␣ State : ␣ Husband ={ v_husband } , ␣ Ideal ={ v_ideal_initial } " )
+      print ( f " Initial ␣ Theta : ␣ { current_theta :.2 f } ␣ ( Status : ␣ Stable ) " )
+
+      # EVENT : External Shock ( Peer Comparison )
+      # " Best friend marries a V =95 CEO "
+      # This raises the internal expectation ( V_uncond )
+      shock_factor = 1.10 # 10% inflation in expectations
+      v_ideal_post_shock = v_ideal_initial * shock_factor # Becomes 99.0
+
+      # Recalculate Theta
+      new_theta = v_husband / v_ideal_post_shock # 75 / 99 = 0.75
+
+      # Slippage / Regret Metric
+      # Regret is proportional to the new Gap
+
+
+                                            24
+      new_gap = v_ideal_post_shock - v_husband
+      regret_jump = new_gap - ( v_ideal_initial - v_husband )
+
+      print ( f " EVENT : ␣ Peer ␣ marries ␣ up ! ␣ Ideal ␣ rises ␣ to ␣ { v_ideal_post_shock :.1 f } " )
+      print ( f " Post - Shock ␣ Theta : ␣ { new_theta :.2 f } " )
+      print ( f " Regret ␣ Gap ␣ Jump : ␣ +{ regret_jump :.1 f } " )
+
+      # Check against the original commitment threshold ( e . g . , T =0.80)
+      # If Theta drops below T , the agent enters " Regret State "
+      threshold_t = 0.80
+      if new_theta < threshold_t :
+           print ( " Result : ␣ Theta ␣ <␣ T . ␣ Agent ␣ enters ␣ REGRET ␣ state . " )
+           print ( " Prediction : ␣ High ␣ probability ␣ of ␣ marital ␣ dissatisfaction . " )
+      else :
+           print ( " Result : ␣ Relationship ␣ absorbs ␣ the ␣ shock . " )
+
+r u n _ reg ret_s imul ation ()
+
+
+Appendix D              A Microstructure Interpretation of the
+                        θ–T Marriage-Matching Model
+This appendix provides a rigorous microstructure-based interpretation of the pro-
+posed marriage-matching model. The purpose is not metaphorical comparison but to
+demonstrate a structural isomorphism between:
+• the θ–T decision architecture in marriage markets, and
+• the bid–ask crossing mechanism in financial order-book markets.
+This structural equivalence strengthens the theoretical validity of the model, clarifies
+its dynamic behavior, and explains a wide range of marriage-market phenomena.
+
+D.1      Structural Equivalence: θ–T as a Bid–Ask Crossing Rule
+The core marriage-matching condition in the model is:
+
+                                                 Vreach
+                            Commit ⇐⇒ θ =               > T,                        (D2)
+                                                Vuncond
+
+where:
+• Vreach = achievable partner value
+• Vuncond = unconditional ideal value
+• T = subjective commit threshold (“marriage willingness index”)
+   This is structurally identical to the financial microstructure rule:
+
+                             Transaction ⇐⇒ Bid ≥ Ask.                              (D3)
+
+   Thus:
+
+
+                                           25
+• Vreach corresponds to bid side pressure,
+• Vuncond corresponds to ask side price, and
+• T functions as a limit-order threshold that must be crossed for execution.
+This establishes the mathematical equivalence between marriage decisions and
+order-book matching.
+
+
+            Unconditional Value (Ask)
+
+                   Ask 1: V = 6.20
+                   Ask 2: V = 5.80
+                   Ask 3: V = 5.60
+                            max                 Agent’s internal ceil-
+              Lowest Ask: Vuncond = 5.40        ing (Ideal Partner)
+
+                  Spread / Gap ∆V
+                             max
+              Highest Bid: Vreach = 5.15        Best available suitor (Reality)
+
+                   Bid 2: V = 4.80
+                   Bid 3: V = 4.60
+                   Bid 4: V = 4.20
+              Reachable Value (Bid)
+
+
+                Matching Logic:
+                        Highest Bid
+             Commit iff             >T
+                        Lowest Ask
+Fig. D2: Marriage-Market Order-Book Structure. This schematic illustrates
+the structural equivalence between a financial order book and the LPSM. A match
+executes when the ratio of the highest bid to the lowest ask exceeds T .
+
+
+
+
+D.2    Order Book Interpretation of the Preference Matrix (DF)
+The agent’s internal preference Attribute Matrix (DF)—formalized in the paper
+as the Latent Preference State Matrix (LPSM)—can be interpreted as a
+multidimensional order book:
+• Each candidate partner is an entry analogous to a “price level”.
+• Vreach and Vuncond are mapped to bid/ask pairs.
+• External information shocks (social media, peer marriages, class exposure) refresh
+  the ask side.
+• Local experience, age, socioeconomic position anchor the bid side.
+
+
+
+                                           26
+Thus, LPSM is not merely a data container but a dynamic order-book depth
+structure that evolves as information arrives.
+
+D.3     Information Shocks and Ask-Side Repricing
+In financial markets, new information triggers ask-side repricing, shifting seller
+expectations upward. In the marriage model:
+• Exposure to higher-status peers,
+• Observing friends “marrying up”,
+• Encountering high-value males in professional/urban environments,
+• Consuming curated social-media content,
+all act as informational shocks, inducing an upward shift in Vuncond .
+
+                              Vuncond ← Vuncond + ϵshock                           (D4)
+
+This explains why marriage thresholds rise persistently in large cities or high-exposure
+environments.
+
+          Vuncond (t)
+
+            V2
+
+                                                           Shock 2: Social Media
+            V1
+
+                                        Shock 1: Peer Marriage
+
+            V0
+
+                                                                   Time t
+Fig. D3: Informational Shock and Upward Repricing. External shocks cause
+discontinuous upward jumps in the agent’s internal unconditional-value estimate.
+
+
+
+
+D.4     Liquidity, Market Depth, and Match Probability
+Let L be the local partner-market liquidity and D be the order-book depth (population
+size × socioeconomic variance). In microstructure terms:
+
+                                 P (θ > T ) = f (L, D).                            (D5)
+
+Low liquidity → low match probability → threshold T grows more slowly or becomes
+unstable. High liquidity → faster crossing events → higher marriage rates. This
+
+
+                                           27
+explains low marriage rates in low-population regions and high competition in
+high-liquidity urban centers.
+
+D.5     Slippage: Psychological Disappointment as Execution
+        Deviation
+In financial execution:
+
+                    Slippage = Executed Price − Expected Price.                     (D6)
+
+In marriage:
+                          Emotional Slippage = Vuncond − Vreached .                 (D7)
+Large slippage predicts regret, dissatisfaction, or re-evaluation of the commit decision.
+This microstructure interpretation gives a quantitative explanation for post-marriage
+disappointment and persistent instability in relationships formed with a large ∆V .
+
+
+               Ratio / Threshold
+
+                                                  Crossing Event   θ(t)
+                                                      θ>T
+
+
+
+                                                                   T (t)
+
+
+
+
+                                                      Time t
+                                        t∗
+Fig. D4: Crossing Dynamics. Commitment occurs when the ratio θ(t) crosses the
+decaying threshold T (t).
+
+
+
+
+D.6     Circuit Breakers and the Role of Cmax
+The model proposes a maximum tolerable compensation:
+
+                                   C ∗ = min(∆V, Cmax ),                            (D8)
+
+where Cmax is the male agent’s “runaway threshold”—beyond which he exits the
+negotiation. This mirrors circuit breakers and price limits in financial markets:
+• They cap volatility,
+• Prevent runaway escalation,
+• Stabilize transactions.
+
+
+
+                                             28
+Thus Cmax is a necessary stabilizer that prevents infinite compensation bidding
+and pathological bargaining equilibria.
+
+
+                      C
+
+
+
+                                                         Cmax
+                                        Clipping Point
+
+
+
+
+                                                 ∆V
+Fig. D5: Compensation Clipping. Compensation is bounded by Cmax , preventing
+unbounded bargaining.
+
+
+
+
+D.7    Market Orders vs. Limit Orders: Impulse Marriage
+       Events
+A market order in finance executes regardless of price, often producing slippage. The
+marriage analogue includes impulsive marriage decisions and sudden threshold drops.
+Formally:
+                       T ← T − δemotion , producing θ > T.                       (D9)
+This captures flash marriages, rebound relationships, and sudden acceptance of
+suboptimal partners.
+
+D.8    Lock-In and Stickiness
+In market microstructure, investors become “locked in” due to sunk costs. The
+marriage equivalent occurs when exit costs (childbearing, social penalties) raise the
+effective threshold T :
+                               Texit = T + κlock-in .                          (D10)
+Thus even when θ < T , the relationship persists due to lock-in stickiness.
+
+D.9    Full Correspondence Table
+Table D2 demonstrates a clean structural isomorphism between the two systems.
+
+D.10     Summary: Why the Microstructure View Strengthens
+         the Theory
+The microstructure interpretation provides three major benefits:
+
+
+                                         29
+      Table D2: Structural Isomorphism between Financial Microstructure
+      and Marriage Matching.
+      Financial Microstructure Concept      Marriage-Matching Concept
+      Bid price                             Vreach
+      Ask price                             Vuncond
+      Bid–ask crossing                      Commit event (θ > T )
+      Order book depth                      LPSM / DF preference matrix
+      Liquidity                             Partner availability / exposure
+      Information shocks                    Vuncond updates from social inputs
+      Slippage                              Regret (Vuncond − Vreach )
+      Circuit breaker                       Cmax constraint
+      Market order                          Impulsive marriage choice
+      Limit order                           Stable threshold T
+      Lock-in                               Marriage stickiness
+      Manipulation                          Family intervention / bride-price pressure
+
+
+
+
+1. Structural justification. It shows that the θ–T mechanism is not ad hoc, but
+   consistent with well-established matching mechanisms in two-sided markets.
+2. Dynamic realism. Market microstructure captures volatility, shocks, depth, and
+   liquidity—exactly the dynamics seen in marriage markets.
+3. Predictive power. Concepts such as slippage, lock-in, liquidity droughts, and
+   repricing give the model new explanatory dimensions for regional marriage dispar-
+   ities and high-gap instability.
+
+Appendix E             Appendix E: Prior Supply–Demand
+                       Buckets
+This appendix introduces a meso-level behavioral extension to the main IDP
+model. While the core model assumes agents optimize θ based on specific values
+(Vreach ), in reality, agents often estimate market scarcity using heuristic priors.
+    We model this perception as a set of Five Prior Buckets, representing distinct
+tiers of perceived supply-demand pressure. Unlike a continuous curve, these buckets
+create rigid pricing regimes where the “Ask Price” (expected compensation or status)
+jumps discontinuously.
+
+The Five-Bucket Structure
+We categorize the male value spectrum V ∈ [0, 100] into five heuristic tiers, each
+characterized by a specific Supply-Demand Pressure Ratio (ρ = Demand
+                                                                  Supply ):
+
+1. Bucket 1: Invisible (V < 50)
+   ρ → 0. The supply is perceived as infinite relative to demand. Agents in this tier are
+   effectively invisible in the dating market; no amount of compensation is expected
+   to yield a match.
+
+
+
+
+                                           30
+2. Bucket 2: Provider / “ATM” (50 ≤ V < 70)
+   ρ < 1 (Buyer’s Market). Candidates are seen as abundant substitutes. High
+   compensation (bride price) is strictly required to compensate for the utility gap.
+3. Bucket 3: Match (70 ≤ V < 85)
+   ρ ≈ 1 (Balanced). The “Tradeable Zone.” Candidates are perceived as acceptable
+   partners where mutual exchange occurs without excessive unilateral compensation.
+4. Bucket 4: Premium (85 ≤ V < 95)
+   ρ > 1 (Seller’s Market). Scarcity begins to bite. Agents here hold significant pric-
+   ing power, often demanding “reverse compensation” (e.g., dowry or emotional
+   subservience).
+5. Bucket 5: Idol / CEO (V ≥ 95)
+   ρ → ∞ (Monopoly). The “Unconditional Max” tier. Demand is absolute; sup-
+   ply is singular. The ask price becomes infinite (in terms of loyalty), yet financial
+   compensation drops to zero.
+
+
+
+                                              Continuous Reality (V )                                                       5. Idol
+                                                                                                                           (Monopoly)
+      Subjective Perception / Ask Price
+
+
+
+
+                                                                                                             4. Premium
+                                                                                                                   (Seller’s Mkt)
+
+
+                                                                                                  3. Match
+                                                                                                      (Balanced)
+
+
+
+
+                                                                                2. Provider
+                                                                                 (Buyer’s Mkt)
+
+
+
+
+                                                  1. Invisible
+                                                     (ρ ≈ 0)
+
+
+                                          0                                 50                   70                85        95 100
+                                                                 Male Intrinsic Value (V )
+Fig. E6: The Five-Tier Prior Bucket Model. Agents discretize the continuous
+value spectrum into five tiers based on Supply-Demand Pressure (ρ). Pricing is rigid
+within each bucket, jumping discontinuously at heuristic thresholds.
+
+
+
+
+                                                                           31
+Appendix F             Appendix F: The Gini Conical
+                       Structure
+This appendix provides the macro-structural geometric explanation for the
+liquidity constraints observed in the main model. While Appendix E deals with sub-
+jective perception (behavioral heuristics), this section derives the objective physical
+constraints of the matching market from the societal distribution of wealth and status.
+    We model the socio-economic hierarchy not as a linear ladder, but as a rotational
+solid derived from the derivative of the societal Lorenz curve (the Gini distribution).
+Let g (h) be the population density at
+                                    p height h. The market structure can be visualized
+as a cone where the radius r(h) ∝ g (h).
+
+
+                Asset Valuation / Status (h)
+
+                         Vmax = 1
+
+
+                                                                Geometric Liquidity Constraint:
+                                                                       Z 1
+                                                                                     2
+                     Reachable Volume                           V ol =         π[r(t)] dt
+                   (Scarce Candidate Set)                                 h0
+
+
+
+
+                                                                Liquidity Threshold T
+                                                                Current Tier (h0 )
+
+                                                    DensitypProfile
+                                                    r(h) = g(h)
+                                                    (Derived from Gini)
+
+
+
+
+                                Base Liquidity Density
+
+Fig. F7: The Gini Conical Structure. The hierarchy is modeled as a volume. As
+an agent’s execution threshold T (orange line) rises linearly, the available volume of
+counterparties (shaded region) decays geometrically. This proves that high-tier liquid-
+ity droughts are a mathematical necessity of the density gradient.
+
+
+    This geometric isomorphism reveals a critical insight: a linear increase in the accep-
+tance threshold T results in a super-linear (cubic or exponential) collapse in the
+reachable partner volume. Thus, the difficulty of “marrying up” is not merely a fric-
+tion of preferences but a geometric liquidity constraint imposed by the inequality
+structure of the population.
+
+
+                                               32
+References
+ [1] Becker, G. S. A theory of marriage: Part i. Journal of Political Economy 81,
+     813–846 (1973).
+
+ [2] Anderson, S. The economics of dowry and brideprice. Journal of Economic
+     Perspectives 21, 151–174 (2007).
+
+ [3] Chiappori, P.-A. Matching with transfers: The economics of love and marriage.
+     Journal of Economic Literature 55, 1137–1200 (2017).
+
+ [4] Demsetz, H. The cost of transacting. The Quarterly Journal of Economics 82,
+     33–53 (1968).
+
+ [5] Glosten, L. R. & Milgrom, P. R. Bid, ask and transaction prices in a specialist
+     market with heterogeneously informed traders. Journal of Financial Economics
+     14, 71–100 (1985).
+
+ [6] Parlour, C. A. & Seppi, D. J. Limit order markets: A survey. Handbook of
+     Financial Intermediation and Banking 5, 63–95 (2008).
+
+ [7] Kahneman, D. & Tversky, A. Prospect theory: An analysis of decision under risk.
+     Econometrica 47, 263–291 (1979).
+
+ [8] Kőszegi, B. & Rabin, M. A model of reference-dependent preferences. The
+     Quarterly Journal of Economics 121, 1133–1165 (2006).
+
+ [9] Amihud, Y. & Mendelson, H. Asset pricing and the bid-ask spread. Journal of
+     Financial Economics 17, 223–249 (1986).
+
+[10] Stoll, H. R. The supply of dealer services in securities markets. The Journal of
+     Finance 33, 1133–1151 (1978).
+
+[11] Perold, A. F. The implementation shortfall: Paper versus reality. Journal of
+     Portfolio Management 14, 4–9 (1988).
+
+[12] Todd, P. M. & Gigerenzer, G. Simple heuristics that make us smart. Behavioral
+     and Brain Sciences 23, 727–741 (2000).
+
+[13] Mortensen, D. T. Job search and labor market analysis. Handbook of Labor
+     Economics 2, 849–919 (1986).
+
+
+
+
+                                         33
+

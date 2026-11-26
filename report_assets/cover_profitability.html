@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800;900&family=Playfair+Display:wght@400;700;900&display=swap" rel="stylesheet">
+  <style>
+    @page { size: 794px 1123px; margin: 0; }
+    :root {
+      --c-bg: #f2f2f1;
+      --c-accent: #87702a;
+      --c-text: #272624;
+      --c-muted: #908d86;
+      --c-mid: #7c704a;
+    }
+    html, body { margin: 0; padding: 0; width: 794px; height: 1123px; background: var(--c-bg); font-family: 'Inter', sans-serif; }
+    @media screen {
+      html { height: auto; display: flex; justify-content: center; min-height: 100vh; background: var(--c-bg); }
+      body { transform-origin: top center; scale: min(1, calc(100vw / 794), calc(100vh / 1123)); margin: 0 auto; box-shadow: 0 0 60px rgba(0,0,0,0.15); }
+    }
+    .cover { position: relative; width: 794px; height: 1123px; }
+    /* Layer 1: faint grid background */
+    .layer1 { position: absolute; inset: 0; overflow: hidden; z-index: 1;
+      background-image:
+        linear-gradient(rgba(124,112,74,0.05) 0.5px, transparent 0.5px),
+        linear-gradient(90deg, rgba(124,112,74,0.05) 0.5px, transparent 0.5px);
+      background-size: 50px 50px; }
+    /* Layer 2: thick left anchor line */
+    .layer2 { position: absolute; inset: 0; z-index: 2; }
+    .anchor-line { position: absolute; left: 95px; top: 112px; bottom: 112px; width: 6px; background: var(--c-accent); }
+    /* Layer 3: content */
+    .layer3 { position: absolute; inset: 0; z-index: 3; }
+    .kicker { position: absolute; left: 145px; top: 168px; font-size: 15px; font-weight: 400;
+      letter-spacing: 3pt; color: var(--c-mid); opacity: 0.72; text-transform: uppercase; max-width: 560px; }
+    .title { position: absolute; left: 145px; top: 300px; font-size: 64px; font-weight: 900;
+      color: var(--c-text); line-height: 1.05; max-width: 560px; letter-spacing: -1px; }
+    .summary { position: absolute; left: 145px; top: 560px; font-size: 16px; line-height: 1.65;
+      color: var(--c-text); opacity: 0.85; max-width: 470px; }
+    .meta { position: absolute; left: 145px; top: 842px; font-size: 17px; color: var(--c-text); }
+    .meta .lbl { color: var(--c-muted); font-size: 12px; letter-spacing: 2pt; text-transform: uppercase; }
+    .footer { position: absolute; left: 145px; bottom: 118px; font-size: 13px; letter-spacing: 3pt;
+      color: var(--c-muted); opacity: 0.6; text-transform: uppercase; }
+  </style>
+</head>
+<body>
+  <div class="cover">
+    <div class="layer1"></div>
+    <div class="layer2"><div class="anchor-line"></div></div>
+    <div class="layer3">
+      <div class="kicker">Real-Exchange Connectivity &amp; Profitability Study</div>
+      <div class="title">perp-mm<br>on real<br>venues</div>
+      <div class="summary">Deribit, Derive, Paradex, Paradigm, OKX, Binance&nbsp;Options and Aevo, live-probed and replayed:
+        80,000 real BTC-PERPETUAL trades, real funding, verified fee schedules and the full 990-instrument option
+        chain, judged with a conservative consistent-replay backtest and a from-scratch PPO tuning layer.</div>
+      <div class="meta">
+        <div class="lbl">Quantitative Research</div>
+        <div>perp-mm desk engine &middot; 11-crate Rust workspace</div>
+      </div>
+      <div class="footer">November 2026 &middot; Session RT-2026-11-20</div>
+    </div>
+  </div>
+</body>
+</html>

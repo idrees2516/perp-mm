@@ -1,0 +1,36 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<feed xmlns:opensearch="http://a9.com/-/spec/opensearch/1.1/" xmlns:arxiv="http://arxiv.org/schemas/atom" xmlns="http://www.w3.org/2005/Atom">
+  <id>https://arxiv.org/api/PEuJvFtPnoUN+VG/pFH2GmL3sXI</id>
+  <title>arXiv Query: search_query=all:"Jump detection in high-frequency order prices"&amp;id_list=&amp;start=0&amp;max_results=5</title>
+  <updated>2026-10-03T07:27:41Z</updated>
+  <link href="https://arxiv.org/api/query?search_query=all:%22Jump+detection+in+high-frequency+order+prices%22&amp;start=0&amp;max_results=5&amp;id_list=" type="application/atom+xml"/>
+  <opensearch:itemsPerPage>5</opensearch:itemsPerPage>
+  <opensearch:totalResults>1</opensearch:totalResults>
+  <opensearch:startIndex>0</opensearch:startIndex>
+  <entry>
+    <id>http://arxiv.org/abs/2403.00819v2</id>
+    <title>Jump detection in high-frequency order prices</title>
+    <updated>2025-08-31T12:52:03Z</updated>
+    <link href="https://arxiv.org/abs/2403.00819v2" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2403.00819v2" rel="related" type="application/pdf" title="pdf"/>
+    <summary>We propose methods to infer jumps of a semi-martingale, which describes long-term price dynamics, based on discrete, noisy, high-frequency observations. Different to the classical model of additive, centered market microstructure noise, we consider one-sided microstructure noise for order prices in a limit order book.
+  We develop methods to estimate, locate and test for jumps using local minima of best ask quotes. We provide a local jump test and show that we can consistently estimate jump sizes and jump times. One main contribution is a global test for jumps. We establish the asymptotic properties and optimality of this test. We derive the asymptotic distribution of a maximum statistic under the null hypothesis of no jumps based on extreme value theory. We prove consistency under the alternative hypothesis. The rate of convergence for local alternatives is determined and shown to be much faster than optimal rates for the standard market microstructure noise model. This allows the identification of smaller jumps. In the process, we establish uniform consistency for spot volatility estimation under one-sided noise. Online jump detection based on the new approach is shown to achieve a speed advantage compared to standard methods applied to mid quotes.
+  A simulation study sheds light on the finite-sample implementation and properties of the new approach and draws a comparison to a popular method for market microstructure noise. We showcase how our new approach helps to improve jump detection in an empirical analysis of intra-daily limit order book data.</summary>
+    <category term="q-fin.ST" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="math.ST" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2024-02-26T11:41:24Z</published>
+    <arxiv:comment>51 pages, 14 figures, 8 tables</arxiv:comment>
+    <arxiv:primary_category term="q-fin.ST"/>
+    <author>
+      <name>Markus Bibinger</name>
+    </author>
+    <author>
+      <name>Nikolaus Hautsch</name>
+    </author>
+    <author>
+      <name>Alexander Ristig</name>
+    </author>
+    <arxiv:doi>10.1016/j.jeconom.2025.106133</arxiv:doi>
+    <link rel="related" href="https://doi.org/10.1016/j.jeconom.2025.106133" title="doi"/>
+  </entry>
+</feed>

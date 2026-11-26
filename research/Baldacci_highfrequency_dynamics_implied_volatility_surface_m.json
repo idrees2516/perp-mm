@@ -1,0 +1,47 @@
+[
+  {
+    "url": "https://www.scribd.com",
+    "name": "Implied Volatility Surface | PDF",
+    "snippet": "The document discusses the implied volatility surface , noting that it is characterized by a volatility skew where implied volatilities increase as strike price ... Read more",
+    "host_name": "www.scribd.com",
+    "rank": 0,
+    "date": "",
+    "favicon": ""
+  },
+  {
+    "url": "https://www.scilit.com",
+    "name": "MODEL-FREE IMPLIED VOLATILITY: FROM SURFACE TO",
+    "snippet": "We propose a new method for approximating the expected quadratic variation of an asset based on its option prices.",
+    "host_name": "www.scilit.com",
+    "rank": 1,
+    "date": "",
+    "favicon": ""
+  },
+  {
+    "url": "https://summit.sfu.ca",
+    "name": "Modeling the Implied Volatility Surface: - SFU Summit",
+    "snippet": "by T Zhong · 2011 — This paper aims, to present a simple framework to capture the common characteristics of this structure based on the S&P 500 options in real time, to address the ... Read more",
+    "host_name": "summit.sfu.ca",
+    "rank": 2,
+    "date": "",
+    "favicon": ""
+  },
+  {
+    "url": "https://fraser.stlouisfed.org",
+    "name": "Predictable Dynamics in the S&P 500 Index Options Implied",
+    "snippet": "We find that not only the S&P 500 implied volatility surface can be successfully modeled, but also that its movements over time are highly predictable in a ... Read more",
+    "host_name": "fraser.stlouisfed.org",
+    "rank": 3,
+    "date": "",
+    "favicon": ""
+  },
+  {
+    "url": "https://www.semanticscholar.org",
+    "name": "Can the implied volatility surface move by parallel shifts?",
+    "snippet": "Can the implied volatility surface move by parallel shifts? Read more",
+    "host_name": "www.semanticscholar.org",
+    "rank": 4,
+    "date": "",
+    "favicon": ""
+  }
+]

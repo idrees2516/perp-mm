@@ -1,0 +1,1981 @@
+                                                   No Tick-Size Too Small: A General Method for
+                                                     Modelling Small-Tick Limit Order Books
+
+                                                   Konark Jain∗†‡ , Jean-François Muzy¶ , Jonathan Kochems† , Emmanuel Bacry§
+
+                                                             ‡Department of Computer Science, University College London, London, UK
+arXiv:2410.08744v3 [q-fin.TR] 4 Aug 2025
+
+
+
+
+                                                              ¶ SPE CNRS-UMR 6134, Université de Corse BP 52, 20250 Corte, France
+                                                                 §CEREMADE, CNRS-UMR 7534, Université Paris-Dauphine PSL
+                                                                   Place du Maréchal de Lattre de Tassigny, 75016 Paris, France
+                                                                     †Quantitative Research, JP Morgan Chase, London, UK
+
+                                                                          (Received 00 Month 20XX; in final form 00 Month 20XX)
+
+
+                                                 Tick-sizes not only influence the granularity of the price formation process but also affect market agents’
+                                                 behavior. We investigate the disparity in the microstructural properties of the Limit Order Book (LOB)
+                                                 across a basket of assets with different relative tick-sizes. A key contribution of this study is the identi-
+                                                 fication of several stylized facts, which are used to differentiate between large, medium, and small-tick
+                                                 assets, along with clear metrics for their measurement. We provide cross-asset visualizations to illustrate
+                                                 how these attributes vary with relative tick-size. Further, we propose a Hawkes Process model that not
+                                                 only fits well for large-tick assets, but also accounts for sparsity, multi-tick level price moves, and the
+                                                 shape of the LOB in small-tick assets. Through simulation studies, we demonstrate the versatility of
+                                                 the model and identify key variables that determine whether a simulated LOB resembles a large-tick or
+                                                 small-tick asset. Our tests show that stylized facts like sparsity, shape, and relative returns distribution
+                                                 can be smoothly transitioned from a large-tick to a small-tick asset using our model. We test this model’s
+                                                 assumptions, showcase its challenges and propose questions for further directions in this area of research.
+
+                                                 Keywords: Limit Order Book; Microstructure; Tick-Sizes; Simulation; Stylized Facts; Liquidity;
+                                                 Cross-Asset Visualization; Hawkes Process; Point Process
+
+
+
+
+                                           ∗ Corresponding author. Email: konark.jain.23@ucl.ac.uk
+
+                                           † Opinions expressed in this paper are those of the authors, and do not necessarily reflect the view of JP Morgan.
+
+
+
+
+                                                                                                         1
+1.    Introduction
+
+The rapid electronification of the financial market has made the data structure Limit Order Books
+the central domain of essentially all trading, particularly for equities. Limit Order Books match
+sellers with the buyers according to their price priority first, and queue priority second. These
+markets are classified as order driven instead of quote driven since there exists a lit, or in other
+words publicly visible, list of unmatched orders that any market participant can utilize for their
+trading needs. There are largely three kinds of orders: Market Orders (MOs), Limit Orders (LOs)
+and Cancel Orders (COs). Limit orders are representative of a market agent willing to buy / sell a
+certain quantity of the security at a certain price. Cancel Orders are cancellations of existing LOs
+by the market agent. Market orders are similar to limit orders however their price is aggressive
+enough to match quotes on the opposite side of the LOB (for eg. a buy MO will match with the
+LOs at ask side of the LOB). A lot of variations, provided by the exchange to their customers
+for a variety of reasons, exist in these three order types however these orders, in their essential
+components, have an order price and order size. The order price defines the price at which the
+agent placing the order is willing to buy or sell the asset.
+   The granularity of the order price in modern lit LOBs is set by a quantity known as the tick-size.
+By definition it is the minimum difference between two distinct price levels. Tick-sizes vary both
+by asset classes and markets. Focusing on equities, the tick-sizes are set to be constant in the US
+equities exchanges uniformly for all stocks1 to one cent (or 0.01$). However in Europe, the tick-
+sizes change with the price of each security on a ladder like logic. We will focus on US securities
+in this work. There are several discussions in the literature on which tick-size regime is optimal for
+the welfare of market participants (Bonart 2017, Graziani and Rindi 2023, Chung, Lee, and Rösch
+2020, Chao, Yao, and Ye 2018, Baldacci et al. 2023). Tick-sizes not only influence the granularity of
+the price formation process but also affect market agents’ behavior (O’Hara, Saar, and Zhong 2018,
+Chakrabarty, Cox, and Upson 2022, Dyhrberg, Foley, and Svec 2023). La Spada, Doyne Farmer,
+and Lillo 2011 establish certain facts of the long-term behaviour of the price process as they vary
+the tick-size. We note that the relation between tick-size and short term microstructural dynamics
+of a asset’s LOB has been well documented in the literature (Huang, Rosenbaum, and Saliba 2019,
+Dayri and Rosenbaum 2015). Robert and Rosenbaum 2010 showcase that the tick-size granularity
+price grid has certain zones around it which define where the ‘realized’ price will land on the grid
+given a continuous ‘efficient’ price of the security.
+   We define the ratio of the tick-size (in $) to the price (in $) as the relative tick-size. We report this
+ratio in units of bps which is equal to 10−4 . Numerous stylized facts of asset returns, along with their
+potential dependence on the relative tick-size, have been thoroughly reviewed in Bouchaud, Bonart,
+et al. 2018. It turns out that large-tick assets (i.e. assets with a large relative tick-size) and small-
+tick assets (those with a small relative tick-size) exhibit very different behavior as respect to their
+microstructural properties. Some securities that possess some traits of a large-tick asset and some
+other traits of a small-tick asset are categorized as ‘medium-tick’ securities. To differentiate between
+large- and small-tick asset features, Bouchaud, Bonart, et al. 2018 analyze various microstructural
+characteristics, including the bid-ask spread, limit order arrival rates, order size distributions, LOB
+shape, and top-of-book volumes relative to daily traded volumes. Similarly, Briola, Bartolucci, and
+Aste 2024a, also test the distribution of bid-ask spread, volumes at the top of the LOB and the
+distance between the top of the LOB and the 10th best top of the LOB against the three categories
+of relative tick-size. They find that each of these three stylized facts differ remarkably across these
+three categories. Further in Briola, Bartolucci, and Aste 2024b, the authors show that the mutual
+information of the LOB top 10 best queues on both sides of the LOB have significantly different
+structures across these three categories of relative tick-size. All these findings highlight the need
+for distinct modeling approaches as respect to the relative tick-size.
+
+
+1 Certain penny stocks have a tick-size of one hundredth of a cent however their market capitalisation is not significant.
+
+
+
+
+                                                               2
+  In terms of modelling the LOB dynamics, Gould et al. 2013 conducted a comprehensive review
+of Limit Order Books (LOBs), examining their characteristics and presenting various models for
+LOB simulation. Similarly, Cont 2011 provided a survey that highlighted the effectiveness of several
+zero-intelligence models in LOB modeling, offering empirical observations to validate the models’
+outputs. For a more detailed exploration of the microstructural statistics of the LOB and the
+associated modeling techniques, the work by Abergel, Anane, et al. 2016 serves as a key reference.
+Jain et al. 2024b is a more recent review with a breakdown on the basis of the core methodology
+used, and the stylized facts tested. Particularly, they note that the Hawkes Process has emerged as a
+promising model for addressing the limitations of Poisson Processes in modeling Limit Order Book
+(LOB) queueing systems. Bacry, Mastromatteo, and Muzy 2015 provide a comprehensive review,
+outlining the fundamental concepts of the Hawkes Process, including its mathematical foundations,
+key properties, and various applications, with a particular focus on Limit Order Book models.
+Recent studies, such as those by Hawkes 2018, have further explored the financial applications
+of Hawkes Processes, underscoring their utility in modeling a range of market phenomena. The
+extension to multidimensional Hawkes Processes has gained traction in LOB modeling, leading to
+the development of various formulations. For instance, Toke 2010 introduces a two-agent model
+employing one-dimensional Hawkes Processes for market orders and limit orders. Bacry, Jaisson,
+and Muzy 2016 take a different approach by categorizing LOB events and utilizing an eight-
+dimensional Hawkes Process to model the bid and ask sides separately. Kirchner 2017 propose a non-
+parametric estimation method for Hawkes Processes, optimizing hyperparameters using the AIC
+statistic. Jain et al. 2024a extend the non-parametric estimation method for slowly decaying kernels.
+They develop a Compound Hawkes Process with spread closing events being state-dependent to
+model the LOB while being cognizant of the distribution of individual orders’ sizes. They showcase
+the fact that their methodology is general enough to be applied to all kinds of assets however due
+to their model assumptions being too strong for small-tick assets, their model fails in matching the
+stylized facts of small-tick equities.
+  To date, the modeling of the Limit Order Book has focused predominantly on large-tick assets,
+leaving a significant gap in the literature concerning small-tick assets. We categorize an LOB model
+as a full LOB model if the modelling method is general enough to be applied to deeper dimensions
+rather than just the top of the LOB. We review the mathematical methodology of some of the state
+of the art in the following. Abergel and Jedidi 2015, using the exponential kernels of a multivariate
+Hawkes Process, model a moving frame of the LOB with K price limits on each side of the LOB
+measured from the opposite best quote. Therefore the frame moves with events at both sides. They
+develop the generator operator and thereafter long time limits of the price and volume processes
+from this model. Using a different approach, Cont and Müller 2021 propose an SPDE (Stochastic
+Partial Differential Equations) model for the centered volume density u(x, t), representing volume
+at x ticks from the mid-price. Limit orders and market orders are modeled as functions of x, with
+cancellations handled in three ways: constant multipliers over Limit Order intensities, diffusion for
+cancel-and-replace near existing levels, and convection towards the mid-price for liquidity seekers.
+A multiplicative Wiener process is added to capture high-frequency trading activity. Similarly,
+Horst and Xu 2019 develop step functions for instantaneous volume density on each side of the
+LOB, as functions of time and an absolute price coordinate y. Their framework is quite general
+and they formulate the price and volume dynamics within this framework and study their long
+time limits. While these SPDE models are useful for calculations of the steady state behaviour of
+a general LOB, we still stress the gap in literature on simulating a discrete price grid general LOB
+which is faithful to the stylized facts of the LOB.
+  This study presents visualizations of key stylized facts in market microstructure and seeks to
+quantify the specific relationship between decreasing relative tick size and the observed trends. To
+the best of our knowledge, this is the first work which defines quantifiable statistics of the LOB
+dynamics and depict their variation with relative tick-size of several assets. We showcase the fact
+that with the constant tick-size of the US securities and with a wide range of associated prices
+of the security, the LOB behaves significantly differently with varying relative tick-size. The aim
+
+
+
+                                                 3
+of this discussion is to then highlight the challenges of modelling LOBs in a situation when the
+relative tick-size is very small. We tackle the problem of simulating a general LOB, regardless of
+its relative tick-size, by modelling the LOB dynamics using a point process. Our contribution can
+be summarised as:
+
+       (i) In Section 2, we provide evidence for a set of stylized facts and introduce clear metrics for
+           their measurement. We showcase the fact that certain stylized facts vary in a monotonous
+           manner from large-tick to small-tick assets. In order to motivate the interest of using Hawkes
+           Process models across all relative tick-sizes, we notably consider a stylized fact known as
+           leverage.
+      (ii) In Section 3, we propose an extension to the Compound Hawkes Model in Jain et al. 2024a
+           which is also capable of modeling small-tick assets with a sparse LOB and wide spreads.
+           We introduce the notion “meta-queues” of the LOB in order to maintain model parsimony.
+     (iii) In Section 4, we showcase the universality of this model (from small to large-tick assets)
+           by depicting various attributes of the LOB by varying the parameters of this model. We
+           further identify certain ‘critical’ parameters which can be controlled to have a large- or
+           small-tick simulated LOB.
+     (iv) In Section 5, we discuss the calibration techniques and then in the appendix (Appendix C),
+           we challenge the assumptions of our model using empirical evidence. Finally, we propose
+           future research directions to tackle them within our model’s framework.
+
+
+
+2.     Stylized Facts related to Tick-Size
+
+To assess the variations in microstructural properties of the Limit Order Book (LOB) across dif-
+ferent tick-sizes, we analyze several key aspects of LOB states over a one-year period, and report
+their empirical characteristics. These characteristics are commonly referred to in the literature as
+stylized facts, which represent consistent empirical regularities observed in financial markets (Cont
+2001, Bouchaud, Bonart, et al. 2018). The selection of stylized facts is intended to ensure that the
+most salient features of the LOB microstructure are captured within this statistical framework,
+thereby facilitating a comprehensive understanding of its dynamic behavior.
+  In this section, we present an analysis of several stylized facts for 15 assets over a whole year’s LOB
+data (from 2nd January 2019 to 30th December 2019) i.e. 250 trading days. Some basic statistics
+related to each asset of this collection are shown in Table 1. For each asset, high-resolution, tick-
+by-tick LOB data obtained from the LOBSTER provider (LOBSTER: Limit Order Book System
+- The Efficient Reconstructor n.d.) is employed. Let us point out that the assets in our collection
+are all US equities with large capitalization and therefore have all a constant tick size δ = 1 cent 2 .
+  In order our study to cover a large variety of dynamics, we chose a collection of assets with a wide
+range of average mid-price varying from hPmid i =6$ (SIRI) to hPmid i =1800$ (BKNG). The mid-
+price average was computed over the whole period averaging on all the mid-price change events.
+In that sense it corresponds to an event-average quantity as per convention in the literature3 .
+  In order to study tick size related stylized facts, we have to choose a universal proxy that we will
+be used for comparing cross-asset tick-sizes.
+
+
+
+
+2 Some US equities have a tick size of one-hundredth of a cent however their market capitalization is very small compared to
+
+the equities considered in this study.
+3 Let us note that, throughout the paper, given a time dependent quantity a(t), hai will denote the corresponding event-average
+
+(as for the average mid-price hPmid i) and a will denote the corresponding time-weighted average (as for the average spread s),
+see Eq. (2).
+
+
+
+
+                                                              4
+Asset    Avg Spread (s)        Avg Mid-Price (hPmid i)               Relative Tick-Size ()    Category
+           (in ticks)                 (in $)                                (in bps)
+ SIRI         1.03                      6.07                                  16.47            Large-tick
+ BAC          1.06                     29.40                                   3.40            Large-tick
+INTC          1.09                     45.50                                   2.19            Large-tick
+CSCO          1.09                     51.31                                   1.94            Large-tick
+ORCL          1.10                     54.05                                   1.85            Large-tick
+ABBV          2.30                     76.86                                   1.30           Medium-tick
+  PM          2.61                     81.89                                   1.22           Medium-tick
+MSFT          1.25                    129.44                                   0.77           Medium-tick
+ IBM          3.37                    137.94                                   0.72           Medium-tick
+AAPL          1.97                    208.62                                   0.48           Medium-tick
+TSLA          12.66                   270.94                                   0.36            Small-tick
+CHTR          23.76                   394.76                                   0.25            Small-tick
+GOOG          57.98                   1186.57                                  0.08            Small-tick
+AMZN          46.81                   1777.35                                  0.05            Small-tick
+BKNG         162.39                   1859.92                                  0.05            Small-tick
+Table 1.: Data Description: We make use of 15 assets which are the constituents of S&P500 as of 2nd
+January 2019 with a wide range of average mid-prices, average spread and relative tick-sizes. We use tick-
+by-tick data for one calendar year (2nd January 2019 to 30th December 2019) from LOBSTER: Limit Order
+Book System - The Efficient Reconstructor n.d. The assets are categorized into Large- ( ∈ [1.5, [), Medium-
+( ∈ [0.4, 1.5[) and Small-tick ( ∈ [0, 0.4[) according to the relative tick-size .
+
+
+2.1.    The relative tick size : a universal proxy to compare cross assets tick-sizes
+Traditionally, in order to compare cross asset tick size, one uses the average bid-ask spread value
+expressed in ticks (Bouchaud, Bonart, et al. 2018; Briola, Bartolucci, and Aste 2024a). The bid-ask
+spread s(t) of an asset at a given time t is defined by the difference between the best ask price and
+the best bid price at time t. Thus it is defined (when expressed in ticks) by :
+
+                                                   pask (t) − pbid (t)
+                                         s(t) :=                                                        (1)
+                                                            δ
+
+The average spread can then be defined as a time-weighted average denoted s as follows :
+                                                   PN
+                                                     i=1 s(ti )∆ti
+                                           s :=                      ,                                  (2)
+                                                            T
+
+where the ti ’s correspond to the timestamp of the jumps of the s(t) process and ∆ti = ti+1 − ti
+and T the total observed duration. This time-weighted averaging is performed with the objective
+of making the measurement of average spread to be robust to outliers that persist for a very short
+duration in the LOB. A simple event based average would likely be biased due to the presence of
+outliers.
+   The average time-spread s of each asset of our assets collection are displayed in Table 1. One sees
+that it covers a very wide range of value from 1.03 ticks (SIRI) to 162.39 ticks (BKNG). However,
+although this quantity is commonly used as a proxy for comparing cross-asset tick size, it has two
+main drawbacks. First of all, it does not take directly into account the actual size (in the currency)
+of the tick, which, on some markets, could vary a lot even for very liquid and highly capitalized
+assets (e.g., London Stock Exchange, Xetra Frankfurt, etc.). It is natural to expect that this actual
+size has some impacts on actual statistical properties of the LOB dynamics. Secondly, the average
+spread size is mechanically floored by one. So, it prevents from comparing the tick size of two
+different large-tick assets.
+
+
+
+                                                        5
+  Thus, in our study, as a proxy for comparing the tick size of the various assets, we prefer to use
+the relative tick-size (measured in basis points, bps) defined by
+
+                                                      δ
+                                              :=             × 104                                        (3)
+                                                    hPmid i
+
+As shown in Table 1, the relative tick size of the assets of our collections covers a very wide range
+of values from 16.47 bps (for SIRI) to 0.05 bps (for BKNG).
+  Following this proxy, for the sake of simplicity, we decide to regroup the assets of our collection
+into 3 groups :
+  • Large-tick assets ( ≥ 1.5) : SIRI, BAC, INTC, CSCO, ORCL
+  • Medium-tick assets ( ∈ [0.4, 1.5[) : ABBV, PM, MSFT, IBM, AAPL
+  • Small-tick assets ( < 0.4) : TSLA, CHTR, GOOG, AMZN, BKNG
+  We are now ready to present the various tick size related stylized facts.
+
+
+2.2.   Bid-Ask Spread : Mean and Distribution vs Relative Tick-Size
+
+
+
+
+Figure 1.: Average Spread (in ticks) vs Relative Tick Size(in bps) in a log-log scale : Remarkably,
+the average spread appears to be highly correlated with the relative tick size. The figure reveals clearly two
+regimes : a regime for large-tick assets (purple plain-line) for which the average spread is basically constant
+and equal to 1 tick (the minimum constrained value for the spread), and a regime for small and medium-tick
+assets (orange plain-line) for which (as already pointed out in Bouchaud, Bonart, et al. 2018) the spread
+seems to be a power-law (Eq. (4)) of the relative tick-size with an exponent close to -1 (the slope of the
+orange plain line is -1.23).
+
+   In Fig. 1, we plot, for each asset of our collection, the average spread s against the relative
+tick size  on a log-log scale to explore the relationship between relative tick-size and spread.
+Unsurprisingly, we observe a gradual increase in the mean bid-ask spread as the relative tick-size
+decreases across assets in the dataset. For instance, the mean spread for INTC, a large-tick asset, is
+1.02 ticks, whereas for AMZN, a small-tick asset, it reaches 47.18 ticks. The figure clearly reveals
+two regimes. A first regime for large-tick assets, for which, unsurprisingly, due to the constraint
+that the spread cannot be smaller than 1, the average spread is basically constant and equal to 1.
+A second regime for medium and small-tick assets, for which s, as a function of , seems to follow
+a power law with an exponent close to −1. Thus, we state the following approximate relations for
+
+
+
+                                                       6
+some constant ks :
+                             (
+                              1,          for large-tick assets
+                          s≃                                                                          (4)
+                              ks −1 ,    for small- and medium-tick assets
+
+ Let us point out a similar relation (to the latter relation) was found in Bouchaud, Bonart, et al.
+2018.
+
+
+
+
+Figure 2.: Spread Distribution’s Index of Dispersion vs Relative Tick-size on a log-log scale : We
+observe that the index of dispersion D decreases while the relative tick-size increases. There seems to be
+a single regime for both small and large-tick assets implying a smooth transition of spread distribution’s
+shape. The slope of the linear regression fit is −1.36 corresponding to the power-law regime of Eq. (5).
+
+   Appendix A (Fig. A1) focuses on the distribution of the instantaneous spread s(t) for 3 different
+assets (resp. large, medium and small-tick). The shape appears to be very different depending on
+the tick-size. In order to characterize these shapes, we make use of the Index of Dispersion metric
+(noted D hereafter) defined as the ratio of the variance of the distribution (denoted by σ 2 ) with
+                                                          2
+the mean of the distribution (denoted by µ) i.e. D := σµ . This choice is motivated by the empirical
+observation that with decreasing relative tick-size, one observes the mean shifting from one tick to
+multiple ticks however the tail of the distribution dies quicker as well. Therefore the mean increases
+while the variance does not seem to increase on an equivalent scale. We empirically measure the
+Index of Dispersion (D) over one calendar year. Fig. 2 displays D as a function of the relative
+tick-size in a log-log scale. One can clearly observe a definitive linear trend as we decrease the
+relative tick-size with a slope of −1.36, so we have the following approximate relation
+                                                        3
+                                               D ∝ − 2 .                                             (5)
+
+Thus the shape of the spread distribution becomes less and less dispersed when increasing the
+relative tick-size of an asset. Let us point out that, unlike the previous figure, there does not seem
+to be a regime change when we move from large to small-tick assets.
+
+
+2.3.   Trade-driven mid-price changes: Probability Distribution vs Relative Tick-Size
+Mid-price changes can occur either due to a bid/ask order at a new best price or due to a market or
+cancellation order depleting the best bid or best ask queue. Since the price of an asset is restricted
+
+
+
+                                                    7
+Figure 3.: Mean Mid-Price Changes (in $) vs Relative tick-size (in bps) in a log-log scale: The
+figure reveals clearly two regimes. For large-tick assets mid-price basically always change by half a tick (i.e.
+0.005 $), this is not the case for small and medium-tick assets. For the latter, a linear behavior (slope of
+−0.955) is found. Thus the trade induced mean price changes are inversely proportional to the relative
+tick-size (Eq. (7)). As explained in the text, it supports the use of Geometric Brownian Motion models of
+the price process.
+
+
+
+
+Figure 4.: Histogram (log-log) of Trade induced Mid-Price Moves (in $): Notably the tail of all
+large (red) and medium (green) tick assets quickly dies quickly after half a tick however the distribution has
+a higher variance and a higher (second) mode for small-tick assets (blue). This implies that it is not just the
+mean of the mid-price changes that vary with relative tick-size but the shape of the distribution changes
+significantly as well.
+
+
+
+to be a multiple of the tick-size, the mid-price change has a minimum constrained value of half a
+tick. In this section, we are focusing on mid-price changes triggered by trades. We ignore the mid-
+price changes due to cancellations and limit orders placed inside the spread for two reasons. First,
+we want to decouple the effect of the current bid-ask spread to the mid-price changes. Therefore
+
+
+
+                                                       8
+limit orders placed inside the spread are excluded. Secondly, in order to filter spoofing1 driven
+mid-price changes, we exclude the cancellations as well. More precisely, we study the mean trade
+induced mid-price moves defined by
+
+                                             hrmid i := E(trades) ∆pmid (ttrade ),                                             (6)
+
+where pmid (t) is the instantaneous mid-price at time t and ∆pmid (ttrade ) the variation of the mid-
+price directly induced by the trade occurring at time ttrade .
+   Fig. 3 displays hrmid i versus the relative tick-size on a log-log scale. Again, the figure clearly
+reveals two regimes. For large-tick assets, hrmid i is basically constant and equal to its minimum
+constrained value (1/2 tick = 1/2 cent), whereas for medium and small-tick assets, the two quanti-
+ties seem to be linked, in a good approximation, by a power law (the orange plain line has a slope
+very close to the value −1). Thus we can therefore state the following approximate relation for
+some constant kr :
+                                         (
+                                             1
+                             hrmid i ≃       2,         for large-tick assets
+                                                                                                                               (7)
+                                             kr −1 ,   for small- and medium-tick assets
+
+  Since the relative tick-size is inversely proportional to the price of the security (see Eq. (3)), we
+therefore conclude that the mean of trade driven mid-price changes is almost linearly related to the
+current price of the security. This experiment supports the use of geometric scaling for price process
+models (the most popular one being the Geometric Brownian Motion). As mentioned previously,
+this is not true for large-tick assets due to the flooring of mid-price changes at half-ticks.
+  Actually, not only the mean of mid-price change induced by market orders depends stongly on
+the relative tick-size but the distribution too. In Fig. 4, we overlay the density of mid-price moves
+resulting from a market order in the LOB. We note that the tail of the distributions become fatter
+as we decrease . Further we can see clearly that while the mode of all distributions is at 1/2
+cents, the second mode increases rapidly with decreasing . These observations imply that the
+distribution of mid-price changes is heavily shaped by the asset’s relative tick-size. For large-tick
+assets like SIRI, the probability of a price move exceeding one tick (e.g., one cent on the x-axis) is
+almost zero. Conversely, for small-tick assets, price moves of hundreds of ticks (i.e. one dollar) are
+relatively common.
+  These results are not very surprising. Indeed, on the one hand for large-tick assets, market
+participants that send market orders are generally reluctant to deplete more than one level of the
+LOB at once. The induced “loss” of 1 (or more) tick for part of the order is significant, since the
+relative tick-size is large. Thus most market orders induce a change of 1/2 tick in the mid-price.
+On the other hand, when the relative tick-size is small (or medium), a “loss” of 1 tick for a market
+participant is not that much significant, thus market participants are much less reluctant to deplete
+several queues with a single market order. As shown in Appendix A (see Fig. A2), this behavior
+can be confirmed by studying the average market order sizes compared to the best queue size as a
+function of the relative tick-size of the asset.
+  Let us finally point out that the overall phenomenon is reinforced by the fact that the LOB of
+small-tick assets is much sparser that the one of a large-tick asset (and sparsity of the LOB, induces
+larger move in the mid-price). See Section 2.5 for sparsity related stylized facts.
+
+
+
+
+1 Spoofing is defined as a market manipulative practice where a trader intentionally places large orders to buy or sell an asset on
+
+one side of the order book, with the sole purpose of creating a false impression of market demand or supply, and then quickly
+cancels those orders before they are executed.
+
+
+
+
+                                                                9
+2.4.   Shape of the LOB: Average Volume Distribution and its Maxima vs Relative
+       Tick-Size
+
+
+
+
+Figure 5.: Shape of the LOB - empirical density (log-log): We plot the distribution of liquidity across
+price levels in this figure (Eq. (9)). The tails of large (red) and medium (green) tick assets is insignificant
+beyond 10 ticks and hence have been omitted. For all large- and most of the medium-tick assets, most of the
+liquidity is at the top of the LOB. As we decrease the relative tick-size, the distribution shifts progressively
+from near-top concentrated distribution to flatter distributions and finally to much deeper concentrated
+distributions. Actually, for small-tick assets (blue), we can clearly see a shift of the maxima to deeper levels
+as well as consistent shapes of the LOB.
+
+
+  Let the volume resting at a price level p at time t be denoted as Q(p, t), which refers to the
+outstanding quotes at that price. We define the ‘instantaneous’ shape of the LOB at time t as the
+normalized distribution of the volume Q(p, t) as a function of the distance of the price level p from
+the mid-price pmid (t) and denote it by q(x, t) where x := p−pmid δ
+                                                                    (t)
+                                                                        is the distance from mid-price
+in ticks. Further we define the average shape of the LOB as the time-weighted average of q(x, t)
+denote it by q(x). Similar to Eq. (2), we have for index i = 1, ..., N and time 0 ≤ ti ≤ T , LOB
+volume distribution q(x, ti ) lasting for ∆ti seconds, so the calculation of q(x) is:
+
+
+                                                  Q(pmid (t) + δx, t)
+                                      q(x, t) := P                                                          (8)
+                                                  y Q(pmid (t) + δy, t)
+                                                 PN
+                                                     q(x, ti )∆ti
+                                        q(x) := i=1                                                         (9)
+                                                       T
+
+The average shapes of the LOB for all 15 assets are displayed in Fig. 5. It clearly shows that the
+distribution of liquidity shifts from near-top concentrated distribution for large-tick assets to flatter
+behavior for medium-tick asset and finally to deeper concentrated distribution for small-tick assets.
+Table 2 displays the corresponding quartiles of these distributions. One of the primary observations
+we have from this table is that around 50% of liquidity of the entire LOB is in the first ∼ 2.5 price
+levels (measured from the mid-price) for large-tick assets. This along with the fact that the spread
+
+
+
+                                                      10
+                      Asset      1st Quartile      2nd Quartile       3rd Quartile
+                       SIRI         1.1 ± 0.54        2.7 ± 0.88         5.2 ± 1.10
+                       BAC          0.7 ± 0.42        2.2 ± 0.52         4.6 ± 0.62
+                      INTC          1.3 ± 0.40        2.6 ± 0.35         5.1 ± 0.53
+                      CSCO          1.3 ± 0.39        2.5 ± 0.29         5.0 ± 0.53
+                      ORCL          1.1 ± 0.45        2.5 ± 0.33         4.6 ± 0.43
+                      MSFT          1.5 ± 0.15        2.9 ± 0.43         5.5 ± 0.33
+                      AAPL          1.8 ± 0.31        3.8 ± 0.43         6.5 ± 0.51
+                      ABBV          1.6 ± 0.38        3.5 ± 0.55         6.1 ± 0.70
+                        PM          1.6 ± 0.40        3.6 ± 0.61         6.4 ± 0.84
+                       IBM          2.5 ± 0.66        4.9 ± 1.04         7.9 ± 1.36
+                      TSLA          7.7 ± 2.63       15.0 ± 4.37        23.4 ± 5.80
+                      CHTR         11.8 ± 2.51       20.4 ± 4.44        33.6 ± 9.27
+                      AMZN         32.1 ± 6.32       49.2 ± 8.52       67.0 ± 10.45
+                      GOOG         31.2 ± 6.20       47.6 ± 8.41       66.9 ± 10.23
+                      BKNG         59.3 ± 8.01       78.6 ± 7.52        98.8 ± 5.95
+Table 2.: Shape Quartiles (in ticks): For the 15 stocks we study, we report the three quartiles of the
+average shape of the LOB (q(x)) in this table. As we can see the 1st and 2nd quartile for large-tick assets
+remains constant at one tick and three tick distance respectively from the mid-price. This underlines the
+fact that the available volume for these assets is concentrated at the top of the LOB. This fact is not true
+for medium and small-tick assets as can be seen by the almost monotonous shifting of the quartiles deeper
+in the LOB. Therefore the liquidity in medium- and small-tick assets is not concentrated at the top but
+rather is distributed across various levels deeper in the LOB.
+
+
+
+
+Figure 6.: Depth with Maximum Liquidity of the LOB (log-log): Again we observe two regimes - the
+large-tick assets have the maximum liquidity at the top of the LOB (which is at a distance of 1/2 tick of the
+mid-price) for the small-tick assets, the maximum liquidity is correlated with the current relative tick-size
+(Eq. (10)) . This correlation is power law with an exponent over relative tick-size of approximately − 32 .
+
+is almost always one tick in these assets implies that around half the liquidity of the LOB lies within
+the top two price levels of a large-tick LOB. This is clearly not the case for medium- and small-tick
+assets where the liquidity is more spread out across several deeper price levels. Further, the table
+clearly shows that basically the quartiles are increasing with the relative tick-size, indicating that
+a “shift” of the mass of the distribution on the right side as the relative tick-size decreases. This
+result is confirmed by Fig. A3 in Appendix A.3 which illustrates this “shift” by displaying some
+per asset daily and averaged over the year shapes of the LOB for a large, medium and small-tick
+
+
+
+                                                     11
+asset.
+   The same “shift” can be illustrated directly plotting the average shape of the LOB profile (i.e.
+arg maxx q(x)) as a function of the relative tick-size as done in Fig. 6. As usual, the figure reveals
+two regimes. On the one hand, large-tick assets have the maxima of the shape uniformly at half
+a tick away from the mid-price (fit shown in purple line). On the other hand we see an almost
+power-law trend wherein the maximum liquidity shifts deeper in the LOB as we decrease the
+relative tick-size (fit shown in red line). The slope of the red line is −1.513, therefore the relation
+is approximately power law with an exponent of − 32 over the relative tick-size. For some constant
+kq , these results can be summarized as :
+                                       (
+                                           1
+                    arg maxx q(x) ≃        2,              for large-tick assets
+                                                                                                          (10)
+                                                − 32
+                                         kq           ,   for small- and medium-tick assets
+
+
+
+
+Figure 7.: Empty Levels between Top and Top + 1 (log density) : This depicts that the distribution
+of the number of empty levels becomes flatter as we decrease the relative tick-size. Indeed we can clearly
+observe that for large-tick assets (red), the distribution is very narrow and most of the mass is at 0. However
+for small-tick (blue), there is a significant probability of more than 10 empty levels in the LOB.
+
+   Let us point out that Bouchaud, Bonart, et al. 2018 mention the same fact that most liquidity in
+small-tick assets actually lies much deeper in the LOB however to the best of our knowledge, our
+work is the first to form a statistical relation between this proxy of ‘market depth’ and relative tick-
+size or mid-price. Since x is measured from the mid-price, and since the spread is scaling with the
+exponent of −1, the maximum volume’s distance from the respective top should scale in a square-
+root manner with the inverse of relative tick-size from our observations. In Appendix A.3, we also
+plot the empirical density of the instantaneous maxima to analyze the depth at which maximum
+liquidity lies in the LOB in Fig. A4. We observe that not only the maxima of the average shape of
+the LOB is shifting deeper in the LOB but also the distributions of maxima of the instantaneous
+shape of the LOB are remarkably different. As we decrease , we clearly see the instantaneous
+maxima’s modes shifting deeper as well. We can therefore conclude that the top of the LOB is
+
+
+
+                                                            12
+not necessarily the best place to post a passive limit order for these categories of assets since the
+maximum liquidity most likely lies much deeper in the LOB.
+
+
+2.5.   Sparsity of the LOB: Empty Price Levels and their effect on the instantaneous
+       LOB’s Shape
+
+
+
+
+Figure 8.: Typical vs Average Shape of the LOB: This measure of Wasserstein Distance (Eq. (11))
+indicates how different, on a time-weighted average scale, is the instantaneous shape of the LOB from the
+average shape. This difference indicates whether the shape of the LOB remains persistent in the LOB or
+does the LOB’s liquidity vary a lot owing to the sparse levels in the LOB. As we can see clearly here, there
+is an increasing trend as we decrease the relative tick-size however this relation seems to be non-linear. The
+error bars denote the variance of the Wasserstein Distance observed in our dataset.
+
+
+   A well known feature in small-tick assets’ LOB is that not every price level in the LOB will have
+liquidity. In this section we focus on the sparsity of the LOB as a function of the relative tick-size.
+   The most straightforward way to measure the sparsity of some LOB is to count the number
+of empty levels between successive quotes. Following this idea, let ne (i, t) denote the number of
+empty levels between the two successive quotes ranked i and i + 1, at time t (for each rank i, we
+add up the numbers on bid and ask sides). Fig. 7 displays the empirical distribution (log-scaled)
+of ne (1, t) (number of empty levels between the best quote and the second best quote) sampled
+at each time t. Notice that as the relative tick-size decreases, the distribution becomes flatter and
+heavier-tailed. This clearly implies that while for large-tick and medium-tick assets, the LOB has
+liquidity in almost all levels near the top of the LOB, for small-tick assets, we can have dozens of
+price levels empty between the best and the second best quote. In Appendix A.4, we confirm that
+this pattern persists for deeper levels in the LOB (Fig. A5).
+   However, previous measurements can be biased by, for example, a single unit volume order
+standing alone in their queue. To avoid these biases, as a sparsity proxy, we choose to measure
+the time average (and the corresponding variance) of the Wasserstein distance (or Earth-Mover
+distance) l(q, q(., ti )) between the average shape of the LOB q(x) and the shape of the LOB q(x, ti )
+
+
+
+                                                     13
+at a timestamp ti :
+                                                            X
+                                          l(q, q(ti )) :=        |q(x) − q(x, ti )|∆x                                           (11)
+                                                             x
+
+Not surprisingly, Fig. 8 shows that roughly, the larger Wasserstein distance the smaller the relative
+tick-size. However, let us point out the relation between the two is not linear and there are a few
+outliers (e.g., BKNG, MSFT).
+
+
+2.6.     LOB Events and their Endogenous Excitation: Structural Similarities across
+         Relative Tick-Sizes
+As previously discussed, a Limit Order Book can be modeled as a queuing system, where various
+types of events contribute to the formation and evolution of these queues. Empirical observations
+suggest that the realizations of these events persistently exhibit both cross-correlation with other
+events and autocorrelation with themselves. Notable works in this direction include Lillo and
+Farmer 2004, Bouchaud, Farmer, and Lillo 2009, Yamamoto and Lebaron 2010, and, Tóth et al.
+2015. This phenomenon is commonly referred to as market endogeneity (Bouchaud, Bonart, et al.
+2018), reflecting the idea that market activity is influenced by its own past behavior. Our focus
+lies in analyzing the conditional probability distribution of these events, given the history of prior
+events, in order to capture the feedback mechanisms inherent in the dynamics of the LOB. Inspired
+by Lu and Abergel 2018, in this section, we study how the occurrence of certain events in the LOB
+affects the likelihood of other events happening shortly afterward.
+   Let us denote an event e happening at x ticks distance from the respective top of the LOB by ex .
+We use positive (resp. negative) values for x to refer to ask (resp. bid) side events. In the following
+we will consider four types of events e1 :
+   • Passive Limit Orders (e = LO), i.e., limit orders which do not change the mid-price
+   • Active or ‘In-Spread’ Limit Orders (e = IS) i.e. limit orders which are posted at an improved
+     price than the respective top price,
+   • Cancel Orders (e = CO),
+   • and Market Orders (e = M O)
+Let us note that market orders can only occur at best levels, thus M Ox is only valid for x = 0.
+                                 (1)     (2)
+  Given two consecutive events ex and ey , we compute the ratio of the conditional probability
+                           (2)           (1)                                                    (2)
+                                                                                                y    x                 P (e(2) |e(1) )
+(i.e., the chance of ey given ex ) to the unconditional probability of ey occurring i.e.          (2)    .
+                                                                                              P (ey )
+This ratio is known as Conditional Probability Leverage or simply ‘leverage’. We illustrate the
+results in Fig. 9 for two assets : a large-tick asset (BAC) on the left and small-tick asset (GOOG)
+on the right. For some more plots for a medium-tick asset (IBM) and another small-tick asset
+(AMZN), we refer the reader to Fig. A7 in the Appendix A.5. To facilitate a qualitative analysis,
+                                                                                                       (1)
+we plot the leverage for all these events on a 2D grid with the x-axis representing an event ex
+                                         (2)
+and the y-axis the successive event ey . As indicated by the colormap, a red (resp. blue) shade
+corresponds to a leverage higher than one which corresponds to an excitation (resp. inhibition) of
+ (2)      (1)
+ey by ey . For the large-tick asset we use a linear scale for x and y with x, y ∈ [0, 10[. For the
+small-tick asset we use a linear scale for x and y up to x, y < 10 and a log scale for x, y ≥ 10 and
+smaller than the 95% quantile of the shape of the LOB (this is done to enforce high resolution near
+the top of the LOB).
+
+
+1 Of course we are aware there exist several more order types offered by the exchanges (for eg. fill-or-kill, stop loss etc). However
+
+these four types of events are the most basic ones. And the more exotic ones can generally be thought, mathematically, as a
+combination of these four basic order types.
+
+
+
+
+                                                                 14
+                (a) BAC (Large-tick)                                  (b) GOOG (Small-tick)
+Figure 9.: Leverage (from top of the LOB): Red shade implies Excitation, White implies In-
+dependence and Blue implies Inhibition - The x-axis represents the preceding event, and the y-axis
+represents the future event. This figure highlights both common and distinct features across different assets.
+Notably, similar patterns are observed in LO-LO, CO-CO, and MO-MO excitations, while differences are
+evident in CO-LO and LO-CO blocks between large-tick (Fig. 9a) and small-tick (Fig. 9b) assets. For a
+detailed analysis, see the main text.
+
+
+  Fig. 9 shows that most of the main patterns of the leverage do not seem to depend strongly on
+the relative tick sizes (albeit with different scaling). Thus, the way events influence each other is
+consistent, up to a linear-log scaling, regardless of how large or small the tick-size is. These findings
+provide insights about the dynamics of event interactions within the LOB. Let us point out some
+of the main patterns that do not depend on relative tick-size aand some of the main differences
+that do depend on relative tick-size :
+     (i) Whatever the relative tick-size is, we observe that LOs excite COs and vice-versa. This
+         is not surprising as Cancels are causally related to previously posted LOs, and, Cancels
+         usually imply posting a new LO at a possibly different depth from the mid-price.
+    (ii) Whatever the relative tick-size is, we observe that the LOs at the top of the LOB behave
+                                                                                              (1)
+         remarkably differently from the ones at deeper levels. For instance, in Fig. 9a, ex = LO0
+         mostly inhibits other orders (i.e. the vertical line is blue colored) however x = LO2 excites
+          (2)
+         ey = LO0/1/2 . A similar pattern is observed in Fig. 9b.
+   (iii) For small-tick assets, COs and LOs behave very similar to each other except for the off-
+         diagonal terms which indicates that deeper LOs lead to cancellations nearer to the top.
+         Additionally deeper COs lead to LOs nearer to the top as well. However the pattern is
+         really difference for large-tick assets (see Fig. 9b). Fig. A7a in the Appendix A.5 shows that
+         the transition is smooth going from small to medium to large-tick assets.
+   (iv) ISs are both self excited and cross excited by opposite end LOs and COs in a triangular
+         fashion. This is not visible in Fig. 9a due to the fact that the probability of a higher than
+         one tick distance from mid-price IS event is very low, but in Fig. 9b, one can clearly see
+         the self excitation and the cross excitation by LOs and COs in the red anti-diagonal. This
+         is an interesting un-intuitive finding as deeper LOs and COs seem to be affecting opposite
+         side in-spread LOs.
+    (v) ISs excite other events very similarly between small and large-tick assets. They seem to
+
+
+
+                                                     15
+          excite themselves both on the same and the opposite side of the LOB, and in general
+          looks to increase all kinds of events’ occurrence probability. Notable exceptions are when
+          IS happens very close to the current top of the LOB.
+     (vi) As already mentionned, MOs naturally only occur at the top of the LOB, however we can
+          see very similar patterns across all types of assets for market orders. They excite all other
+          kinds of orders and are themselves inhibited by previous LOs and COs.
+
+
+3.     A Meta-Queue Hawkes Model for Limit Order Books
+
+In this section, we utilize the information from the study of stylized facts reviewed in previous
+section to propose a simple extension to the Compound Hawkes Process model proposed in Jain
+et al. 2024a that accounts for both small- and large-tick assets.
+  As it is well known (see e.g. Bacry, Mastromatteo, and Muzy 2015, Tóth et al. 2015, Bacry,
+Jaisson, and Muzy 2016, Lu and Abergel 2018, Huang, Lehalle, and Rosenbaum 2015) and as also
+seen in Section 2.6, the events in an LOB are endogenously excited by themselves. This stylized
+fact, along with the general applicability and versatility of the Hawkes Process as discussed in
+Section 1, is the main motivation of using a self exciting point process as our LOB model. More
+precisely, we propose a model of LOB dynamics where events are driven by a multidimensional
+Hawkes process as well as by some state variables (such as the top of the LOB volume) whose
+dynamics are itself driven by a point process.
+  However, as discussed in Jain et al. 2024a, a Hawkes model by itself is not really suited to capture
+dynamics of a small-tick LOB. Indeed, in order to keep track of the activity in each queue of the
+LOB, a Hawkes model has to consider as many components as the number of such active queues.
+To avoid a model with a dimension of several hundreds (as advocated in Delattre, Fournier, and
+Hoffmann 2014, the calibration becomes exponentially harder as one increases the dimension of
+the process), one needs to assume that very few queues are really active. Thus, in the literature,
+Hawkes models for LOB modelling are generally assuming such things like : best bid/ask levels of
+the LOB containing most of the information of the LOB dynamics, a dense LOB, in-spread orders
+occurring uniformly one tick away from the previous best quote, etc. As seen in Section 2, all these
+assumptions basically fit a large-tick asset and are clearly not suitable for a small- or medium-tick
+asset.
+  In this section, we propose to create a model of the LOB which not only captures the top of
+the LOB dynamics but also is able to model the deeper price levels’ events without modelling
+precisely each single queue dynamics (i.e., without increasing the dimension dramatically). This
+will essentially be made possible by grouping LOB queues into meta-queues, regrouping in that
+way similar dynamics. Based on the analysis in Section 2.6, we identify five groups of limit order
+queues, each exhibiting similar statistical dynamics for specific order types : the in-spread queues,
+the best ask (resp. bid) limit queues and the deeper ask (resp. bid) queues. Therefore we propose
+to model each of these groups as a meta-queue, i.e., a group of queues of the LOB that are merged
+together. The exact ranges of queues that are covered by these meta-queues will be associated with
+dynamic quantities controlled by state variables which evolve with the events in the LOB. In the
+next section, we fully describe this model.
+
+
+3.1.     LOB components and Model State Variables:
+Following the previous discussion, our model structures the LOB in 5 different meta-queues (we
+encourage the reader to look at Fig. 10 while reading the next paragraph) each of them being
+characterized by one or several state variables, namely :
+     • The spread meta-queue (light blue rectangle in Fig. 10) corresponding to all the queues in the
+       spread. It is characterized by a single state variable :
+
+
+
+                                                   16
+Figure 10.: Example LOB meta-queues and state variables : Each horizontal line corresponds to the
+size of a single queue of a snapshot of GOOG’s LOB. Let us point the high sparsity of the LOB (i.e., it is
+full of empty queues). The colored rectangles (not to scale and just for illustrative purposes) indicate the
+meta-queues that we consider for our model. The corresponding state-variables of each meta-queue are listed
+on the right side of the figure (in purple).
+
+        ◦ the spread s(t) (i.e., the number of price levels in the spread).
+  • The top ask (resp. bid) meta-queue (orange (resp. green) rectangle) that corresponds to a
+    group of queues starting from the best ask (resp. bid) quote and ending just before the second
+    best quote. It is associated with 2 state variables :
+       ◦ Qask             bid
+           T (t) (resp. QT (t)) corresponding to the total volume at the best limit
+       ◦ mT (t) (resp. mbid
+            ask
+                           T (t)) corresponding to the number of price levels in the group (not
+         including the second best quote).
+    In Fig. 10, for example, the best ask quote is at 1133.17 $ and the second best ask is at 1133.31
+               (ask)
+    $, thus mT (t) = 14 ticks .
+  • The depth ask (resp. bid) meta-queue (light orange (resp. light green) rectangle) corresponding
+    to a group of queues characterized by
+       ◦ two state variables :
+            – Qask              bid
+                D (t) (resp. QD (t)) corresponding to the total volume in the group
+            – mask              bid
+                 D (t) (resp. mD (t)) corresponding to the number of queues in the group (includ-
+              ing the second best quote)
+       ◦ one hyper-parameter
+            – M1/2 : that defines the maximum depth of the meta-queue, assuming orders beyond
+              this point have negligible impact on top-of-book dynamics due to low fill probabil-
+              ities. This leads to the 4 constraints
+                          1        (ζ)      (ζ)         (ζ)
+                    M1/2 ≥ s(t) + mT (t) + mD (t), and mD (t) ≥ 1,               ∀ζ ∈ {bid, ask}.      (12)
+                          2
+               In the following we will fix this parameter to be the median of the LOB’s average
+               shape (i.e., 50% quartile in Table 2) minus 1,
+     In Fig. 10, since the the second best ask is at 1133.31 $ and M1/2 has been chosen to be 49
+
+
+
+                                                    17
+                             (ask)
+       ticks, one gets mT            (t) = 26 ticks .
+  Let us note that, we do not need to directly model the dynamics of the mid-price. Its changes
+are a natural mechanical consequence of our events dynamics modelization.
+
+
+3.2.     Hawkes Process Model for LOB Events and State Variables Dynamics
+Given the structure we just define, there are a total 12 types of events that can happen in the
+overall meta-queues, namely : bid or ask LOs and COs in the 4 meta-queues with pre-existing
+volume (so that sums up to 8 different type of orders), bid or ask in-spread LOs in the spread
+meta-queue (therefore 2 different types of orders), and bid or ask MOs in the top meta-queues
+(which correspond to 2 different types of orders). Thus the set of events is:
+
+                            E :={LOaskD , COaskD , LOaskT , COaskT , M OaskT , LOaskIS ,
+                                  LObidIS , LObidT , CObidT , M ObidT , LObidD , CObidD }
+
+  Before describing the Hawkes model that will be in charge of modelling, at any time t, the arrival
+intensity of each type of orders in each of the 5 meta-queues, we need to first specify the impacts
+on the state variables of any order arrival.
+
+
+3.2.1.     Detailed order arrival impacts on the state variables. For each order we have to
+precisely specify:
+   • how to determine the exact queue (i.e., price) the order arrives at within the meta-queue.
+   • how to determined the size of the order
+   • what are the necessary induced updates on the state-variables.
+This is the purpose of the next list of items (in the following ζ is used to stand indifferently for
+ask or bid) :
+     (i) In-Spread Limit Orders - LOζIS :
+
+             • Queue specification. Let ηIS ∈ N be defined as the number of ticks from the best
+               side ζ where this new in-spread order arrives at. We choose to sample ηIS from a
+               calibrated stationary distribution Πη (η̂IS )1 where η̂IS is a calibrated parameter, i.e.,
+
+                                                                 ηIS ∼ Πη (η̂IS )                                              (13)
+
+               For instance, one good choice for Πη (η̂IS ) is the Geometric distribution with η̂IS = 0.5
+               for a small-tick asset (more calibration results in Section 5). ηIS is capped at the
+               current spread in ticks and floored by one tick. These bounds are set by sampling
+               from an unconstrained distribution and then rejecting and resampling when these
+               bounds are violated.
+             • Order size specification. In the same way, the order size κIS ∈ N of this new order
+               is sampled from a calibrated stationary distribution :
+
+                                                                 κIS ∼ Πκ (κ̂IS )                                              (14)
+
+1 A note on notation: We use Π
+                                a (âe ) to refer to a given calibrated stationary, parametric probability distribution function with
+parameter âe for the random variable ae affecting the event e’s dynamics. We index the distribution by a since it is shared
+by all a-type random variable (in this case for all the random variables related to a number of ticks η, e.g., ηIS , ηT , ...). The
+choice of each distribution and their calibration will be specified in the next section. These choices will be directly driven by
+the our analysis of the stylized facts in the previous section.
+
+
+
+
+                                                                18
+           • State variables update. When a, IS limit order arrives, one needs to update the
+             new top of the LOB and consequently the deeper meta-queues. Thus, the new width
+             of the top meta-queue is equal to ηIS , and the new meta-queue size of the top meta-
+             queue is equal to κIS of this IS order. The spread moves by ηIS . Mathematically, the
+             following changes happen to the five state variables mentioned above.
+
+                                       (ζ)                          (ζ)                (ζ̄)
+                                     mIS (t+ ) = 0.5(max(0, mIS (t) − ηIS ) + mIS (t))                     (15)
+                                       (ζ)
+                                     mT (t+ ) = ηIS                                                        (16)
+                                       (ζ)                    (ζ)         (ζ)
+                                     mD (t+ ) = M0.5 − mD (t) + mIST (t)                                   (17)
+                                       (ζ)
+                                     QT (t+ ) = κIS                                                        (18)
+                                       (ζ)         (ζ)          (ζ)             (ζ)
+                                     QD (t+ ) = QT (t) + QD (t) − ∆QD (t)                                  (19)
+                                        s(t+ ) = s(t) − ηIS                                                (20)
+
+              An example of such an update is given in Fig. 11b.
+
+
+
+
+                     (a) Pre-event                                               (b) Post-event
+Figure 11.: LOζIS : Ask side In-Spread LO occurs at 1133.66 $. We remove the overlaid meta-queue rectangles
+              (ζ)
+for clarity. mT (t+ ) increases to 6 ticks from the previous 2 ticks following the logic given in Eqs 16 and 17.
+
+
+                                                                                                         (ζ)
+           • Constraint check. However, since this event is an event which increases mD (t),
+             there is a chance the first constraint mentioned in Eq. 12 is no longer satisfied. If this is
+             the case, we need to “purge” the deep meta-queue to make it less deep. More precisely,
+             we first update the width of the deep meta-queue in order to saturate the constraint,
+             i.e., (we use the t++ to refer to an update of the previous update)
+
+                                        (ζ)                  1          (ζ)
+                                       mD (t++ ) = M1/2 + 1 − s(t+ ) − mT (t+ )                            (21)
+                                                             2
+
+                                                                                (ζ)
+              then we have to update its corresponding volume QD (t+ ). Since the model is not
+              tracking each LOB entry individually we have to decide on a somewhat arbitrary rule
+              to make this update.
+
+
+
+                                                         19
+                         (ζ)            (ζ)                 (ζ)
+                       QD (t++ ) = QD (t+ ) − ∆QD (t+ )                                   (22)
+                          (ζ)                 (ζ)          (ζ)         (ζ)   (ζ)
+                      ∆QD (t+ ) = Ξ(QD (t+ ), mD (t++ ) − mT (t+ ), mD (t+ ))             (23)
+
+          In order to purge the deep meta-queue, we naturally need to remove certain volume
+                                                           (ζ)
+        from the meta-queue. The removed volume ∆QD (t+ ) is defined as a fraction of the
+                  (ζ)
+        existing QD (t+ ). This fraction directly depends on the number of levels in the purged
+                    (ζ)           (ζ)                                                   (ζ)
+        fraction (mD (t++ ) − mT (t+ )) and the number of levels in the parent (mD (t+ )).
+        Therefore, we define a function Ξ which gives us the fraction of purged volume as
+        shown in Eqn. 23. In the following sections with simulation studies, we make use of a
+        uniform Ξ function i.e. Ξ(Q, a, b) = Qab . This function can be calibrated according to
+        the shape of the LOB, as outlined in Section 2.4 however for simplicity we choose not
+        to do so.
+
+(ii) Arrival of Limit Orders at Top - LOζT :
+
+      • Queue specification. Let ηT (∈ N) ∼ Πη (η̂T ) be defined as the number of ticks from
+                                                                             (ζ)
+        the top at side ζ where this new order arrives at. ηT is capped at mT (t) and floored
+        at zero.
+      • Order size specification. Similar to the previous event, κT (∈ N) ∼ Πκ (κ̂T ) is the
+        order size of this LO.
+      • State variables update. If ηT is 0, the LO is simply added to the existing meta-queue
+                                                                        (ζ)        (ζ)
+        at the top and no changes occur in the state variables except QT (t+ ) = QT (t) + κT .
+        Otherwise, the LO hits some queue within the the best and the second best quotes.
+        Therefore, the new LO becomes the new second best quote and is absorbed into the
+        deeper meta-queue. We change the width of the top meta-queue according to the
+        distance of the new LO from the top of the LOB and the following changes happen to
+        the random processes mentioned above:
+
+                                                    ηT ∼ Πη (η̂T )                        (24)
+                                if ηT is 0,
+                                         (ζ)                (ζ)
+                                        QT (t+ ) = QT (t) + κT                            (25)
+                                else,
+                                         (ζ)
+                                        mT (t+ ) = ηT                                     (26)
+                                         (ζ)                (ζ)      (ζ)
+                                        mD (t+ ) = mD (t) + mT (t) − ηT                   (27)
+                                         (ζ)                (ζ)
+                                        QD (t+ ) = QD (t) + κT                            (28)
+
+(iii) Arrival of Cancel Orders at Top - COζT :
+
+      • Queue specification. Since there’s only one queue with volume in the top meta-
+        queue, we deplete that queue with this cancellation.
+      • Order size specification. Since we cannot track individual LOs in the existing
+        queues owing to the loss of fine-grained simulation of the LOB in our model, we
+        sample κCO (∈ N) ∼ Πκ (κ̂T ) as the cancellation order size.
+                                                                               (ζ)
+      • State variables update. The top meta-queue size changes as follows QT (t+ ) =
+
+
+
+                                                    20
+          (ζ)
+        QT (t)−κCO . If this CO leads to a queue depletion (QD), we need to calculate the new
+        top’s width as well as deplete the deeper meta-queue by this new top’s total volume.
+        Assuming a sparse structure within the depth meta-queue (informed by section 2.5),
+        we sample a random new top width denoted by ηT +1 . Here, ηT +1 (∈ N) ∼ Πη (η̂T +1 )
+        is defined as the number of levels the new top has after the queue depletion event.
+        To calculate the total volume at this new level, we make use of the partition function
+        mentioned earlier to deplete the depth meta-queue. Mathematically, we perform the
+        following to redefine a new top of the LOB.
+
+                             if QD:                                                      (29)
+                               ηT +1 ∼ Πη (η̂T +1 )                                      (30)
+                             (ζ)
+                           mT (t+ ) = ηT +1                                              (31)
+                             (ζ)          (ζ)              (ζ)
+                           mD (t+ ) = mD (t) − mT (t+ )                                  (32)
+                             (ζ)                           (ζ)   (ζ)   (ζ)
+                           QT (t+ ) = Partition(QD (t), mT (t+ ), mD (t))                (33)
+                             (ζ)          (ζ)              (ζ)
+                           QD (t+ ) = QD (t) − QT (t+ )                                  (34)
+                                                     (ζ)
+                              s(t+ ) = s(t) + mT (t)                                     (35)
+
+(iv) Arrival of Market Orders - M Oζ :
+
+      • Queue specification. MOs naturally always hit the top meta-queue.
+      • Order size specification. The size of the market order is given by κM O (∈ N) ∼
+        Πκ (κ̂M O )
+      • State variables update. MOs, mathematically, behave exactly the same as Cancel
+        Orders at top and we report a trade. If the MO leads to a queue depletion, the same
+        logical waterfall as the one above is followed. If a market order depletes more than
+        one price level, we repeat the process until we completely execute the MO quantity.
+        Thus a MO can deplete multiple price levels using this methodology. This clearly
+        means that the stylized facts related to the price moves induced by Section 2.3 is
+        modelled implicitly.
+
+(v) Arrival of Deep Limit Orders - LOζD :
+
+      • Queue specification. Since we do not keep track of the fine-grained orders or queues
+        in the deeper dimension, we do not specify the exact queue the LO hits at.
+      • Order size specification. The new LO size is κD (∈ N) ∼ Πκ (κ̂D ).
+      • State variables update. We simply increment the total volume present in the
+                                   (ζ)        (ζ)
+        depth meta-queue like so: QD (t+ ) = QD (t) + κD .
+
+(vi) Arrival of Deep Cancel Orders - COζD :
+
+      • Queue specification. Again, since we do not keep track of the fine-grained queues
+        in the deeper dimension, we do not specify the exact queue the cancellation is at.
+      • Order size specification. A similar logic described in the Top CO section applies
+        here. The CO size is κCOD (∈ N) ∼ Πκ (κ̂D ).
+      • State variables update. Again, if there is no queue depletion event, we simply
+                                                     (ζ)
+        remove the CO volume from the existing QD (t). In case of a QD event, we need to
+        sample the queue size and width from the unmodelled deeper part of the LOB. An
+
+
+
+                                                21
+            important thing to note here is that sampling queue sizes depends on the meta-queue
+            width variable since a wider meta-queue will be expected to have a higher size than
+            a thinner meta-queue. Therefore we introduce this notation for the distribution of
+                                                    (ζ)
+            unseen meta-queue sizes : ΠQ (Q̂D , mD (t+ )). This has two parameters: first being Q̂D
+            which is calibrated according to the empirical data and the second being the width of
+                                     (ζ)
+            the new meta-queue mD (t+ ).
+                                                                                       (ζ)
+          • Constraint check. In the case the width of the deep meta-queue mD (t) is not
+                                                                                              (ζ)
+            violating the first constraint of Eq. 12, we must absorb the now empty levels in mT (t)
+            and create a new depth meta-queue with the following width and volume:
+
+                                              (ζ)            (ζ)          (ζ)
+                                            mT (t+ ) = mT (t) + mD (t)                             (36)
+                                             (ζ)               (ζ)    1
+                                            mD (t+ ) = M1/2 − mT (t) − s(t)                        (37)
+                                                                      2
+                                              (ζ)                        (ζ)
+                                            QD (t+ ) ∼ ΠQ (Q̂D , mD (t+ ))                         (38)
+
+                                                                         (ζ)                 (ζ)
+               In the case the constraint is violated, we set mD (t++ ) to 1, sample QD (t++ ) from
+               ΠQ (Q̂D , 1) and let the deeper meta-queue have just one non empty level since we
+               cannot go deeper than M1/2 in total depth of the LOB.
+It is now time to describe the Hawkes process model that is in charge of modeling the arrival
+intensities of each type of orders.
+
+
+3.2.2.      The Hawkes process model for order arrivals . We model the dynamics of these
+12 events as a d = 12 dimensional counting process {N (i) (t)}i∈E with corresponding intensity
+{λ(i) (t)}i∈E . We choose this process to be a Hawkes process in the sense that each intensity function
+λ(i) can be basically seen as the sum of an exogenous intensity µ(i) and a mutually-exciting term
+governed linearly by a family of some kernel causal functions {φ(j→i) (t)}j∈E that, for a given j,
+accounts for the impact of the past events of type j (i.e., the past jumps of Nj (t)) on the current
+intensity λi (t). Since the kernel functions could take negative values, we use the classical non-linear
+version of the Hawkes Process (enforcing the intensity to be greater than 0). Moreover in order to
+take into account that in-spread orders are more likely to happen when the spread is large, for this
+specific events, we follow the model introduce in Jain et al. 2024a.
+  More precisely we consider two cases :
+  • For the intensity of events that are not In-Spread orders :
+                                             d Z t
+                                              X                             
+                     λ(i) (t) = max 0, µ(i) +       φ(j→i) (t − u)dN (j) (u) ,   ∀i ∈ E, i 6= IS   (39)
+                                             j=1    0
+
+
+  • For the intensity of In-Spread orders :
+
+                                                          d Z t
+                                 δ(s(t) − 1) β
+                                                      X                           
+             (IS)                                  (IS)           (j→IS)          (j)
+         λ          (t) = max 0,               × µ      +       φ        (t − u)dN (u) ,           (40)
+                                      α                      0     j=1
+
+
+     where s(t) is the spread (in ticks), δ is the tick-size (in $), α (in $) is a scale parameter and
+     β a shape parameter.
+ In summary, the model we propose is a model that extends to the median of the shape of the
+LOB, which can be several dozens of ticks from mid-price while being parsimonious : we have a
+
+
+
+                                                        22
+total of 12 types of events spanning 5 meta-queues and 9 state variables. As mentioned previously,
+in order to account for the patterns of self- and cross-excitation discussed in Section 2.6 through
+the conditional probability leverage plots, we model the events as a 12D mutually exciting Hawkes
+Process. We now will try to show through simulations studies that such meta-queue Hawkes models
+can effectively reproduce several stylized facts we studied in Section 2.
+
+
+4.     Simulation Results: Ergodicity, Critical Parameters, and Empirical Validation
+
+The aim of this section is to illustrate, through examples and numerical experiments, that firstly,
+the class of order book models, i.e. the Meta-Queue Hawkes (MQH) model, we propose is, within
+a certain range of parameters, stable and ergodic (Section 4.1). We also aim to identify the critical
+parameters that determine whether the system falls into the ‘small-tick’ or ‘large-tick’ category
+(Section 4.2). For brevity, we call this exercise ‘controlling relative tick-size’. Finally, we compare the
+empirical stylized facts’ patterns discussed in Section 2 with those produced by simulations across
+varying relative tick sizes, highlighting the model’s ability to replicate key market microstructure
+phenomena (Section 4.3).
+  Given the large number of parameters in the model, from a methodological standpoint, we
+only consider specific variations around the values proposed by Jain et al. 2024a for the Hawkes
+parameters in Eqs (39) and (40). As for the probability distributions, these were determined based
+on a simple calibration experiment using empirical data. Regarding the full calibration of the model
+based on order book data, this question will be discussed in Section 5.
+
+
+4.1.    Meta-Queue Hawkes Model’s Small-tick Dynamics and Ergodicity
+
+
+
+
+        (a) Example Simulated LOB Dynamics                       (b) Example Empirical LOB Dynamics
+Figure 12.: Example of simulated LOB dynamics: Fig. (a) showcases an example simulated coarse
+grained LOB. Fig. (b) shows an empirical LOB (AMZN.OQ) with similar ‘Meta-Queues’. Notice the simi-
+larity in the two figures. Several of the stylized facts we discussed in Section 2 are faithfully being replicated:
+Bid-Ask Spread is persistently much higher than one tick, the best asks and bids change in multiple tick
+moves (and therefore so does the mid-price), and the LOB is sparse (notice the white gap between Top and
+Top+1 i.e. the second best quote).
+
+  Using the model specified above, we simulate a LOB with random Hawkes and LOB Parameters.
+In Fig. 12a, we show a sample of the simulated LOB for a small-tick configuration of the parameters
+which is specified in the following. We select the Hawkes Parameters by taking a power law kernel
+of the form φ(.) (t) = a(1 + ct)−b with values for parameters a, b, c for the kernels and the exogenous
+
+
+
+                                                        23
+intensities chosen from the calibrated results on AMZN.OQ from Jain et al. 2024a. The exact
+parameter specification is given in Appendix B. Note that this choice is purely driven by having
+a baseline LOB which makes logical sense (for example, for a stable spread process, we require
+the rates of MOs and COs to approximately nullify the rates of LOs). Therefore the following
+discussion can be replicated for any logically sensible set of Hawkes parameters. We reflect the
+parameters of the Ask side to the Bid side to maintain model’s symmetry. For In-spread events,
+we choose α = 0.95, β = 0.6 to be corresponding to a small-tick asset for this study. Following Jain
+et al. 2024a, we choose geometric distributions for order sizes κ(.) with spikes at round numbers
+like 1, 10, and 100. Similarly for unseen queue sizes, we use the geometric distribution with spikes
+at 1, 10, 100, 500 and 1000. Next, for η(.) , we choose the geometric distribution again (with no
+spikes) since empirical observations (Fig. 7) show that the distance between top and top + 1 (i.e.
+the second best quote) levels seem to follow a geometric distribution. We showcase an example
+of the simulated LOB from the MQH model using a small-tick configuration for the parameters
+in Fig. 12a and for comparitive purposes show an empirical small-tick LOB’s dynamics (AMZN)
+in Fig. 12b. The similarity in the two figures in Fig. 12 should be noticed. Several of the stylized
+facts discussed in Section 2 are being faithfully replicated: the Bid-Ask Spread is persistently much
+higher than one tick, multiple tick changes are observed in the best asks and bids (and consequently
+in the mid-price), and the LOB appears sparse (as indicated by the white gap between Top and
+Top+1, i.e., the second-best quote).
+
+
+
+
+(a) Spread Timeseries: Varying s(0) in the simula- (b) Width of deep levels: Varying initial sparsity in
+tions                                              the simulations
+Figure 13.: Ergodicity of the MQH model: In (a) we do an ergodicity study for the spread time series
+by perturbing the initial spread of the simulation. Similarly in (b) we show the invariance of the distribution
+of mD (t) with various initial levels of sparsity (denoted by M 0). A similar trend is observed for other state
+variables’ distribution with varying initialisations.
+
+  We now focus on ergodicity of our MHQ model. Since proving ergodicity analytically for various
+LOB quantities like for instance the spread process under a Hawkes Counting Process for 12 types
+of events with various cross-interacting state variable dynamics is mathematically very difficult
+and beyond the scope of this paper, we instead rely on a simulation-based analysis to illustrate the
+model’s ergodic behavior. For that purpose, we vary the initialization of the LOB parameters and
+check for stationarity the dynamics at long term. In Fig. 13a, we vary the initial spread from 5 ticks
+to 105 ticks for a small-tick parameter configuration and observe that the spread quickly converges
+to the mean spread of the LOB process which for this experiment is around 15 ticks. In Fig. 13b,
+we vary the initial sparsity of the LOB model by varying the parameter M 0 := (M 0T , M 0D ). We
+initialise the LOB’s mT (0), mD (0) using the geometric distribution with parameters M 0T , M 0D
+respectively. In this experiment we set M 0T = M 0D and we vary this quantity from near zero
+
+
+
+                                                      24
+(which implies a uniform distribution for the initial sparsity) to near one (which implies a very
+narrow distribution for the initial sparsity and therefore implies no sparsity at all). We plot the
+the distribution of mD (t) and see that the distribution remains invariant of the choice of M 0.
+Similarly, for other quantities of interest, we see an ergodic simulation with varying initializations.
+These two figures reinforce our hypothesis that the process formed from the dynamics illustrated
+above is ergodic.
+  In the following sections, we focus on identification of critical parameters in our model which
+decide whether the simulated LOB is a large-, medium- or small-tick asset. Even though we start
+our analysis with a small-tick configuration, we vary each of these parameters on a range of values to
+showcase the fact that this model is versatile enough to simulate characteristics of all kinds of assets
+regardless of their relative tick-size. Note that this analysis is done by keeping all other parameters
+to be the same as presented in Appendix B and thus, does not represent a true calibration for any
+asset. Even so, in this section we will show that controlling certain critical parameters can simulate
+a LOB very similar to a large-tick asset even with rest of the parameters in the small-tick setting.
+
+
+4.2.   Controlling Relative Tick-size and associated Stylized Facts in the MQH Model
+
+
+
+
+Figure 14.: Phase Diagram for various tick-size regimes: This phase diagram shows the classification
+of simulated tick-size regimes as a function of the In-Spread Hawkes parameters (α, β). Each simulated
+LOB is categorized into a small-, medium-, or large-tick regime based on the average spread (s̄). Calibrated
+parameters for 15 empirical assets are marked as star symbols.
+
+  This section investigates the model’s ability to reproduce a variety of relative tick-size regimes
+and associated stylized facts, as observed empirically in Section 2. The focus is on identifying which
+parameters of the MQH model drive changes in market microstructure features typically associated
+with small-, medium-, and large-tick assets. As for the question of comparisons with the empirically
+observed variations of these stylized facts with relative tick-size, this will be discussed in Section
+4.3.
+  From Eq. (40), the in-spread intensity contains two additional parameters, α and β, which
+influence the frequency and responsiveness of spread-narrowing events. Since these directly affect
+the spread width, they are natural candidates for controlling the simulated tick-size. Fig. 14 presents
+a phase diagram where LOBs simulated across a grid of (α, β) values are classified based on
+
+
+
+                                                    25
+                                                              (b) LOB shape for different (α, β) values.
+  (a) Spread distribution for different (α, β) values.
+Figure 15.: Effect of varying the IS Hawkes parameters on the spread distribution and LOB
+shape: As (α, β) increase, the spread distribution transitions from exponential-like to log-normal-like, and
+liquidity shifts from the top of the book to deeper levels.
+
+
+
+
+the mean spread into three tick-size regimes. The calibrated values for 15 empirical stocks are
+superimposed and align well with the simulated classification boundaries, suggesting that these
+parameters are indeed critical in reproducing the empirical tick-size structure. Fig. 15 supports
+this classification by showing that variations in (α, β) lead to systematic changes in the spread
+distribution and the average LOB shape. The spread distribution shifts from exponential-like to
+log-normal-like as the α increases and β decreases, while the liquidity profile moves from being
+concentrated at the top of the book to being more dispersed across deeper levels. These trends
+mirror those observed in empirical data for large- and small-tick assets respectively.
+   While α and β are effective in modulating the spread and the overall shape of the LOB, they
+are not sufficient to reproduce other important stylized facts on returns and sparsity (eg. those
+in sections 2.3 and 2.5). In particular, small-tick assets exhibit fatter-tailed returns and greater
+queue sparsity, features which are not captured by (α, β) alone. This motivates the introduction
+of an additional parameter, η̂(.) , which governs the distribution of empty levels between adjacent
+queues and thereby affects the microstructural sparsity of the LOB. We note that in the following
+we use the geometric distribution for Πη (.) and use a common value of η̂ for all three parameters
+η̂IS , η̂T , η̂T +1 .
+   Fig. 16 illustrates the impact of varying η̂ while keeping (α, β) fixed to values that correspond to a
+small-tick setting. As η̂ decreases, indicating greater sparsity, the returns distribution becomes more
+heavy-tailed and the spacing between the top levels of the book increases. These changes are visible
+in the distribution of the top-level distance variable mT (t) and the deeper queue spacing variable
+mD (t). The shape of the simulated mD (t) closely resembles that of the empirical distribution shown
+for AMZN, suggesting that η̂ effectively captures a key empirical feature of small-tick LOBs.
+   These findings demonstrate that accurately simulating LOBs across tick-size regimes requires the
+joint calibration of all three parameters: α, β, and η̂. While the former two control the spread and
+shape of the book, the latter is essential for reproducing observed variations in returns and sparsity.
+Together, they enable the MQH model to replicate a broad range of empirical microstructural
+phenomena associated with different tick-size conditions.
+
+
+
+                                                         26
+       (a) Absolute returns as a function of η̂.          (b) Top-level queue distance mT (t) for varying η̂.
+
+
+
+
+             (c) mD (t) from simulations.                         (d) Empirical mD (t) for AMZN.
+Figure 16.: Effect of varying the dynamic sparsity parameter η̂ on returns and sparsity: Simula-
+tions are performed at fixed (α, β) corresponding to a small-tick regime. Lower η̂ values induce fatter tails
+in the returns distribution, increased top-level sparsity, and deeper queue spacing, consistent with empirical
+observations.
+
+
+4.3.   Comparing MQH LOB Stylized Facts to Empirical Evidence Across Relative
+       Tick-sizes
+This section assesses whether the MQH model is able to reproduce the key stylized facts of the
+limit order book documented empirically in Section 2.
+   Before studying how stylized facts vary with the relative tick size  in the simulated MQH model,
+we must first define a way to estimate  in simulations. An important feature of the MQH model
+is that the absolute scale of prices plays no role in the MQH model’s dynamics. Consequently, it
+is not possible to compute  directly from Eq. 3, which requires a price scale for its definition.
+Instead, we estimate  in simulations using the empirical power-law relation between the average
+spread s̄ and  established in Eq. 4 and illustrated in Fig. 1. This relation provides a way to infer
+relative tick size from observed spread statistics. However, this method is only valid for small-
+and medium-tick LOBs, as it breaks down in the large-tick regime. Therefore, in what follows, we
+restrict our comparison to simulated LOBs that fall into the small- and medium-tick classes based
+on this proxy.
+   We begin with the spread distribution. As shown in Fig. 17a, the index of dispersion D of
+
+
+
+                                                     27
+(a) Index of Dispersion of Spread Distribution vs Rel.
+                                                            (b) Avg Mid-Price Changes vs Rel. Tick-Size
+Tick-Size
+
+
+
+
+                                                         (d) Sparsity Measure (Wasserstein Metric) vs Rel.
+ (c) Maxima of Shape of the LOB vs Rel. Tick-Size
+                                                         Tick-Size
+Figure 17.: Stylized Facts (Simulated): The simulated  is compared to various stylized facts measures
+from Section 2 for small and medium-tick LOBs. On log-log scale, we clearly see the smooth regressions of D
+(index of dispersion for spread), hrmid i (mean mid-price changes), and argmax q̄(x) (maxima of shape of the
+LOB) as we saw in Fig.s 2, 3, 6, respectively. Further, the slopes of the fitted trends are approximately the
+same as the slopes we calibrated from empirical data. Finally, we also see the sparsity measure, introduced
+in Section 2.5, also increases with decreasing  as noticed in Fig. 8.
+
+
+the spread decreases systematically with increasing , following a clear power-law trend. This is
+consistent with the empirical observation in Fig. 2, where a similar monotonic dependence was
+reported. The simulated scaling exponent αD  sim = −1.43 is in close agreement with the empirical
+        emp
+value αD = −1.36.
+  We now turn to mid-price changes. Fig. 17b shows that the mean absolute mid-price return hrmid i
+scales with  in a manner that closely follows the empirical trend shown in Fig. 3. The estimated
+slope from simulations is αrsim = −1.05, which compares well to the empirical slope of −0.95.
+  Next, we study the shape of the order book. Fig. 17c displays the variation in the location of the
+peak of the average LOB shape arg max q̄(x) as a function of . As in the empirical case (Fig. 6),
+the peak shifts deeper into the book as  decreases. The simulated slope αqsim = −1.57 again aligns
+well with its empirical counterpart αqemp = −1.50.
+  Finally, we examine the sparsity of the LOB. As shown in Fig. 17d, the Wasserstein-based
+sparsity metric introduced in Section 2.5 increases with decreasing , confirming the empirical
+trend illustrated in Fig. 8. This demonstrates that the MQH model is able to replicate not only
+
+
+
+                                                     28
+     Metric                           Symbolic Form          Simulated Slope         Empirical Slope
+                                                                                     (from Section 2)
+                                                                                          emp
+     Index of Dispersion                   D ∼ αD              αDsim = −1.43           αD    = −1.36
+                                                                                          emp
+     Mean Mid-Price Change               hrmid i ∼ αr          αrsim = −1.05           αr = −0.95
+     Maxima of Avg. LOB Shape         arg max q̄(x) ∼ αq       αqsim = −1.57           αqemp = −1.50
+Table 3.: Comparison of scaling exponents obtained from simulations and empirical analysis
+(Section 2) for key LOB metrics: Table 3 summarizes the comparison between scaling exponents mea-
+sured in real order-book data (Section 2) and those obtained from our MQH simulations. In Section 2 we
+established three power-law relationships between relative tick size and (i) the index of dispersion of the
+spread, (ii) the average mid-price change, and (iii) the location of the peak in the average LOB shape.
+Repeating the same regressions on simulated LOBs—using our proxy estimate of relative tick size—yields
+slopes that closely match the empirical values. This agreement demonstrates that the MQH model faithfully
+reproduces the key microstructural scaling laws observed in real markets.
+
+
+return- and volume-based features, but also structural characteristics of queue configurations.
+   In conclusion, across all metrics considered—spread, mid-price return, LOB shape, and spar-
+sity—the MQH model demonstrates strong consistency with the empirical scaling behaviors docu-
+mented in Section 2. This validates the model’s capacity to realistically replicate LOB microstruc-
+ture for small- and medium-tick assets when appropriately calibrated.
+
+
+5.     Model Calibration:
+
+
+
+
+              (a) INTC                           (b) AAPL                            (c) AMZN
+Figure 18.: α, β Calibration: The order intensity is approximated by counting in-spread order arrivals
+within 0.01-second intervals and plotted against the current spread in ticks using scatter plots. The translu-
+cent red bars indicate the distribution of these observations. A linear regression, depicted by the red line,
+on the log-log transformed data (excluding spreads of 1 tick) yields a power-law. The fitted coefficients are
+summarized in Table 4. We can clearly see the power-law behaviour persists for all three categories of stocks
+depicted here.
+
+  Since the Hawkes Dynamics is assumed to be independent of the LOB state variables, and
+since the distributions of the order sizes, and order distances from top are unconditional on any
+state variable and stationary, we can decouple the calibration to a parametric estimation of the
+distributions and a non-parametric estimation of the Hawkes kernels. We suggest the methodology
+described in Jain et al. 2024a, combining Kirchner 2017 and Bacry, Jaisson, and Muzy 2016, for
+the latter. A brief summary of the method is as follows. They approximate the expectation of the
+intensity’s integral with the observed bin counts of each of the 12 events. With certain constraints to
+control the stationarity of the Hawkes Process and the stability of the fitted kernels, they formulate
+an AR problem and solve it using a Quadratic Programming solver.
+  Following Jain et al. 2024a, to calibrate the critical parameters α, β, we analyze empirical high-
+frequency order book data. Specifically, we focus on the relationship between the order intensity
+
+
+
+                                                     29
+Figure 19.: η̂IS Calibration: η̂IS is the parameter which controls the sparsity of the LOB. Here we show
+three examples, one from each category of assets, of empirical histograms of the sparsity levels. On a log-log
+scale it can be clearly seen that the distribution is similar to the geometric distribution. Inset we also show
+the calibrated parameters with this prior for all three assets - we observe the calibrated parameters move
+from near one to near zero as we decrease the relative tick-size. This indicates an increase in sparsity with
+a decrease in relative tick-size.
+
+             Large-tick                      Medium-tick                            Small-tick
+   Asset          α     β         η̂   Asset       α    β            η̂   Asset           α    β         η̂
+   SIRI      0.0102 0.98       0.99    ABBV 0.0440 0.46           0.79    TSLA       1.3610 0.48      0.19
+   BAC       0.0103 0.49       0.98    PM     0.2750 0.35         0.77    CHTR       1.4100 0.41      0.15
+   INTC      0.0130 0.94       0.98    AAPL 0.1350 0.59           0.92    AMZN       1.9630 0.41      0.09
+   CSCO      0.0250 0.60       0.99    IBM    0.2350 0.59         0.71    GOOG       3.2670 0.50      0.09
+   ORCL      0.0190 0.18       0.97                                       BKNG       3.7410 0.46      0.03
+   MSFT      0.0230 0.19       0.98
+            Table 4.: Calibrated critical parameters α, β, and η̂ for the 15 assets from Table 1.
+
+
+and the spread measured in ticks. We approximate the instantaneous order intensity by counting
+the number of in-spread limit orders arriving within very short time intervals of 0.01 seconds.
+Since it is impossible to have in-spread limit orders with one tick spread, we remove this datapoint
+from the visualization and the regression. In Fig. 18, we visualize this relationship using scatter
+plots, where each point corresponds to the observed order intensity at a given spread value. The
+distribution of these observations is also represented by translucent red bars, which help illustrate
+the density and variability of the data points at different spread levels. To uncover the functional
+form governing this relationship, we perform a regression analysis on the logarithm of both the
+spread and the estimated intensity, i.e., a log-log regression (red line).
+  For the parametric distributions, we suggest making use of the Maximum Likelihood method
+with a prior that all these distributions are Geometric distributions. In Fig. 19, we showcase the
+empirical ηIS distributions (note the shape looks exactly like the Geometric distribution) and their
+calibrated parameter: η̂(.) across three assets: INTC (Large-tick), AAPL (Medium-tick) and GOOG
+(Small-tick). Optionally, following Jain et al. 2024a; Lu and Abergel 2018, one can add spikes in
+the probability distribution function to account for the traders’ preference of round numbers in the
+order sizes and queue sizes. We present the calibrated critical parameters in Table 4 for the 15 assets
+we studied throughout this paper. As we can clearly see, the trend of decreasing  with increasing
+
+
+
+                                                      30
+α and decreasing β and η̂ remains consistent in empirical calibration as well. Additionally, as
+mentioned previously, we overlay the calibrated α, β over the phase diagram plot in the previous
+section (Fig. 14) to show that the calibrated parameters indeed fall consistently into their respective
+categories. Finally, for the partition functions, Ξ (Eq. (23)) we made use of a simple linear partition
+function - i.e. we assume that the shape of the LOB in the deeper LOB is flat for purging queues.
+This is clearly a strong assumption (Section 2.4), and a better choice could be using the average
+shape of the LOB.
+
+
+
+6.    Discussion and Conclusion
+
+In this work we outline how, statistically, does the LOB change when the granularity of price
+levels is kept constant with a constant tick-size while the price of the security increases from a
+few dollars to a few thousands of dollars. We quantify this change by the change in relative tick-
+size  which is defined as the ratio between the tick-size and the price of the security. One of
+our key contributions is to highlight several stylized facts, which are then used to differentiate
+between large-, medium- and small-tick assets, and define clear metrics to measure them. We also
+provide a set of cross-asset visualizations of the stylized facts and show how different (or similar)
+these attributes are with varying relative tick-size. We found different power law relations in these
+stylized facts. Firstly, the average spread of a security and the average absolute returns of the
+security are both approximately proportional to the inverse of the relative tick-size. Secondly, the
+depth at which we find the maximum liquidity in the LOB follows a power law over the relative
+tick-size with the exponent roughly equal to 23 . In addition to that we see definitive trends in the
+shape of the spreads distribution as well as the sparsity in the LOB as well decrease the relative
+tick-size. We make use of a stylized fact known as leverage, which seems to be universally similar
+in structure across all assets we studied, to model the LOB as a Hawkes Process with the top of
+the LOB as a separate dimension and the rest of the LOB (roughly upto the median of the volume
+shape of the LOB) as a separate dimension.
+   We propose a meta-queues mutivariate Hawkes model extending the one proposed in Jain et al.
+2024a to account for sparsity, multi-tick level price moves and the humped shape of the LOB
+for small-tick assets. We showcase the versatility of the model by performing several simulation
+studies. Thereafter, we identify the in-spread Hawkes Parameters and the sparsity variables as the
+critical variables which define if the simulated LOB will be similar to a large-tick or a small-tick
+asset. We perform several tests to showcase that a number of stylized facts like sparsity, shape, and
+relative returns’ distribution can be varied smoothly from that of a large-tick to small-tick asset
+using our model. Further we show that the stylized facts’ metrics variation with relative tick-sizes
+is preserved in the model and is inline with empirical observations.
+   We note that to maintain analytical tractability and facilitate calibration, several simplifying
+assumptions were made during model development. Testing the underlying assumptions of any
+quantitative finance model is essential to ensure its practical relevance and robustness. These
+assumptions have been explicitly identified and their empirical validity rigorously examined in the
+Appendix C, providing a critical assessment of the model’s foundations. We show that almost all
+of the model’s assumptions are violated in the real data and conclude by proposing questions for
+further research in this area in this following.
+
+       (i) Is there a mathematically tractable way of incorporating the relationship between queue
+           sizes, width of the top of the LOB and width of the deeper part of the LOB, and the order
+           arrival rates’ dynamics?
+      (ii) How to model order sizes such that their correlation structure observed in empirical data
+           is preserved?
+     (iii) How can we calibrate the models above in (i) to a reasonable level of uncertainty in the
+           model parameters?
+
+
+
+                                                  31
+  Building on these foundations, future research will aim to enhance the adaptability and accuracy
+of models, leading to more robust and practical applications in limit order book modeling.
+
+
+Disclaimer
+
+   Opinions and estimates constitute our judgement as of the date of this Material, are for
+informational purposes only and are subject to change without notice. This Material is not the
+product of J.P. Morgan’s Research Department and therefore, has not been prepared in accordance
+with legal requirements to promote the independence of research, including but not limited to, the
+prohibition on the dealing ahead of the dissemination of investment research. This Material is not
+intended as research, a recommendation, advice, offer or solicitation for the purchase or sale of any
+financial product or service, or to be used in any way for evaluating the merits of participating in
+any transaction. It is not a research report and is not intended as such. Past performance is not
+indicative of future results. Please consult your own advisors regarding legal, tax, accounting or
+any other aspects including suitability implications for your particular circumstances. J.P. Morgan
+disclaims any responsibility or liability whatsoever for the quality, accuracy or completeness of
+the information herein, and for any reliance on, or use of this material in any way. Important
+disclosures at: www.jpmorgan.com/disclosures
+
+Acknowledgements
+
+The author KJ would like to acknowledge JP Morgan Chase & Co. for his PhD scholarship. This
+work benefited from state aid managed by l’Agence Nationale de la Recherche under France 2030
+bearing the reference “ANR-23-IACL-0008”. We are thankful to Julius Bonart, Tanmay Satpathy,
+Nick Firoozye and Philip Treleaven for their comments and feedback for this work. Finally, we are
+grateful to the anonymous reviewers for their constructive feedback.
+
+
+Disclosure Statement
+
+No potential conflict of interest was reported by the author(s).
+
+
+Funding
+
+This work was supported by JP Morgan Chase & Co.
+
+
+References
+
+Abergel, Frédéric, Marouane Anane, et al. (2016). Limit Order Books. Physics of Society: Econophysics and
+  Sociophysics. Cambridge University Press. doi: 10.1017/CBO9781316683040.
+Abergel, Frédéric and Aymen Jedidi (2015). “Long-Time Behavior of a Hawkes Process–Based Limit Order
+  Book”. In: SIAM Journal on Financial Mathematics 6.1, pp. 1026–1043. doi: 10 . 1137 / 15M1011469.
+  eprint: https://doi.org/10.1137/15M1011469. url: https://doi.org/10.1137/15M1011469.
+Bacry, Emmanuel, Thibault Jaisson, and Jean-François Muzy (2016). “Estimation of slowly decreasing
+  hawkes kernels: application to high-frequency order book dynamics”. In: Quantitative Finance 16.8,
+  pp. 1179–1201.
+Bacry, Emmanuel, Iacopo Mastromatteo, and Jean-François Muzy (2015). “Hawkes Processes in Fi-
+  nance”. In: Market Microstructure and Liquidity 01.01, p. 1550005. doi: 10.1142/S2382626615500057.
+  eprint: https : / / doi . org / 10 . 1142 / S2382626615500057. url: https : / / doi . org / 10 . 1142 /
+  S2382626615500057.
+
+
+
+
+                                                    32
+Baldacci, Bastien et al. (2023). “On Bid and Ask Side-Specific Tick Sizes”. In: SIAM Journal on Financial
+  Mathematics 14.4, pp. 1215–1248. doi: 10 . 1137 / 21M146065X. eprint: https : / / doi . org / 10 . 1137 /
+  21M146065X. url: https://doi.org/10.1137/21M146065X.
+Bonart, Julius (2017). “What is the optimal tick size? a cross-sectional analysis of execution costs on NAS-
+  DAQ”. In: Available at SSRN.
+Bouchaud, Jean-Philippe, Julius Bonart, et al. (2018). Trades, quotes and prices: financial markets under
+  the microscope. Cambridge University Press.
+Bouchaud, Jean-Philippe, J. Doyne Farmer, and Fabrizio Lillo (2009). “How markets slowly digest changes
+  in supply and demand”. In: Handbook of Financial Markets: Dynamics and Evolution. Ed. by Thorsten
+  Hens and Klaus Reiner Schenk-Hoppe. North-Holland, Elsevier.
+Briola, Antonio, Silvia Bartolucci, and Tomaso Aste (2024a). “Deep Limit Order Book Forecasting”. In:
+  arXiv preprint arXiv:2403.09267.
+– (2024b). “HLOB–Information Persistence and Structure in Limit Order Books”. In: arXiv preprint
+  arXiv:2405.18938.
+Chakrabarty, Bidisha, Justin Cox, and James E. Upson (2022). “Tick Size Pilot Program and price discovery
+  in U.S. stock markets”. In: Journal of Financial Markets 59, p. 100658. issn: 1386-4181. doi: https:
+  / / doi . org / 10 . 1016 / j . finmar . 2021 . 100658. url: https : / / www . sciencedirect . com / science /
+  article/pii/S1386418121000409.
+Chao, Yong, Chen Yao, and Mao Ye (July 2018). “Why Discrete Price Fragments U.S. Stock Exchanges and
+  Disperses Their Fee Structures”. In: The Review of Financial Studies 32.3, pp. 1068–1101. issn: 0893-
+  9454. doi: 10.1093/rfs/hhy073. eprint: https://academic.oup.com/rfs/article-pdf/32/3/1068/
+  27711208/hhy073.pdf. url: https://doi.org/10.1093/rfs/hhy073.
+Chung, Kee H., Albert J. Lee, and Dominik Rösch (2020). “Tick size, liquidity for small and large orders, and
+  price informativeness: Evidence from the Tick Size Pilot Program”. In: Journal of Financial Economics
+  136.3, pp. 879–899. issn: 0304-405X. doi: https://doi.org/10.1016/j.jfineco.2019.11.004. url:
+  https://www.sciencedirect.com/science/article/pii/S0304405X19302831.
+Cont, Rama (2001). “Empirical properties of asset returns: stylized facts and statistical issues”. In: Quantita-
+  tive Finance 1.2, pp. 223–236. doi: 10.1080/713665670. eprint: https://doi.org/10.1080/713665670.
+  url: https://doi.org/10.1080/713665670.
+– (2011). “Statistical Modeling of High-Frequency Financial Data”. In: IEEE Signal Processing Magazine
+  28.5, pp. 16–25. doi: 10.1109/MSP.2011.941548.
+Cont, Rama and Marvin S Müller (2021). “A stochastic partial differential equation model for limit order
+  book dynamics”. In: SIAM Journal on Financial Mathematics 12.2, pp. 744–787.
+Dayri, Khalil and Mathieu Rosenbaum (2015). “Large Tick Assets: Implicit Spread and Optimal Tick
+  Size”. In: Market Microstructure and Liquidity 01.01, p. 1550003. doi: 10.1142/S2382626615500033.
+  eprint: https : / / doi . org / 10 . 1142 / S2382626615500033. url: https : / / doi . org / 10 . 1142 /
+  S2382626615500033.
+Delattre, Sylvain, Nicolas Fournier, and Marc Hoffmann (2014). “High dimensional Hawkes processes”. In:
+  arXiv preprint arXiv:1403.5764.
+Dyhrberg, Anne H., Sean Foley, and Jiri Svec (2023). “When Bigger is Better: The Impact of a Tiny Tick
+  Size on Undercutting Behavior”. In: Journal of Financial and Quantitative Analysis 58.6, pp. 2387–2416.
+  doi: 10.1017/S0022109022001077.
+Gould, Martin D. et al. (Nov. 2013). “Limit order books”. In: Quantitative Finance 13.11, pp. 1709–1742. doi:
+  10.1080/14697688.2013.803. url: https://ideas.repec.org/a/taf/quantf/v13y2013i11p1709-
+  1742.html.
+Graziani, Giuliano and Barbara Rindi (Jan. 2023). Optimal Tick Size. en. SSRN Scholarly Paper. Rochester,
+  NY. doi: 10.2139/ssrn.4341374. url: https://papers.ssrn.com/abstract=4341374 (visited on
+  11/13/2024).
+Hawkes, Alan G. (2018). “Hawkes processes and their applications to finance: a review”. In: Quantitative
+  Finance 18.2, pp. 193–198. doi: 10.1080/14697688.2017.1403131. eprint: https://doi.org/10.1080/
+  14697688.2017.1403131. url: https://doi.org/10.1080/14697688.2017.1403131.
+Horst, Ulrich and Wei Xu (2019). “A scaling limit for limit order books driven by Hawkes processes”. In:
+  SIAM Journal on Financial Mathematics 10.2, pp. 350–393.
+Huang, Weibing, Charles-Albert Lehalle, and Mathieu Rosenbaum (2015). “Simulating and Analyzing Order
+  Book Data: The Queue-Reactive Model”. In: Journal of the American Statistical Association 110.509,
+  pp. 107–122. issn: 01621459. url: http://www.jstor.org/stable/24739291 (visited on 06/22/2023).
+Huang, Weibing, Mathieu Rosenbaum, and Pamela Saliba (2019). From Glosten-Milgrom to the whole limit
+  order book and applications to financial regulation. arXiv: 1902.10743 [q-fin.TR]. url: https://arxiv.
+  org/abs/1902.10743.
+Jain, Konark et al. (2024a). “Limit Order Book dynamics and order size modelling using Compound
+  Hawkes Process”. In: Finance Research Letters 69, p. 106157. issn: 1544-6123. doi: https : / / doi .
+
+
+
+
+                                                      33
+  org/10.1016/j.frl.2024.106157. url: https://www.sciencedirect.com/science/article/pii/
+  S1544612324011863.
+Jain, Konark et al. (2024b). “Limit Order Book Simulations: A Review”. In: arXiv preprint
+  arXiv:2402.17359.
+Kirchner, Matthias (2017). “An estimation procedure for the Hawkes process”. In: Quantitative Finance
+  17.4, pp. 571–595.
+La Spada, Gabriele, J. Doyne Farmer, and Fabrizio Lillo (2011). “Tick Size and Price Diffusion”. In: Econo-
+  physics of Order-driven Markets: Proceedings of Econophys-Kolkata V. Ed. by Frédéric Abergel et al.
+  Milano: Springer Milan, pp. 173–187. isbn: 978-88-470-1766-5. doi: 10.1007/978-88-470-1766-5_12.
+  url: https://doi.org/10.1007/978-88-470-1766-5_12.
+Lillo, Fabrizio and J. Doyne Farmer (2004). “The long memory of the efficient market”. In: Studies in
+  Nonlinear Dynamics & Econometrics 8.3, p. 1.
+LOBSTER: Limit Order Book System - The Efficient Reconstructor (n.d.). http://LOBSTER.wiwi.hu-
+  berlin.de. Accessed: 2024-09-12.
+Lu, Xiaofei and Frédéric Abergel (2018). “High-dimensional Hawkes processes for limit order books: mod-
+  elling, empirical analysis and numerical calibration”. In: Quantitative Finance 18.2, pp. 249–264. doi:
+  10.1080/14697688.2017.1403142. eprint: https://doi.org/10.1080/14697688.2017.1403142. url:
+  https://doi.org/10.1080/14697688.2017.1403142.
+Morariu-Patrichi, Maxime and Mikko S Pakkanen (2022). “State-dependent Hawkes processes and their
+  application to limit order book modelling”. In: Quantitative Finance 22.3, pp. 563–583.
+O’Hara, Maureen, Gideon Saar, and Zhuo Zhong (Dec. 2018). “Relative Tick Size and the Trading Environ-
+  ment”. In: The Review of Asset Pricing Studies 9.1, pp. 47–90. issn: 2045-9920. doi: 10.1093/rapstu/
+  ray009. eprint: https://academic.oup.com/raps/article-pdf/9/1/47/28649814/ray009.pdf. url:
+  https://doi.org/10.1093/rapstu/ray009.
+Robert, Christian Y. and Mathieu Rosenbaum (June 2010). “A New Approach for the Dynamics of Ultra-
+  High-Frequency Data: The Model with Uncertainty Zones”. In: Journal of Financial Econometrics 9.2,
+  pp. 344–366. issn: 1479-8409. doi: 10.1093/jjfinec/nbq023. eprint: https://academic.oup.com/
+  jfec/article-pdf/9/2/344/2437064/nbq023.pdf. url: https://doi.org/10.1093/jjfinec/nbq023.
+Toke, Ioane Muni (2010). “” Market making” behaviour in an order book model and its impact on the
+  bid-ask spread”. In: arXiv preprint arXiv:1003.3796.
+Tóth, Bálint et al. (2015). “Why is equity order flow so persistent?” In: Journal of Economic Dynamics and
+  Control 51, pp. 218–239.
+Wu, Peng et al. (2019). “Queue-reactive Hawkes models for the order flow”. In: arXiv preprint
+  arXiv:1901.08938.
+Yamamoto, Ryo and Blake Lebaron (2010). “Order-splitting and long-memory in an order-driven market”.
+  In: The European Physical Journal B-Condensed Matter and Complex Systems 73.1, pp. 51–57.
+
+
+
+
+                                                    34
+Appendix A: Stylized Facts additional illustrations
+
+In this appendix we include some additional illustrations of the different stylized facts discussed in
+the paper
+
+
+
+
+              (a) INTC (Large-tick) - PDF Log           (b) INTC (Large-tick) - Mean by TOD
+
+
+
+
+             (c) AAPL (Medium-tick) - PDF Log        (d) AAPL (Medium-tick) - Mean by TOD
+
+
+
+
+              (e) AMZN (Small-tick) - PDF Log           (f) AMZN (Small-tick) - Mean by TOD
+Figure A1.: Spread log empirical probability distribution function (PDF, figures on the first column) and
+average spread as a function of the time of the day (TOD, figures on the second column) for 3 different
+assets (resp. large, medium and small-tick) Bid-Ask Spread
+
+
+
+A.1.   Additional illustrations on the spread
+In Fig. A1, we display statistics on the spread s(t) of three assets INTC, AAPL, and AMZN, resp.
+a large, medium and small-tick asset. Each row in the figure corresponds to one of the three assets.
+In each row, the left figure displays the empirical distribution of the spread s(t) whereas the right
+figure displays the average spread s as a function of the time of the day as defined by (2).
+
+
+
+                                                   35
+   Unsurprisingly, we clearly see that spread is higher at open time and for large-tick assets, except
+for open time, the spread is basically equal to its constrained minimum (1 tick). As far as the
+empirical distribution is concerned, the shape appears to be very different for small, medium and
+large-tick assets. In order to measure the difference in shapes we make use of the index of dispersion
+(i.e., variance divided by mean) in Section 2.2.
+
+
+
+A.2.    Additional illustrations on the mid-price change
+
+
+
+
+Figure A2.: Market Order Size vs Instantaneous Volume at Best: Probability density of the ratio of the
+average market order size with the average corresponding best limit for different tick-size assets. This ratio
+is clear higher for small-tick assets, implying thin quoting at the top of the LOB leading to multiple tick
+level mid-price moves.
+
+
+
+
+  In Section 2.3 we saw that the average mid-price change induced by a market order is much larger
+for small-tick assets than for large-tick assets. An indirect way of illustrating one of the probable
+causes of the same stylized fact consists of studying the ratio of the average market order size with
+the average corresponding best limit for different tick-size assets. This quantity clearly drives the
+queue-depletions which lead to the so-called trade-induced mid-price changes. Fig. A2 shows the
+distribution of this ratio for two assets (one small-tick : CHTR and one large-tick : CSCO). It
+clearly displays that for small small-tick assets market orders deplete a larger portion of the top of
+the LOB quoted volume than for large-tick assets. This implies that the quoted volume at the top
+for small-tick assets is relatively thinner than that of large-tick names. Large-tick assets typically
+have several queued up orders at the best, as we will illustrate in Section 2.4, which leads to lower
+depletions of the top level of the LOB by incoming market orders.
+
+
+
+A.3.    Additional illustrations on the shape of the LOB
+
+
+
+
+                                                     36
+       (a) ORCL (Large-tick)              (b) PM (Medium-tick)               (c) BKNG (Small-tick)
+Figure A3.: Per-asset Shape of the LOB: light blue lines are per day shapes and red is the average shape
+across one calendar year. As we can clearly see in this set of figures, the shape of the LOB both per-day
+and over the year are quite similar leading to the notion of stationarity of the shape across calendar days.
+Secondly, we note that the trend we observed in Section 2.4 of the shape of the LOB getting flatter as we
+decrease the relative tick-size can be again seen here.
+
+   In Fig. A3, we show the per-day and per-year average shape of three assets : ORCL, PM and
+BKNG resp. examples of large-, medium- and small-tick assets. First observation is that the yearly
+aggregated shape of the LOB seems very close to the per-day shape and therefore we can assume
+that the average shape of the LOB as shown in Section 2.4, is stationary. Secondly, the shape of the
+LOB decays from its maximum at half a tick from the mid-price for large and medium-tick assets,
+as illustrated in Fig.s A3a and A3b. Notably, the shape profile decays more rapidly for large-tick
+assets compared to medium-tick ones. On the other hand, for small-tick assets such as the one
+shown in Fig. A3c, the liquidity distribution is wider, with the maximum liquidity lying several
+ticks below the mid-price.
+
+
+
+
+Figure A4.: Distribution of Shape Maxima (log-log): this figure shows the empirical density of liquidity
+maxima, with greater variance as relative tick-size decreases. Despite frequent maxima near the mid-price
+in small-tick assets, Fig. A1 shows a low probability of a one-tick wide spread.
+
+  The empirical density of the maxima of the liquidity as a function of distance from the mid-price,
+
+
+
+                                                    37
+shown in Fig. A4, indicates that the variance in the location of maximum liquidity increases as the
+relative tick-size decreases. The variability in the location of this maximum provides insights into
+how deep the liquidity is distributed in the LOB. Even in small-tick assets, there are significant
+instances where the maximum liquidity lies just half a tick from the mid-price. However, as depicted
+in Fig. A1, the time-weighted likelihood of a one-tick wide spread is quite low.
+
+
+A.4.    Additional illustrations on the sparsity of the LOB
+
+
+
+
+                (a) SIRI (Large-tick)                                (b) BKNG (Small-tick)
+Figure A5.: Sparsity of the LOB of a given asset : time-weighted distribution of the values ne (i, t) for the
+top 10 quotes (i ∈ [0, 10[]]) for (a) a large-tick asset (SIRI) and (b) a small-tick asset (BKNG). We see
+the distributions hardly depend on the level of the quotes and that the smaller the relative tick-size, the
+sparser the LOB : the distributions are somewhat flat for small-tick assets and very concentrated around 0
+for large-tick assets. (?? We don’t see the numbers on the axis and the labels ??)
+
+
+
+
+Figure A6.: Variance of shape of 4 LOB quantiles (10%, 25%, 75%, and 90%) (log scale) for the 15 assets.
+The smaller the tick, the higher the variance, the sparser the LOB.
+
+  In this Section we show that the sparsity pattern that was illustrated in Fig. 7 studying ne (1, t)
+
+
+
+                                                     38
+(i.e., the number of empty queues between the best quote and the next non empty quote) is
+confirmed for deeper levels in the LOB.
+   For doing so, we compute ne (i, tn ) for the top ten quotes (i ∈ [1, 10[]) at each time tn this
+quantity is changing. Fig. A5 shows the empirical distributions of this quantity for each level i
+for the SIRI stock (large-tick) and for the BKNG stock (small-tick asset). We see that for a given
+asset the distribution of empty levels is similar across all depths of the LOB, moreover, we confirm
+that the smaller the relative tick-size, the sparser the LOB : the distributions are somewhat flat
+for small-tick assets and very concentrated around 1 for large-tick assets.
+   A sparse LOB induces a lot of variablity in its shape. Thus another natural proxy for the sparsity
+of the LOB is to measure this variability. We choose to the empirically estimate the variance of
+four quantiles (10%, 25%, 75%, and 90%) of the shape of the LOB. Fig. A6 shows clearly that the
+larger the relative tick-size the smaller the variances.
+
+
+A.5.     Additional illustrations on the endogeneity of the LOB
+
+
+
+
+               (a) IBM (Medium-tick)                                (b) AMZN (Small-tick)
+Figure A7.: Leverage (from top): Darker the hue, more the leverage. In continuation with Fig. 9, we compare
+the leverage plots of a medium-tick asset, IBM, to a small-tick asset, AMZN. Note the remarkable similarity
+in the structure of these two plots as well as its similarity to Fig. 9.
+
+  In Fig. A7, we continue the depiction from Section 2.6 of uniformity of leverage across all assets
+albeit with different scaling. We can see here the observation that medium-tick LO → CO leverage
+plot has both diagonal and off-diagonal elements. This implies that the transition of the structure
+of LO → CO from large-tick to medium- and therafter small-tick is smooth.
+
+
+
+
+                                                    39
+Appendix B: Simulation Study Parameters (continued):
+
+
+
+                                      Event      µ(.) (s−1 )
+                                      LOAskD           0.86
+                                      COAskD           0.32
+                                      LOAskT           0.33
+                                      COAskT           0.48
+                                      M OAsk           0.02
+                                      LOAskIS          0.47
+                                      LOBidIS          0.47
+                                      M OBid           0.02
+                                      COBidT           0.48
+                                      LOBidT           0.33
+                                      COBidD           0.32
+                                      LOBidD           0.86
+                                  Table B1.: Exogenous Intensity
+
+
+
+  In Table B1, we provide the exogenous intensity part of the Hawkes Process parameters (µ(.) )
+and in Fig. B1, we depict the Kernel Norm matrix according to standard research practice (Bacry,
+Jaisson, and Muzy 2016; Jain et al. 2024a). Since the number of parameters is quite large (3 × 72
+for the 72 power law kernels), we do not report them in detail.
+
+
+
+
+                             Figure B1.: Norms of Kernel: AMZN.OQ
+
+
+
+
+                                                40
+Appendix C: Assumptions and Their Empirical Evidence or Counter-Evidence:
+
+In Section 4 we underlined the universality of the model by illustrating, with numerical experiments,
+the fact that the model we propose is general enough so that controlling three parameters α, β and
+η̂(.) enables us to simulate an LOB with Large or small-tick characteristics. However we made a
+number of simplifying assumptions in the model construction to foster a straightforward analysis,
+an easier calibration, and an understandable simulation study. In the following we check if some of
+these assumptions are realistic as respect to empirical observations.
+
+Assumption 1 Hawkes Parameters (α, β, µ(.) , φ(.) (t)) and the LOB variables (i.e. LOB state vari-
+        (.)       (.)
+ables (m(.) (t), Q(.) (t)), order sizes (κ(.) ), and order arrival distances from top (η(.) ) are independent
+of each other.
+
+
+
+
+                                                (a) SIRI QT
+
+
+
+
+                                              (b) AMZN QT
+Figure C1.: Testing Assumption 1: Queue Reactiveness: This independence test shows that for large-
+tick assets like SIRI, the intensity of events like COs, LOs and MOs, and the queue sizes at the top of
+the LOB are not independent variables. Unsurprisingly, the same is not true for the deeper volumes in a
+large-tick asset. For a small-tick asset like AMZN, the picture becomes less clear for QT however for MOs,
+one can observe a clear dependence among the variables.
+
+  Queue reactiveness in the LOB, i.e. the notion that event intensities depend directly on the
+                                              (.)
+current sizes of the queues in the LOB (Q(.) (t)), has been relatively well established in literature
+(Morariu-Patrichi and Pakkanen 2022, Wu et al. 2019, Huang, Lehalle, and Rosenbaum 2015). It is
+evident from these papers that the intensities of LOB events depend on the current queue sizes of
+the LOB. However, it is unclear whether the number of past events alone (i.e., without considering
+individual quantities) is a reasonable proxy for the cause of this dependence. We would like to note
+that the Hawkes Process methodology implicitly makes the intensity depend on the count of past
+events.
+  We perform tests on this assumption in Fig. C1 where we check the dependence of the LOB state
+variables to the events’ likelihood by plotting the ratio of the joint probability of an event hap-
+pening with the LOB state variable v i.e. P (e, v) with the product of the individual unconditional
+probabilities i.e. P (e)P (v), against various categories of the width variable. This ratio informs us
+whether the two random variables are independent or not. While this test is not exhaustive or
+
+
+
+                                                     41
+strict, it does inform us of the interdependence of two random variables in a simplified manner.
+If the ratio is near one, we have some albeit insufficient evidence to consider the two variables
+independent. However if the ratio is significantly different from one, we can conclude that the two
+variables are not independent. From this figure, we see that the queue reactiveness is very evident
+for top of the LOB queue size in large-tick assets however it is very less significant in the small-tick
+situation.
+   Further we show the same analysis for QD instead of QT in the Fig. C2. Unsurprisingly, large-
+tick assets dynamics seem to be unreactive to the deeper quoted volumes but there is a definite
+structure, particularly in MOs, for small-tick assets. Additionally, we see that events of the type
+IS, CO and MO have a definitive trend with increasing mT (Fig. C3a). There is a U-shape trend
+observed in IS and MO order types with increasing mD (see Fig. C3b). Finally we observe a strong
+dependence of MO’s probability with increasing ηIS (Fig. C3c). However we must note that the
+trend becomes significant only in the right tail of the quantities which are low probability states.
+We do not see any clear trend when we do the same analysis for κLO , κM O (not illustrated). We
+observe similar characteristics in medium-tick assets and all other small-tick assets as well.
+
+
+
+
+                                             (a) SIRI QD
+
+
+
+
+                                            (b) AMZN QD
+Figure C2.: Testing Assumption 1: Queue Reactiveness: For QD too we note that the MOs intensity
+is quite clearly not independent in the case of small-tick assets.
+
+  Therefore we conclude that though for LOs and COs, we can assume the LOB state variables
+except QT to be independent of their intensity functions, there exists a clear dependence of in-
+tensities of in-spread orders on the current mT , mD . MOs seem to also be very dependent on the
+state variables. Thus we identify Assumption 1 to be too strong for empirical data and reserve the
+direction of relaxing this assumption for future work.
+
+Assumption 2 (i) Order sizes, (ii) Order arrival distances and (iii) Unseen Queue sizes on queue
+depletion, are i.i.d. random variables.
+
+  To test the i.i.d. assumption, we measure the autocorrelations at various lags of the timeseries of
+the quantity. It is clear from Fig. C4 that Assumption 2 (i) is clearly violated by the empirical data.
+Assumption 2 (ii), however, seems to have some support from the data since the autocorrelations
+are absent. With regards to Assumption 2 (iii), we note that this is a modelling choice.
+
+
+
+
+                                                  42
+                                                   (a) mT
+
+
+
+
+                                                   (b) mD
+
+
+
+
+                                                   (c) ηIS
+Figure C3.: AMZN: Testing Assumption 1: We do the same analysis for a small-tick asset AMZN to
+check the dependence between the state variables and the intensity of various events. It is evident from
+figures (a) and (b), that all the order intensities are related to the current width of the top queue (mT (t))
+as well as the deeper queue (mD (t)). However for the dynamic sparsity variable, we note that there seems
+to be a lot of evidence (except for when ηIS is very large which is a low probability event) for independence
+between the intensity and the previous ηIS which is the most recent price improvement (in ticks) made by
+an in-spread LO.
+
+
+
+
+              (a) κLO                             (b) κM O                             (c) ηIS
+Figure C4.: CHTR: Testing Assumption 2 (i), (ii) and (iii) - Clearly the ACF of order sizes (κ(.) )
+is non neglible for 10s of lags which means that the order sizes are probably not i.i.d. However we do see
+the ACF of price improvements by IS orders (ηIS ) quickly dying down to 0, giving some support to the
+assumption 3.
+
+
+
+
+                                                     43
+

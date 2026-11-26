@@ -1,0 +1,56 @@
+[
+  {
+    "url": "https://mfe.baruch.cuny.edu",
+    "name": "Arbitrage-free SVI volatility surfaces",
+    "snippet": "by J Gatheral · Cited by 473 — A volatility surface is free of static arbitrage if and only if the following conditions are satisfied: free of butterfiy arbitrage . free of calendar spread  ... 53 pages",
+    "host_name": "mfe.baruch.cuny.edu",
+    "rank": 0,
+    "date": "",
+    "favicon": ""
+  },
+  {
+    "url": "https://arxiv.org",
+    "name": "No arbitrage global parametrization for the eSSVI volatility",
+    "snippet": "The authors formulated conditions for the surface to be arbitrage -free, in particular they found sufficient no Butterfly arbitrage conditions . The Gatheral - ...",
+    "host_name": "arxiv.org",
+    "rank": 1,
+    "date": "",
+    "favicon": ""
+  },
+  {
+    "url": "https://www.imperial.ac.uk",
+    "name": "Arbitrage-free SVI volatility surfaces",
+    "snippet": "by J Gatheral · 2012 · Cited by 480 — the SSVI surface is free of butterfly arbitrage only if θφ(θ)2 (1 + |ρ|) ≤ 4. Thus Condition 1 of Theorem 4.2 is necessary and Condition 2 is ... 25 pages",
+    "host_name": "www.imperial.ac.uk",
+    "rank": 2,
+    "date": "",
+    "favicon": ""
+  },
+  {
+    "url": "https://www.emergentmind.com",
+    "name": "Arbitrage-Free IV Surface Forecasting",
+    "snippet": "Dec 13, 2025 — No - arbitrage is imposed by adding soft penalty terms for calendar and butterfly conditions across a dense evaluation grid. The composite ...",
+    "host_name": "www.emergentmind.com",
+    "rank": 3,
+    "date": "Dec 13, 2025",
+    "favicon": ""
+  },
+  {
+    "url": "https://hal.science",
+    "name": "Generalized Arbitrage-Free SVI Volatility Surfaces",
+    "snippet": "Mar 24, 2026 — Butterfly arbitrage corresponds to the convexity of option prices, which can be read as a condition on the behaviour of the implied volatility  ...",
+    "host_name": "hal.science",
+    "rank": 4,
+    "date": "Mar 24, 2026",
+    "favicon": ""
+  },
+  {
+    "url": "https://www.scribd.com",
+    "name": "Arbitrage-Free SVI Volatility Surfaces | PDF",
+    "snippet": "For an SVI volatility surface to be free of static arbitrage, it must be free of both calendar spread arbitrage and butterfly arbitrage . This requires that ...",
+    "host_name": "www.scribd.com",
+    "rank": 5,
+    "date": "",
+    "favicon": ""
+  }
+]

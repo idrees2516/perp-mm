@@ -1,0 +1,32 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<feed xmlns:opensearch="http://a9.com/-/spec/opensearch/1.1/" xmlns:arxiv="http://arxiv.org/schemas/atom" xmlns="http://www.w3.org/2005/Atom">
+  <id>https://arxiv.org/api/tcWK2DpfV7L+6Oue92NDDZpCvT4</id>
+  <title>arXiv Query: search_query=all:"A Limit Order Book Model for High Frequency Trading with Rough Volatility"&amp;id_list=&amp;start=0&amp;max_results=5</title>
+  <updated>2026-10-03T07:27:41Z</updated>
+  <link href="https://arxiv.org/api/query?search_query=all:%22A+Limit+Order+Book+Model+for+High+Frequency+Trading+with+Rough+Volatility%22&amp;start=0&amp;max_results=5&amp;id_list=" type="application/atom+xml"/>
+  <opensearch:itemsPerPage>5</opensearch:itemsPerPage>
+  <opensearch:totalResults>1</opensearch:totalResults>
+  <opensearch:startIndex>0</opensearch:startIndex>
+  <entry>
+    <id>http://arxiv.org/abs/2412.16850v1</id>
+    <title>A Limit Order Book Model for High Frequency Trading with Rough Volatility</title>
+    <updated>2024-12-22T04:28:57Z</updated>
+    <link href="https://arxiv.org/abs/2412.16850v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2412.16850v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>We introduce a model for limit order book of a certain security with two main features: First, both the limit orders and market orders for the given asset are allowed to appear and interact with each other. Second, the high frequency trading activities are allowed and described by the scaling limit of nearly-unstable multi-dimensional Hawkes processes with power law decay. The model has been derived as a stochastic partial differential equation (SPDE, for short), under certain intuitive identifications. Its diffusion coefficient is determined by a Volterra integral equation driven by a Hawkes process, whose Hurst exponent is less than 1/2 (so that the relevant process is negatively correlated). As a result, the volatility path of the SPDE is rougher than that driven by a (standard) Brownian motion. The well-posedness follows from a result in literature. Hence, a foundation is laid down for further studies in this direction.</summary>
+    <category term="q-fin.PR" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="math.PR" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2024-12-22T04:28:57Z</published>
+    <arxiv:comment>49 pages, 6 figures</arxiv:comment>
+    <arxiv:primary_category term="q-fin.PR"/>
+    <author>
+      <name>Yun Chen-Shue</name>
+    </author>
+    <author>
+      <name>Yukun Li</name>
+    </author>
+    <author>
+      <name>Jiongmin Yong</name>
+    </author>
+  </entry>
+</feed>

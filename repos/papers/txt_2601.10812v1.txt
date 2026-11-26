@@ -1,0 +1,2125 @@
+
+
+Report GitHub Issue
+×
+
+Title:
+
+Content selection saved. Describe the issue below:
+
+Description:
+
+Submit without GitHub
+Submit in GitHub
+
+arXiv is now an independent nonprofit!
+Learn more
+×
+
+Back to arXiv
+
+Why HTML?
+
+Report Issue
+
+Back to Abstract
+
+Download PDF
+
+Abstract
+
+1 Introduction
+
+2 Model
+
+2.1 Dynamics
+
+2.2 Performance Criterion
+
+3 Identity Payoff Function
+
+4 Arbitrary Payoff Function
+
+5 Conclusion
+
+6 Proofs
+
+References
+
+License: arXiv.org perpetual non-exclusive license
+
+arXiv:2601.10812v1 [q-fin.MF] 15 Jan 2026
+
+Optimal Liquidation of Perpetual Contracts
+Journal: TBA
+
+Ryan Donnelly
+
+Email: ryan.f.donnelly@kcl.ac.uk
+
+Address: King’s College London, United Kingdom
+
+  
+Junhan Lin
+
+Email: junhan.1.lin@kcl.ac.uk
+
+Address: King’s College London, United Kingdom
+
+  
+Matthew Lorig
+
+Email: mlorig@uw.edu
+
+Address: University of Washington, Seattle, WA
+
+Abstract
+
+An agent holds a position in a perpetual contract with payoff function $\psi$ and attempts to liquidate the position while managing transaction costs, inventory risk, and funding rate payments. By solving the agent’s stochastic control problem we obtain a closed-form expression for the optimal trading strategy when the payoff function is given by $\psi(s)=s$ . When the payoff function is non-linear we provide approximations to the optimal strategy which apply when the funding rate parameter is small or when the length of the trading interval is small. We further prove that when $\psi$ is non-linear, the short time approximation can be written in terms of the closed-form trading strategy corresponding to the case of the ideneity payoff function.
+
+Keywords: 
+algorithmic trading, price impact, perpetual contract
+
+1 Introduction
+
+In this paper we investigate how an agent optimally liquidates a position in a perpetual contract before some fixed maturity date. The challenge facing the agent is to determine the optimal trading strategy whilst her trades are subject to market impact, risk associated with price changes of the inventory she is holding, and the cashflow payments which are made between parties that have a non-zero position in the perpetual contract.
+
+Our model captures two distinct components to market impact: temporary price impact, which refers to the immediate effect on the transaction price as a trade consumes liquidity and penetrates through the available orders in the limit order book (LOB), and permanent price impact, which constitutes a long lasting persistent shift in the asset’s mid-price that subsequently affects the transaction prices of all future trades. Previous research on LOB structures and market impact can be found in for example Eisler
+et al. (2012), Cont
+et al. (2014), and Xu
+et al. (2018). Our research bridges the literature on perpetual contracts with that of the optimal execution problem. Liquidation of large inventory with market impacts has developed from the early models of Bertsimas and
+Lo (1998) and Almgren and
+Chriss (2001) to more recent contributions such as Cartea and
+Jaimungal (2016), Horst
+et al. (2022), and Fouque
+et al. (2022).
+
+A perpetual contract (sometimes referred to as a perpetual future or perpetual swap) is a financial derivative that gives exposure to an underlying asset without owning the asset itself. This exposure occurs through the exchange of cash flows over time between the long and short positions. The magnitude and direction of this cash flow, called the funding rate, depends on the price of the underlying asset and the price of the perpetual contract itself. Perpetual contracts are traded extremely actively in cryptocurrency markets, with daily turnovers measured in the billions of USD, so transaction costs and market impact are economically significant. Hence, optimal trading of perpetual contracts is crucial for agents who seek to liquidate their large positions. Trading decisions must balance immediate market impact costs, long-lasting price impact, ongoing funding payments, inventory risk control as well as a terminal liquidation penalty.
+
+Previous work which studies perpetual contracts has largely been related to pricing and hedging. In Angeris
+et al. (2023), model-free expressions for the funding rate together with replication strategies are derived. In Ackerer
+et al. (2025) the authors derive no-arbitrage pricing formulas for several types of perpetual contracts including linear, inverse, and quanto contracts. Along similar lines, He
+et al. (2022) and Dai
+et al. (2025) introduce no-arbitrage bounds for perpetual contract prices, the former including the effects of transaction costs and the latter further incorporating the popular clamping function on the funding mechanism. Most of the existing research regarding perpetual contracts focuses on pricing and hedging with little work having been conducted in the context of optimal liquidation.
+
+In this work we divide the analysis into two sections, one in which the funding rate depends linearly on the spot price, and one where the exposure is an arbitrary function.11
+1
+
+A perpetual contract with non-linear dependence of the funding rate is often called an everlasting option, see Bankman-Fried and
+White (2021). When the funding rate is a linear function of spot, we classify the agent’s value function in terms of the solution to a system of ordinary differential equations (ODEs) (Proposition 1) and solve for the optimal trading strategy in closed form (Theorem 2). The explicit form of the solution allows us to see directly how the trading strategy depends on remaining inventory and the current funding rate. When the payoff function is non-linear we derive multiple trading strategies which are asymptotically optimal with respect to certain model parameters. The first applies when the funding rate parameter is small
+and we observe that this approximation arises from a perturbation of the Almgren–Chriss optimal strategy (Theorem 6). The next two approximations (Theorem 8 and Theorem 9) apply when the time horizon is short, and we demonstrate the effectiveness of these strategies compared to the Almgren-Chriss strategy for different payoff functions.
+
+The remainder of the paper is structured as follows. In Section 2 we propose a trading model for the perpetual contract and formulate an optimal stochastic control problem faced by the agent. In Section 3 we obtain an optimal trading strategy in closed form when the payoff function is the identity function and conduct some analysis of the optimal strategy. In Section 4 we consider an arbitrary payoff function and compute various approximations to the optimal strategy when the funding rate parameter or the length of trading interval are small. We also compare the performances of different approximations which applicable for short maturity through simulations. Section 5 concludes, and longer proofs are deferred to the appendix.
+
+2 Model
+
+2.1 Dynamics
+
+In this section we outline the dynamics of the assets involved in the trading problem which will include price impact effects. Additionally we describe the dynamics of the inventory and cash processes of the agent. Let $T>0$ be finite and represent the length of the trading horizon so that all processes are defined on $[0,T]$ . We denote by $S=(S_{t})_{t\in[0,T]}$ the value of the underlying spot price which will determine the funding rate of the perpetual contract. We denote by $P^{\nu}=(P^{\nu}_{t})_{t\in[0,T]}$ the (controlled) midprice of the perpetual contract which can be directly traded by the agent and which is subject to price impact effects of trading. We let $Q^{\nu}=(Q^{\nu}_{t})_{t\in[0,T]}$ denote the (controlled) inventory that the agent holds in the perpetual contract, and the control $\nu=(\nu_{t})_{t\in[0,T]}$ represents the rate at which the agent trades (positive and negative values of $\nu_{t}$ represent buying and selling of the perpetual contract, respectively). The dynamics of the controlled inventory are
+
+| 
+$\displaystyle Q^{\nu}_{t}$ | 
+$\displaystyle=Q_{0}+\int_{0}^{t}\nu_{u}\,du\,,$ | 
+| 
+(1) | 
+
+for some given initial inventory $Q_{0}\in\mathbb{R}$ . The spot and perpetual prices are given by
+
+| 
+$\displaystyle S_{t}$ | 
+$\displaystyle=S_{0}+\int_{0}^{t}\sigma\,dW^{S}_{u}\,,$ | 
+| 
+(2) | 
+
+| 
+$\displaystyle P^{\nu}_{t}$ | 
+$\displaystyle=P_{0}+\int_{0}^{t}b\,\nu_{u}\,du+\int_{0}^{t}\eta\,dW^{P}_{u}\,,$ | 
+| 
+(3) | 
+
+for given initial prices $S_{0},P_{0}\in\mathbb{R}$ , where $W^{S}=(W^{S}_{t})_{t\in[0,T]}$ and $W^{P}=(W^{P}_{t})_{t\in[0,T]}$ are Brownian motions with constant correlation $\rho\in(-1,1)$ . The term $b\,\nu_{u}$ with $b\geq 0$ constant represents a permanent price impact effect due to the agent’s trading of the perpetual contract. These trades will also incur a temporary price impact which is modeled by setting the transaction price process of trades equal to $\widehat{P}^{\nu}=(\widehat{P}^{\nu}_{t})_{t\in[0,T]}$ which is given by
+
+| 
+$\displaystyle\widehat{P}^{\nu}_{t}$ | 
+$\displaystyle=P^{\nu}_{t}+k\,\nu_{t}\,,$ | 
+| 
+(4) | 
+
+for $k>0$ a constant. This transaction price represents the price that the agent pays (receives) per unit of the perpetual contract when buying (selling) at rate $\nu_{t}$ . Trading at a faster rate means the agent engages in transactions at less favourable prices compared to a slower rate. Further discussion of permanent and temporary price impact can be found in Cartea
+et al. (2015).
+
+The cash holdings of the agent are affected by the agent’s own trades as well as the funding rate. We assume that the funding rate, equal to $\beta\,(P^{\nu}_{t}-\psi(S_{t}))$ , is paid continuously by the long side of the contract to the short side, where $\beta>0$ is a constant and $\psi:\mathbb{R}\rightarrow\mathbb{R}$ , referred to as the payoff function, is continuous.22
+2
+
+The most common payoff function is the identity. When the payoff function is non-linear the perpetual contract is sometimes referred to as an everlasting option, see Bankman-Fried and
+White (2021) and Ackerer
+et al. (2025). We denote the agent’s cash process by $X^{\nu}=(X^{\nu}_{t})_{t\in[0,T]}$ and set it equal to
+
+| 
+$\displaystyle X^{\nu}_{t}$ | 
+$\displaystyle=X_{0}-\int_{0}^{t}\widehat{P}^{\nu}_{u}\,\nu_{u}+\beta\,Q^{\nu}_{u}\,(P^{\nu}_{u}-\psi(S_{u}))\,du\,,$ | 
+| 
+(5) | 
+
+for a given initial cash value $X_{0}\in\mathbb{R}$ . In many perpetual contracts, the funding rate is further modified by a clamping function so that the associated cash flows never exceeds some value in either the positive or negative direction. We do not consider this added complexity for tractability reasons.
+
+Throughout this work we employ the complete filtered probability space $(\Omega,\mathbb{P},(\mathcal{F}_{t})_{t\in[0,T]})$ where $(\mathcal{F}_{t})_{t\in[0,T]}$ is the standard augmentation of the natural filtration generated by $(W^{S},W^{P})$ .
+
+2.2 Performance Criterion
+
+The agent wishes to maximize the expected value of her terminal wealth subject to an inventory risk control and liquidation penalty. When trading according to the strategy $\nu$ , her performance is given by
+
+| 
+$\displaystyle H^{\nu}(t,x,q,p,s)$ | 
+$\displaystyle=\mathbb{E}_{t,x,q,p,s}\biggl[X_{T}^{\nu}+Q_{T}^{\nu}\,(P_{T}^{\nu}-\alpha\,Q_{T}^{\nu})-\phi\int_{t}^{T}(Q^{\nu}_{u})^{2}\,du\biggr]\,,$ | 
+| 
+(6) | 
+
+where $\mathbb{E}_{t,x,q,p,s}\left[\cdot\right]$ represents expectation conditional on $X^{\nu}_{t}=x$ , $Q^{\nu}_{t}=q$ , $P^{\nu}_{t}=p$ and $S_{t}=s$ . The term $X_{T}^{\nu}$ is the value in her cash account at time $T$ and $Q_{T}^{\nu}\,P_{T}^{\nu}$ is the mark to market value of her remaining inventory. The term $\alpha\,(Q_{T}^{\nu})^{2}$ with $\alpha>0$ constant represents a penalty of having to liquidate her remaining inventory. Finally, $\phi\geq 0$ acts as a risk control term which penalizes holding large amounts of inventory for long periods of time.
+
+The agent’s value function is given by
+
+| 
+$\displaystyle H(t,x,q,p,s)$ | 
+$\displaystyle=\sup_{\nu\in\mathcal{A}}H^{\nu}(t,x,q,p,s)\,,$ | 
+| 
+(7) | 
+
+where the set of admissible trading strategies is
+
+| 
+$\displaystyle\mathcal{A}$ | 
+$\displaystyle=\biggl\{\nu:\nu\mbox{ is }(\mathcal{F}_{t})_{t\in[0,T]}\mbox{-adapted and }\mathbb{E}\biggl[\int_{0}^{T}\nu_{t}^{2}\,dt\biggr] | 
+(8) | 
+
+The control problem posed in (7) has the associated Hamilton-Jacobi-Bellman (HJB) partial differential equation (PDE):
+
+| 
+$\displaystyle\partial_{t}H+\sup_{\nu}\left\{\mathcal{L}^{\nu}H\right\}-\phi\,q^{2}=0\,,\qquad H\left(T,x,q,p,s\right)=x+q\,\left(p-\alpha\,q\right)\,,$ | 
+| 
+(9) | 
+
+where the operator $\mathcal{L}^{\nu}$ is given by
+
+| 
+$\displaystyle\mathcal{L}^{\nu}=-\biggl((p+k\,\nu)\,\nu+\beta\,q\,(p-\psi\left(s\right))\biggr)\,\partial_{x}+\nu\,\partial_{q}+b\,\nu\,\partial_{p}+\frac{1}{2}\,\sigma^{2}\,\partial_{ss}+\frac{1}{2}\,\eta^{2}\,\partial_{pp}+\rho\,\sigma\,\eta\,\partial_{sp}\,.$ | 
+| 
+(10) | 
+
+3 Identity Payoff Function
+
+In this section we consider the special case of payoff function $\psi(s)=s$ and derive the optimal trading strategy in closed form. To this end, it is convenient to introduce the process $Z=(Z_{t}^{\nu})_{t\in[0,T]}$ defined by $Z^{\nu}_{t}=P_{t}^{\nu}-S_{t}$ along with an associated state variable $z=p-s$ . Additionally, we assume $2\,\alpha>b$ which ensures that solutions to ODEs appearing in subsequent results do not blow up.
+
+Proposition 1 (Value Function for Identity Payoff Function)
+
+Suppose $\psi(s)=s$ and define the constant $\Sigma$ by $\Sigma^{2}=\sigma^{2}+\eta^{2}-2\,\rho\,\sigma\,\eta$ . Suppose the functions $h_{0}$ , $h_{1}$ , $h_{2}$ , and $h_{3}$ satisfy the system of ODEs
+
+| 
+$\displaystyle\begin{split}h^{\prime}_{0}+\Sigma^{2}\,h_{2}&=0\,,\qquad h_{0}(T)=0\,,\\
+h^{\prime}_{1}-\phi+\frac{1}{4k}\,\biggl(b\,(1+h_{3})+2\,h_{1}\biggr)^{2}&=0\,,\qquad h_{1}(T)=-\alpha\,,\\
+h^{\prime}_{2}+\frac{1}{4k}\,(2\,b\,h_{2}+h_{3})^{2}&=0\,,\qquad h_{2}(T)=0\,,\\
+h^{\prime}_{3}-\beta+\frac{1}{2k}\,(b\,(1+h_{3})+2\,h_{1})\,(2\,b\,h_{2}+h_{3})&=0\,,\qquad h_{3}(T)=0\,.\end{split}$ | 
+| 
+(11) | 
+
+Then the solution to (9) is
+
+| 
+$\displaystyle H(t,x,q,p,s)$ | 
+$\displaystyle=x+q\,p+h(t,q,p-s)\,,$ | 
+| 
+(12) | 
+
+| 
+$\displaystyle h(t,q,z)$ | 
+$\displaystyle=h_{0}(t)+h_{1}(t)\,q^{2}+h_{2}(t)\,z^{2}+h_{3}(t)\,q\,z\,.$ | 
+| 
+(13) | 
+
+Assuming (11) holds, (12) can be seen to solve the HJB equation (9) by direct substitution.
+
+The form of the value function in (12) shows that a dimensional reduction occurs. The excess value function of the agent, $h$ , only depends on the two variables $p$ and $s$ through their difference. At the time of writing, we are unable to solve the system of ODEs (11) in closed form, even through the application of symbolic computer algebra systems. However, we are able to compute the optimal trading strategy in closed-form which appears in Theorem 2. This allows us to write the solution to (11) in terms of definite integrals of known functions which can be easily computed numerically.
+
+Theorem 2 (Optimal Trading Strategy for Identity Payoff Function)
+
+Suppose $\psi(s)=s$ . Then the optimal trading speed in feedback form is given by
+
+| 
+$\displaystyle\nu^{*}(t,q,p,s)=\frac{1}{4\,k}\,\left((\xi(t)+\pi(t))\,q+\frac{1}{b}\,(\xi(t)-\pi(t))\,(p-s)\right)\,,$ | 
+| 
+(14) | 
+
+where the function $\xi$ and $\pi$ are given by
+
+| 
+$\displaystyle\xi(t)$ | 
+$\displaystyle=a\,\frac{C\,e^{-2\,\omega\,(T-t)}-1}{C\,e^{-2\,\omega\,(T-t)}+1}\,,$ | 
+| 
+(15) | 
+
+| 
+$\displaystyle\begin{split}\pi(t)&=-\frac{4\,k\,\phi\,(Ce^{-\omega\,(T-t)}+1)\,(1-e^{-\omega\,(T-t)})}{a\,(C\,e^{-2\,\omega\,(T-t)}+1)}\\
+&\hskip 56.9055pt+\frac{e^{-\omega\,(T-t)}}{C\,e^{-2\,\omega\,(T-t)}+1}\,(C+1)\,(b-2\,\alpha)\,,\end{split}$ | 
+| 
+(16) | 
+
+where
+
+| 
+$\displaystyle a=2\,\sqrt{k\,(b\,\beta+\phi)}\,,\qquad C=\frac{a+b-2\,\alpha}{a-b+2\,\alpha}\,,\qquad\omega=\frac{a}{2\,k}\,.$ | 
+| 
+(17) | 
+
+Moreover, the solution provided in (12) is indeed the value function as defined in (7).
+
+For a proof see Appendix A.
+
+The optimal trading strategy (14) in Theorem 2 shows how the trading speed is affected by the remaining inventory $q$ and (scaled) funding rate $z=p-s$ at time $t$ . By noting that $\xi(t)2, we see that the coefficients of $q$ and $z=p-s$ in (14) are negative for all $t\in[0,T)$ . A negative coefficient on $q$ is typical for optimal liquidation problems when the unaffected price of the traded asset (given by (3)) is a martingale and when impact effects do not outweigh the terminal penalty (ensured by the assumption $2\,\alpha>b$ ). This is a result of the agent’s desire to minimize the risk associated with holding inventory through time and the penalty associated with terminal inventory holdings. A negative coefficient on $z=p-s$ (except at $t=T$ where the coefficient is zero) is due to the agent’s desire to decrease the cost of paying the funding rate in a long position or to increase the profit from receiving the funding rate in a short position.
+
+In Figure 1 we plot the (normalized) density of the inventory process for each value of $t$ along with the optimal Almgren-Chriss inventory liquidation path which assumes there is no funding rate. This is done for three different values of the initial funding rate which are positive, zero, and negative in the left, middle, and right panels, respectively. Note that when the initial funding rate is zero (middle panel) the agent behaves similar to the Almgren-Chriss strategy on average when early in the trading period, but then ends up holding higher inventory on average before finally speeding up liquidation towards the end of the trading period. This is due to the impact effects of the agents trades on the perpetual price and the resulting change in the funding rate. When the funding rate is zero, the agent is not rewarded or penalized for holding inventory and so she liquidates as normal. Once their initial liquidating trades have impacted the price, the funding rate will tend to be negative and the agent is rewarded by holding positive inventory. Subsequently, when there is little time left until the agent must liquidate, she speeds up her trading because there is little benefit left in receiving the funding rate and she wishes to avoid the terminal liquidation penalty.
+
+Figure 1: Cross sectional density plots of inventory when trading according to the optimal strategy given in (14). The thick dotted curve shows the Almgren-Chriss liquidation strategy. Thin curves represent the $5^{th}$ and $95^{th}$ percentile and the mean. In each panel, the initial spot price is $S_{0}=100$ , but the initial perpetual price is $P_{0}=101$ (left), $P_{0}=100$ (middle), and $P_{0}=99$ (right). Parameter values are $T=1$ , $k=0.1$ , $b=0.1$ , $\alpha=100$ , $\phi=0.5$ , $\beta=5$ , $\sigma=1$ , $\eta=1$ , $\rho=0.3$ .
+
+In the following proposition we show that when the effect of temporary impact is small, the agent attempts to maintain a relationship between her inventory and the funding rate.
+
+Proposition 3
+
+Let $\nu^{\ast}$ be the optimal trading strategy for the identity payoff function given in (14). Define a stochastic process $A=(A_{t})_{t\in[0,T]}$ by
+
+| 
+$\displaystyle A_{t}=(b\,\beta+2\,\phi)\,Q^{\nu^{\ast}}_{t}+\beta\,Z^{\nu^{\ast}}_{t}\,.$ | 
+| 
+(18) | 
+
+Then the following limit holds
+
+| 
+$\displaystyle\lim_{k\to 0}\mathbb{E}\biggl[\int_{0}^{T}A_{t}^{2}\,dt\biggr]=0\,.$ | 
+| 
+(19) | 
+
+For a proof see Appendix A.
+
+Proposition 3 gives a rule of thumb that the agent can follow if the market state would not result in significant costs due to trading. Namely, she should trade in such a way that she maintains the process $A$ defined in (18) to be close to zero. This is similar to other results in portfolio optimization or algorithmic trading in which there is an optimal long-term inventory position which balances risk and return (see for example Cartea
+et al. (2020)). However, after observing the funding rate it is not a direct task of computing the desired inventory which is a multiple of $Z_{t}$ and submitting the appropriate trade which attains that inventory value, because the trade itself impacts the value of the funding rate.
+
+In Figure 2 we show a sample path of the processes $A$ and $Q^{\nu^{*}}$ for several values of the temporary price impact parameter $k$ . Note that as $k$ decreases the whole path of $A$ tends to become zero (except at times $t=0$ and $t=T$ ). Indeed, Figure 3 shows the cross sectional density of $A$ for three values of $k$ which shows this convergence. The right panel of Figure 2 shows that for moderate values of temporary price impact the inventory tends to “chase” the value which is optimal for small impact, but for large values of impact this is too costly to perform.
+
+Figure 2: Sample paths of the process $A$ defined in Proposition 3 (left panel) and inventory (right panel) for various values of temporary price impact parameter $k$ . Other parameter values are $T=5$ , $b=0.1$ , $\alpha=100$ , $\phi=0.5$ , $\beta=5$ , $\sigma=1$ , $\eta=1$ , $\rho=0.3$ .
+
+Figure 3: Cross sectional density plots of the process $A$ defined in Proposition 3. The temporary price impact parameter in each panel is $k=2\cdot 10^{-1}$ (left), $k=2\cdot 10^{-3}$ (middle), $k=2\cdot 10^{-5}$ (right). Other parameter values are $T=5$ , $b=0.1$ , $\alpha=100$ , $\phi=0.5$ , $\beta=5$ , $\sigma=1$ , $\eta=1$ , $\rho=0.3$ .
+
+4 Arbitrary Payoff Function
+
+In this section we consider the payoff function $\psi$ to be arbitrary with some mild technical restrictions given below. The associated HJB equation (9) no longer admits the dimensional reduction which appears in (12), but we still apply the excess value ansatz which takes the form
+
+| 
+$\displaystyle H_{\psi}(t,x,q,p,s;\beta)$ | 
+$\displaystyle=x+q\,p+h_{\psi}(t,q,p,s;\beta)\,,$ | 
+| 
+(20) | 
+
+where we have emphasized that the value function depends on the payoff function $\psi$ and funding parameter $\beta$ . By substitution in (9) the excess value function $h_{\psi}$ satisfies
+
+| 
+$\displaystyle\begin{split}\partial_{t}h_{\psi}+\frac{1}{2}\,\biggl(\sigma^{2}\,\partial_{ss}h_{\psi}+\eta^{2}\,\partial_{pp}h_{\psi}+2\,\rho\,\sigma\,\eta\,\partial_{sp}h_{\psi}\biggr)-\phi\,q^{2}\hskip 28.45274pt\\
+-\beta\,q\,(p-\psi(s))+\sup_{\nu}\biggl\{-k\,v^{2}+(\partial_{q}h_{\psi}+b\,(q+\partial_{p}h_{\psi}))\,\nu\biggr\}&=0\,,\end{split}$ | 
+| 
+(21) | 
+
+with terminal condition $h_{\psi}(T,q,p,s;\beta)=-\alpha\,q^{2}$ . The supremum in equation (21) is attained at
+
+| 
+$\displaystyle\nu^{*}$ | 
+$\displaystyle=\frac{1}{2\,k}\biggl(\partial_{q}h_{\psi}+b\,(q+\partial_{p}h_{\psi})\biggr)\,,$ | 
+| 
+(22) | 
+
+which upon substitution into (21) gives
+
+| 
+$\displaystyle\begin{split}\partial_{t}h_{\psi}+\frac{1}{2}\,\biggl(\sigma^{2}\,\partial_{ss}h_{\psi}+\eta^{2}\,\partial_{pp}h_{\psi}+2\,\rho\,\sigma\,\eta\,\partial_{sp}h_{\psi}\biggr)-\phi\,q^{2}\hskip 28.45274pt\\
+-\beta\,q\,(p-\psi(s))+\frac{1}{4\,k}\biggl(\partial_{q}h_{\psi}+b\,(q+\partial_{p}h_{\psi})\biggr)^{2}&=0\,.\end{split}$ | 
+| 
+(23) | 
+
+In order to prove the validity of the expansion given below, we make the following technical assumptions.
+
+Assumption 4
+
+1. 
+
+$\psi\in C^{4}\left(\mathbb{R}\right)$ with all derivatives bounded.
+
+2. 
+
+Given initial states $x$ , $q$ , $p$ and $s$ , there exist positive constants $\epsilon^{*}$ , $\beta^{*}$ , and $K$ that satisfy the following uniform boundedness condition: for every $\epsilon\in\left(0,\epsilon^{*}\right)$ and $\beta\in\left(0,\beta^{*}\right)$ if $\nu$ is an admissible control such that
+
+| 
+$\displaystyle H^{\nu}_{\psi}\left(0,x,q,p,s;\beta\right)+\epsilon\geq H_{\psi}\left(0,x,q,p,s;\beta\right)\,,$ | 
+| 
+
+then for every $t\in[0,T]$ 
+
+| 
+$\displaystyle\mathbb{E}[(Q_{t}^{\nu})^{2}]$ | 
+$\displaystyle\leq K\,.$ | 
+| 
+
+Part i) of Assumption 4 is made for technical convenience in proving the asymptotic convergence of our proposed strategies and can likely be weakened to include more payoff functions, but we want to focus on the derivation and interpretation of such strategies rather than classifying their effectiveness in full generality. Likewise, part ii) of Assumption 4 is a technical assumption which assists in the proofs of our convergence results. The interpretation of this assumption is that the underlying processes satisfy a type of uniform boundedness condition with respect to the control when controls are restricted to being close to optimal. Similar assumptions about boundedness and regularity are made in other works that derive approximations to optimal trading strategies such as in Ekren and
+Muhle-Karbe (2019) and Cartea
+et al. (2020). This assumption implies a similar boundedness condition for $P_{t}^{\nu}$ because price impact is linear, and $S_{t}$ satisfies is trivially because it does not depend on the control.
+
+The following theorem gives an approximation of the value function which has an error that vanishes to second order with respect to the funding rate parameter $\beta$ .
+
+Theorem 5 (Asymptotic Approximation of Value Function)
+
+The excess value function $h_{\psi}$ admits the following approximation:
+
+i) Expansion:
+
+| 
+$\displaystyle h_{\psi}(t,q,p,s;\beta)$ | 
+$\displaystyle=\widehat{h}_{\psi}(t,q,p,s;\beta)+R(t,q,p,s;\beta)\,,$ | 
+| 
+(24) | 
+
+| 
+$\displaystyle\widehat{h}_{\psi}(t,q,p,s;\beta)$ | 
+$\displaystyle=h_{0}(t,q)+\beta\,h_{1,\psi}(t,q,p,s)+\beta^{2}\,h_{2,\psi}(t,q,p,s)\,,$ | 
+| 
+(25) | 
+
+such that
+
+| 
+$\displaystyle\lim_{\beta\downarrow 0}\frac{1}{\beta^{2}}\,R(t,q,p,s;\beta)$ | 
+$\displaystyle=0,$ | 
+| 
+(26) | 
+
+ii) Zero and First Order Terms: The functions $h_{0}$ and $h_{1,\psi}$ may be taken as
+
+| 
+$\displaystyle h_{0}(t,q)$ | 
+$\displaystyle=\gamma(t)\,q^{2}\,,$ | 
+| 
+(27) | 
+
+| 
+$\displaystyle h_{1,\psi}(t,q,p,s)$ | 
+$\displaystyle=\gamma_{0,\psi}(t,s)\,q+\gamma_{1}(t)\,q\,p+\gamma_{2}(t)\,q^{2}\,,$ | 
+| 
+(28) | 
+
+where the functions $\gamma$ , $\gamma_{0,\psi}$ , $\gamma_{1}$ and $\gamma_{2}$ are given as
+
+| 
+$\displaystyle\gamma(t)$ | 
+$\displaystyle=\frac{\widetilde{a}}{2}\,\frac{\widetilde{C}\,e^{-2\,\widetilde{\omega}\,(T-t)}-1}{\widetilde{C}\,e^{-2\,\widetilde{\omega}\,(T-t)}+1}-\frac{b}{2}\,,$ | 
+| 
+(29) | 
+
+| 
+$\displaystyle\gamma_{0,\psi}(t,s)$ | 
+$\displaystyle=\int_{t}^{T}\frac{\widetilde{C}\,e^{-\widetilde{\omega}\,(T-u)}+e^{\widetilde{\omega}\,(T-u)}}{\widetilde{C}\,e^{-\widetilde{\omega}\,(T-t)}+e^{\widetilde{\omega}\,(T-t)}}\,\mathbb{E}[\psi(S_{u})|S_{t}=s]\,du\,,$ | 
+| 
+(30) | 
+
+| 
+$\displaystyle\gamma_{1}(t)$ | 
+$\displaystyle=\frac{(\widetilde{C}\,e^{-\widetilde{\omega}\,(T-t)}+1)\,(e^{-\widetilde{\omega}\,(T-t)}-1)}{\widetilde{\omega}\,(\widetilde{C}\,e^{-2\,\widetilde{\omega}\,(T-t)}+1)}\,,$ | 
+| 
+(31) | 
+
+| 
+$\displaystyle\begin{split}\gamma_{2}(t)&=\frac{-b\,e^{-2\,\widetilde{\omega}\,(T-t)}}{2\,\widetilde{\omega}\,(\widetilde{C}\,e^{-2\,\widetilde{\omega}\,(T-t)}+1)^{2}}\,\biggl(4\,\widetilde{\omega}\,\widetilde{C}\,(T-t)-2\,(1-\widetilde{C})\,(1-e^{\widetilde{\omega}\,(T-t)})\\
+&\hskip 28.45274pt+2(\widetilde{C}^{2}-\widetilde{C})\,(1-e^{-\widetilde{\omega}\,(T-t)})+(1-e^{2\,\widetilde{\omega}\,(T-t)})-\widetilde{C}^{2}\,(1-e^{-2\,\widetilde{\omega}\,(T-t)})\biggr)\,,\end{split}$ | 
+| 
+(32) | 
+
+where
+
+| 
+$\displaystyle\widetilde{a}=2\,\sqrt{k\,\phi}\,,\qquad\widetilde{C}=\frac{\widetilde{a}+b-2\,\alpha}{\widetilde{a}-b+2\,\alpha}\,,\qquad\widetilde{\omega}=\frac{\widetilde{a}}{2\,k}\,.$ | 
+| 
+(33) | 
+
+iii) Second Order Terms: The function $h_{2,\psi}$ may be taken as
+
+| 
+$\displaystyle h_{2,\psi}(t,q,p,s)$ | 
+$\displaystyle=\lambda_{0}(t,s)+\lambda_{1}(t,s)\,q+\lambda_{2}(t)\,q^{2}+\lambda_{3}(t)q\,p+\lambda_{4}(t,s)\,p+\lambda_{5}(t)\,p^{2}\,,$ | 
+| 
+(34) | 
+
+where $\lambda_{0}$ has at most quadratic growth in $s$ , and $\lambda_{1}$ and $\lambda_{4}$ have at most linear growth in $s$ .
+
+For a proof see Appendix B.
+
+With an approximation to the value function in hand through Theorem 5, one can substitute this approximation into the candidate feedback control (22), which is well defined because it is continuously differentiable, and collect terms according to powers of $\beta$ . The following theorem indicates the result of the computation and shows that truncating after terms of order greater than one in $\beta$ results in performance which is accurate to second order.
+
+Theorem 6 (Asymptotic Approximation of Optimal Trading Speed)
+
+Let $\widehat{\nu}$ be a feedback control given by
+
+| 
+$\displaystyle\widehat{\nu}(t,q,p,s;\beta)$ | 
+$\displaystyle=\nu_{0}(t,q)+\beta\,\nu_{1}(t,q,p,s)\,,$ | 
+| 
+(35) | 
+
+with
+
+| 
+$\displaystyle\nu_{0}(t,q)$ | 
+$\displaystyle=\frac{1}{2\,k}\,(b+2\,\gamma(t))\,q\,,$ | 
+| 
+(36) | 
+
+| 
+$\displaystyle\nu_{1}(t,q,p,s)$ | 
+$\displaystyle=\frac{1}{2\,k}\,\biggl(\gamma_{0,\psi}(t,s)+\gamma_{1}(t)\,p+\bigl(2\,\gamma_{2}(t)+b\,\gamma_{1}(t)\bigr)\,q\biggr)\,.$ | 
+| 
+(37) | 
+
+Then $\widehat{\nu}_{t}=\widehat{\nu}\left(t,Q^{\widehat{\nu}}_{t},P^{\widehat{\nu}}_{t},S_{t};\beta\right)$ is an admissible control. Defining $h_{\psi}^{\widehat{\nu}}$ by the relation
+
+| 
+$\displaystyle H_{\psi}^{\widehat{\nu}}\left(t,x,q,p,s;\beta\right)=x+q\,p+h_{\psi}^{\widehat{\nu}}\left(t,q,p,s;\beta\right)\,,$ | 
+| 
+(38) | 
+
+$\widehat{\nu}$ is asymptotically optimal to second order with respect to $\beta$ . Specifically
+
+| 
+$\displaystyle\lim_{\beta\rightarrow 0}\frac{h_{\psi}\left(t,q,p,s;\beta\right)-h_{\psi}^{\widehat{\nu}}\left(t,q,p,s;\beta\right)}{\beta^{2}}$ | 
+$\displaystyle=0\,.$ | 
+| 
+(39) | 
+
+For the proof see Appendix B.
+
+Inspection of the strategy in (35) and comparison to other results in optimal execution give an interpretation for its structure. The term $\nu_{0}(t,q)$ representing the order zero contribution is the Almgren-Chriss strategy, which is to be expected since we are considering an expansion with respect to the funding parameter $\beta$ . The first order correction contains two contributions. The first is $\frac{1}{2\,k}\,(\gamma_{0,\psi}(t,s)+\gamma_{1}(t)\,p)$ which satisfies
+
+| 
+$\displaystyle\frac{1}{2\,k}\,\gamma_{0,\psi}(t,s)+\gamma_{1}(t)\,p$ | 
+$\displaystyle=-\frac{1}{2\,k}\,\int_{t}^{T}\frac{\widetilde{C}\,e^{-\widetilde{\omega}\,(T-u)}+e^{\widetilde{\omega}\,(T-u)}}{\widetilde{C}\,e^{-\widetilde{\omega}\,(T-t)}+e^{\widetilde{\omega}\,(T-t)}}\,\mathbb{E}[p-\psi(S_{u})|S_{t}=s]\,du\,.$ | 
+| 
+
+This has an analogous form to execution strategies with an alpha signal, where the signal here is the quantity $p-\psi(s)$ (see for example Cartea and
+Jaimungal (2016) and Neuman and
+Voß (2022)). The remaining term $\frac{1}{2\,k}\,\bigl(2\,\gamma_{2}(t)+b\,\gamma_{1}(t)\bigr)\,q$ represents how the agent unwinds the additional inventory which is acquired by taking advantage of the signal $p-\psi(s)$ .
+
+In a similar vein to Theorem 5, the following result gives an approximation of the value function when the time remaining until maturity is small.
+
+Theorem 7 (Asymptotic Approximation of Value Function)
+
+The excess value function $h_{\psi}$ admits the following approximation:
+
+| 
+$\displaystyle h_{\psi}(t,q,p,s;T)$ | 
+$\displaystyle=\widetilde{h}_{\psi}(t,q,p,s;T)+\widetilde{R}(t,q,p,s;T)\,,$ | 
+| 
+(40) | 
+
+| 
+$\displaystyle\widetilde{h}_{\psi}(t,q,p,s;T)$ | 
+$\displaystyle=\widetilde{h}_{0}(q)+(T-t)\,\widetilde{h}_{1,\psi}(q,p,s)+(T-t)^{2}\,\widetilde{h}_{2,\psi}(q,p,s)\,,$ | 
+| 
+(41) | 
+
+such that
+
+| 
+$\displaystyle\lim_{T\downarrow 0}\frac{1}{T^{2}}\,\widetilde{R}(t,q,p,s;T)$ | 
+$\displaystyle=0,$ | 
+| 
+(42) | 
+
+where the function $\widetilde{h}_{0}$ , $\widetilde{h}_{1,\psi}$ and $\widetilde{h}_{2,\psi}$ are given as
+
+| 
+$\displaystyle\widetilde{h}_{0}(q)$ | 
+$\displaystyle=-\alpha\,q^{2},$ | 
+| 
+(43) | 
+
+| 
+$\displaystyle\widetilde{h}_{1,\psi}(q,p,s)$ | 
+$\displaystyle=\biggl(\frac{(b-2\alpha)^{2}}{4\,k}-\phi\biggr)\,q^{2}-\beta\,(p-\psi(s))\,q,$ | 
+| 
+(44) | 
+
+| 
+$\displaystyle\widetilde{h}_{2,\psi}(q,p,s)$ | 
+$\displaystyle=\frac{b-2\,\alpha}{4\,k}\biggl(\frac{(b-2\,\alpha)^{2}}{2\,k}-2\,\phi-b\,\beta\biggr)\,q^{2}+\frac{\beta}{4}\,\biggl(-\frac{b-2\,\alpha}{k}\,(p-\psi(s))+\sigma^{2}\,\psi^{\prime\prime\prime}(s)\biggr)\,q.$ | 
+| 
+(45) | 
+
+For a proof see Appendix B.
+
+Using a similar process to computing a trading strategy which is approximately optimal as in Theorem 6, the approximation to the value function can be substituted into the candidate feedback control (22). The following theorem shows that by truncating the resulting expression after the terms which are linear with respect to $T$ , the control obtained yields performance which is accurate to second order.
+
+Theorem 8 (Asymptotic Approximation of Optimal Trading Speed)
+
+Let $\widetilde{\nu}$ be a feedback control given by
+
+| 
+$\displaystyle\widetilde{\nu}(t,q,p,s;T)$ | 
+$\displaystyle=\widetilde{\nu}_{0}(q)+(T-t)\,\widetilde{\nu}_{1}(q,p,s)\,,$ | 
+| 
+(46) | 
+
+with
+
+| 
+$\displaystyle\widetilde{\nu}_{0}(q)$ | 
+$\displaystyle=\frac{1}{2\,k}\,(b\,q+\partial_{q}\widetilde{h}_{0})$ | 
+| 
+
+| 
+| 
+$\displaystyle=-\frac{2\,\alpha-b}{2\,k}\,q\,,$ | 
+| 
+
+| 
+$\displaystyle\widetilde{\nu}_{1}(t,q,p,s)$ | 
+$\displaystyle=\frac{1}{2\,k}\,(\partial_{q}\widetilde{h}_{1,\psi}+b\,\partial_{p}\widetilde{h}_{1,\psi})$ | 
+| 
+
+| 
+| 
+$\displaystyle=\frac{1}{2\,k}\biggl(\frac{(2\,\alpha-b)^{2}}{2\,k}-(b\,\beta+2\,\phi)\biggr)\,q-\frac{\beta}{2\,k}\,(p-\psi(s))\,.$ | 
+| 
+
+Then $\widetilde{\nu}_{t}=\widetilde{\nu}\left(t,Q^{\widetilde{\nu}}_{t},P^{\widetilde{\nu}}_{t},S_{t};T\right)$ is an admissible control. Defining $h_{\psi}^{\widetilde{\nu}}$ by the relation
+
+| 
+$\displaystyle H_{\psi}^{\widetilde{\nu}}\left(t,x,q,p,s;T\right)=x+q\,p+h_{\psi}^{\widetilde{\nu}}\left(t,q,p,s;T\right)\,,$ | 
+| 
+(47) | 
+
+$\widetilde{\nu}$ is asymptotically optimal to second order with respect to $T$ . Specifically
+
+| 
+$\displaystyle\lim_{T\rightarrow 0}\frac{h_{\psi}\left(t,q,p,s;T\right)-h_{\psi}^{\widetilde{\nu}}\left(t,q,p,s;T\right)}{T^{2}}$ | 
+$\displaystyle=0\,.$ | 
+| 
+(48) | 
+
+For the proof see Appendix B.
+
+The trading strategy given in (46) has two contributing terms. Notice that the first term given by $-\frac{2\,\alpha-b}{2\,k}\,q$ does not depend on the running inventory penalty $\phi$ or the funding rate parameter $\beta$ . This is because those parameters both affect the performance criterion according to a quantity which accumulates over time, but this term represents the limit of an optimal control as the length of the time horizon approaches zero. In fact, any control which is reasonably close to optimal is equal to this value at time $T$ as can be seen from the terminal condition of equation (21) and the feedback from of the candidate optimal strategy given in (22). The remaining term in the control (46) captures the agent’s attempt to minimize the last remaining portion of the running inventory penalty through $-\frac{\phi}{k}\,q$ , and to adjust for the final funding payments through $-\frac{\beta}{2\,k}\,(p-\psi(s))$ . The remainder of this term represents the agent compensating their strategy to avoid associated inventory penalties, and a higher order correction to the constant strategy taken at time $T$ as discussed above.
+
+In the next result we show that the optimal trading strategy which is computed in closed form when the function $\psi$ is the identity may be used to attain performance which is approximately optimal for short time horizons in the case of a general payoff function. Recall the feedback form of this strategy is given by a function $\nu^{*}:[0,T]\times\mathbb{R}^{3}\to\mathbb{R}$ written in closed form in (14). The approximating strategy is attained by substituting the quantity $\psi(s)$ for the fourth argument in place of $s$ .
+
+Proposition 9 (Closed-form Approximation of Optimal Trading Speed)
+
+The following approximation holds locally uniformly in $(t,q,p,s)$ :
+
+| 
+$\displaystyle\nu^{\ast}(t,q,p,\psi(s);T)=\widetilde{\nu}(t,q,p,s;T)+o(T)\,.$ | 
+| 
+(49) | 
+
+Let $\overline{\nu}$ be a feedback control given by
+
+| 
+$\displaystyle\overline{\nu}(t,q,p,s;T)$ | 
+$\displaystyle=\nu^{\ast}(t,q,p,\psi(s);T)\,.$ | 
+| 
+(50) | 
+
+Then $\overline{\nu}_{t}=\overline{\nu}(t,Q_{t}^{\overline{\nu}},P_{t}^{\overline{\nu}},S_{t};T)$ is an admissible control. Define $h^{\overline{\nu}}_{\psi}$ by the relation
+
+| 
+$\displaystyle H^{\overline{\nu}}_{\psi}(t,x,q,p,s;T)=x+q\,p+h^{\overline{\nu}}_{\psi}(t,q,p,s;T)\,.$ | 
+| 
+(51) | 
+
+Then $\overline{\nu}$ is asymptotically approximately optimal to second order with respect to $T$ . Specifically,
+
+| 
+$\displaystyle\lim_{T\rightarrow 0}\frac{h_{\psi}\left(t,q,p,s;T\right)-h_{\psi}^{\overline{\nu}}\left(t,q,p,s;T\right)}{T^{2}}$ | 
+$\displaystyle=0\,.$ | 
+| 
+(52) | 
+
+For the proof see Appendix B.
+
+Given two different approximations to optimal performance for small values of $T$ , it is reasonable to ask if one might typically perform better than the other. To this end, we conduct simulations of both strategies given in (46) and (50), along with the corresponding Almgren-Chriss strategy which assumes the funding rate is identically zero, and compare their performance for several values of $T$ . These simulations are conducted for two different payoff functions shown in Figure 4. In the left panel the payoff function is chosen to be
+
+| 
+$\displaystyle\psi(S)$ | 
+$\displaystyle=S+\frac{2\,L}{1+e^{-\kappa\,(S-S_{0}-\Delta_{S})}}\,,$ | 
+| 
+
+with $S_{0}=100$ , $\Delta_{S}=-0.1$ , $\kappa=10$ , and $L=1$ . In the right panel the payoff function is
+
+| 
+$\displaystyle\psi(S)$ | 
+$\displaystyle=S+L\,(S-S_{0}-\Delta_{S})^{2}+\Delta_{\psi}\,,$ | 
+| 
+
+with $S_{0}=100$ , $\Delta_{S}=0.2$ , $\Delta_{\psi}=-2$ , and $L=5$ .
+
+Figure 4: The payoff functions use to demonstrate asymptotic accuracy of trading strategies. The left and right panels add a logistic and quadratic function, respectively, to the identity. 
+
+The performance of each strategy applied to both of these payoff functions is shown in Figure 5. Note that as $T$ approaches zero, the excess performance of each strategy approaches $-\alpha\,Q_{0}^{2}$ . This is to be expected from any reasonable strategy which does not accumulate exorbitant costs due to temporary price impact. For larger values of $T$ in these examples, the performance of $\overline{\nu}$ (blue) is better than that of $\widetilde{\nu}$ (red). While both are approximations to an optimal strategy which applies for small $T$ , the superior performance by $\overline{\nu}$ can be explained by the fact that it is derived from a strategy ( $\nu^{*}$ from (14)) which is optimal for all $T$ , albeit for a particular payoff function (identity), and that this strategy is optimal when the funding parameter $\beta$ is equal to zero. Thus, the strategy $\widetilde{\nu}$ tends to deviate from optimality more because it is derived using a method which approximates all elements of the problem under a small $T$ regime. Indeed, as the value of $T$ grows larger, we see in the right panel of Figure 5 that the performance of $\widetilde{\nu}$ is substantially worse than that of $\overline{\nu}$ , and even worse than the Almgren-Chriss strategy which completely ignores the funding rate.
+
+The two examples in Figure 5 show that $h^{\overline{\nu}}>h^{\widetilde{\nu}}$ . Through the course of our numerical experiments we find that this is typically the case (generally expected due to the discussion of the previous paragraph) but examples can be found where $h^{\widetilde{\nu}}>h^{\overline{\nu}}$ , although this does not hold over a wide range of parameter values. In particular, for larger values of $T$ the strategy $\widetilde{\nu}$ tends to deviate more significantly from optimality.
+
+Figure 5: Strategy performance for various values of $T$ . The left and right panels use the logistic and quadratic payoff functions, respectively, from Figure 4. Other parameter values are $k=0.1$ , $b=0.1$ , $\alpha=0.1$ , $\phi=0.5$ , $\beta=5$ , $\sigma=1$ , $\eta=1$ , $\rho=0.3$ , $Q_{0}=10$ , $P_{0}=100$ , $S_{0}=100$ .
+
+5 Conclusion
+
+We have proposed a model in which an agent is able to trade a perpetual contract written on an underlying spot price process and attempts to maximize expected risk-adjusted terminal wealth when liquidating their position. When the payoff function of the perpetual contract is the identity we solve for the agent’s optimal trading strategy in closed form. We derive a limiting relation between inventory and funding rate under small transaction costs. Through simulation studies we demonstrate how the trading pattern deviates from a typical optimal liquidation strategy in the presence of a funding rate, and show that this deviation depends on the initial value of the funding rate. When the payoff function of the perpetual contract is an arbitrary function we propose multiple trading strategies which asymptotically approach optimal performance as either the funding rate parameter or time to maturity vanish. In particular, if one treats the payoff function as the spot price and uses the closed form strategy corresponding to the identity payoff case, then performance is asymptotically optimal for small values of maturity.
+
+6 Proofs
+
+Appendix A: Proofs for Section 3 (Identity Payoff Function)
+
+From Proposition 1, the optimizer in the HJB equation is given by
+
+| 
+$\displaystyle\nu^{*}(t,q,p,s)=\frac{1}{2\,k}\,\biggl(\bigl(2\,h_{1}(t)+b\,(1+h_{3}(t))\bigr)\,q+\bigl(h_{3}(t)+2\,b\,h_{2}(t)\bigr)\,(p-s)\biggr)\,.$ | 
+| 
+(53) | 
+
+Define the functions $f$ and $g$ as the coefficients of $q$ and $p-s$ , that is
+
+| 
+$\displaystyle f(t)$ | 
+$\displaystyle=2\,h_{1}(t)+b\,(1+h_{3}(t))\,,$ | 
+| 
+(54) | 
+
+| 
+$\displaystyle g(t)$ | 
+$\displaystyle=h_{3}(t)+2\,b\,h_{2}(t)\,.$ | 
+| 
+(55) | 
+
+Using (11) we see that $f$ and $g$ satisfy the system of ODEs
+
+| 
+$\displaystyle f^{\prime}(t)$ | 
+$\displaystyle=b\,\beta+2\,\phi-\frac{1}{2\,k}\,f(t)\,(b\,g(t)+f(t))\,,$ | 
+| 
+(56) | 
+
+| 
+$\displaystyle g^{\prime}(t)$ | 
+$\displaystyle=\beta-\frac{1}{2\,k}\,g(t)\,(b\,g(t)+f(t))\,,$ | 
+| 
+(57) | 
+
+with terminal condition $f(T)=b-2\,\alpha$ and $g(T)=0$ . We further define $\xi(t)=f(t)+b\,g(t)$ and $\pi(t)=f(t)-b\,g(t)$ which are seen to satisfy
+
+| 
+$\displaystyle\xi^{\prime}(t)$ | 
+$\displaystyle=2\,(b\,\beta+\phi)-\frac{1}{2\,k}\,\xi^{2}(t)\,,$ | 
+| 
+(58) | 
+
+| 
+$\displaystyle\pi^{\prime}(t)$ | 
+$\displaystyle=2\,\phi-\frac{1}{2\,k}\,\xi(t)\,\pi(t)\,,$ | 
+| 
+(59) | 
+
+with terminal conditions $\xi(T)=\pi(T)=b-2\,\alpha$ . The ODE (58) for $\xi$ is uncoupled of Riccati type and has solution
+
+| 
+$\displaystyle\xi(t)$ | 
+$\displaystyle=a\,\frac{C\,e^{-2\,\omega\,(T-t)}-1}{C\,e^{-2\,\omega\,(T-t)}+1}\,,$ | 
+| 
+(60) | 
+
+with $a$ , $C$ , and $\omega$ as in the statement of the theorem. The ODE (59) for $\pi$ may then be solved directly, and the solution is seen to be
+
+| 
+$\displaystyle\begin{split}\pi(t)&=-\frac{4\,k\,\phi\,(Ce^{-\omega\,(T-t)}+1)\,(1-e^{-\omega\,(T-t)})}{a\,(C\,e^{-2\,\omega\,(T-t)}+1)}\\
+&\hskip 56.9055pt+\frac{e^{-\omega\,(T-t)}}{C\,e^{-2\,\omega\,(T-t)}+1}\,(C+1)\,(b-2\,\alpha)\,.\end{split}$ | 
+| 
+(61) | 
+
+The assumption $2\,\alpha>b$ implies $C\in(-1,1)$ which ensures that the expressions for $\xi(t)$ and $\pi(t)$ above are well defined and finite for all $t\in[0,T]$ . The definitions of $\xi$ and $\pi$ yield $f(t)=\frac{1}{2}(\xi(t)+\pi(t))$ and $g(t)=\frac{1}{2\,b}(\xi(t)-\pi(t))$ , thus the feedback form of the optimal trading strategy is
+
+| 
+$\displaystyle\nu^{*}(t,q,p,s)=\frac{1}{4\,k}\,\biggl((\xi(t)+\pi(t))\,q+\frac{1}{b}\,(\xi(t)-\pi(t))\,(p-s)\biggr)\,.$ | 
+| 
+(62) | 
+
+This control is linear with respect to the state variables with bounded coefficients and therefore is admissible. A standard verification argument shows that the solution to the HJB equation given in Proposition 1 is the value function as defined in (7).
+∎
+
+Define a stochastic process $Y=(Y_{t})_{t\in[0,T]}$ by
+
+| 
+$\displaystyle Y_{t}=\frac{1}{\sqrt{k}}\,\biggl(f(t)\,Q^{\nu^{\ast}}_{t}+g(t)\,Z^{\nu^{\ast}}_{t}\biggr)\,,$ | 
+| 
+(63) | 
+
+where $f(t)=\frac{1}{2}(\xi(t)+\pi(t))$ and $g(t)=\frac{1}{2\,b}(\xi(t)-\pi(t))$ as in the proof of Theorem 2. Application of Itô’s Lemma to the process $Y$ yields
+
+| 
+$\displaystyle dY_{t}=\frac{1}{\sqrt{k}}\,A_{t}\,dt+\frac{g(t)\,\Sigma}{\sqrt{k}}\,dW^{Z}_{t}\,,$ | 
+| 
+(64) | 
+
+where $W^{Z}=(W^{Z}_{t})_{t\in[0,T]}$ is a Brownian motion defined to satisfy $\Sigma\,dW^{Z}_{t}=\eta\,dW^{P}_{t}-\sigma\,dW^{S}_{t}$ . Applying Itô’s Lemma again to the process $A$ yields
+
+| 
+$\displaystyle dA_{t}=\frac{1}{\sqrt{k}}(b\,\beta+\phi)\,Y_{t}\,dt+\beta\,\Sigma\,dW^{Z}_{t}\,.$ | 
+| 
+(65) | 
+
+Define a 2-dimensional vector process $V=(V_{t})_{t\in[0,T]}$ by $V_{t}=[Y_{t},A_{t}]^{T}$ which has dynamics
+
+| 
+$\displaystyle dV_{t}=M_{k}\,V_{t}\,dt+u_{k}(t)\,dW^{Z}_{t}\,,$ | 
+| 
+(66) | 
+
+where
+
+| 
+$\displaystyle M_{k}=\begin{bmatrix}0&\frac{1}{\sqrt{k}}\\
+\frac{b\,\beta+\phi}{\sqrt{k}}&0\end{bmatrix}\,,\qquad u_{k}(t)=\begin{bmatrix}\frac{g(t)\,\Sigma}{\sqrt{k}}\\
+\beta\,\Sigma\end{bmatrix}\,.$ | 
+| 
+(67) | 
+
+From equation (6.10) in Karatzas and
+Shreve (1991), the expectation $V_{t}$ can be written as
+
+| 
+$\displaystyle\mathbb{E}[V_{t}]=\Phi(t)\,V_{0}\,,$ | 
+| 
+(68) | 
+
+where $\Phi$ is the solution of the matrix differential equation
+
+| 
+$\displaystyle\Phi^{\prime}(t)=M_{k}\,\Phi(t)\,,\qquad\Phi(0)=\begin{bmatrix}1&0\\
+0&1\end{bmatrix}\,.$ | 
+| 
+(69) | 
+
+This equation has solution
+
+| 
+$\displaystyle\Phi(t)$ | 
+$\displaystyle=e^{M_{k}\,t}\,$ | 
+| 
+(70) | 
+
+| 
+| 
+$\displaystyle=\cosh\biggl(\frac{m\,t}{\sqrt{k}}\biggr)\,\begin{bmatrix}1&0\\
+0&1\end{bmatrix}+\frac{\sqrt{k}}{m}\,\sinh\biggl(\frac{m\,t}{\sqrt{k}}\biggr)\,M_{k}\,,$ | 
+| 
+(71) | 
+
+where $m=\sqrt{b\,\beta+\phi}$ . Hence, the expectation of $A_{t}$ can be written as
+
+| 
+$\displaystyle\mathbb{E}[A_{t}]=\cosh(\omega\,t)\,A_{0}+m\,\sinh(\omega\,t)\,Y_{0}\,,$ | 
+| 
+(72) | 
+
+with $\omega=\sqrt{\frac{b\beta+\phi}{k}}$ as in (17) of Theorem 2. For $t\neq\{0,T\}$ a tedious but direct computation yields
+
+| 
+$\displaystyle\lim_{k\rightarrow 0}\mathbb{E}[A_{t}]$ | 
+$\displaystyle=\left\{\begin{array}[]{cl}A_{0}\,,&t=0\\
+0\,,&0 | 
+
+From equation (6.6) in Karatzas and
+Shreve (1991) and by using the Itô isometry, the covariance matrix of $V_{t}$ can be written as
+
+| 
+$\displaystyle\text{Cov}(V_{t})$ | 
+$\displaystyle=\text{Cov}\biggl(\Phi(t)\int^{t}_{0}\Phi^{-1}(s)\,u_{k}(s)\,dW^{Z}_{s}\biggr)$ | 
+| 
+
+| 
+| 
+$\displaystyle=\int^{t}_{0}\Phi(t-s)\,u_{k}(s)\,(u_{k}(s))^{T}\,(\Phi(t-s))^{T}\,ds.$ | 
+| 
+
+Let $[\cdot]_{2}$ represent the bottom element of a 2-dimensional vector and let $[\cdot]_{2,2}$ represent the $(2,2)$ entry of a $2\times 2$ matrix. Then the variance of $A_{t}$ is
+
+| 
+$\displaystyle\text{Var}(A_{t})=[\text{Cov}(V_{t})]_{2,2}=\int^{t}_{0}\biggl([\Phi(t-s)\,u_{k}(s)]_{2}\biggr)^{2}\,ds.$ | 
+| 
+(73) | 
+
+Another tedious but direct computation gives
+
+| 
+$\displaystyle[\Phi(t-s)\,u_{k}(s)]_{2}$ | 
+$\displaystyle=\beta\,\Sigma\,\cosh(\omega\,(t-s))+\omega\,\Sigma\,g(s)\,\sinh(\omega\,(t-s))$ | 
+| 
+
+| 
+| 
+$\displaystyle=\frac{\beta\,\Sigma}{2\,(C\,e^{-2\,\omega\,(T-s)}+1)}\biggl(e^{\omega\,(t-s)}\,e^{-\omega\,(T-s)}\,(2\,C\,e^{-\omega(T-s)}-C+1)$ | 
+| 
+
+| 
+| 
+$\displaystyle\hskip 28.45274pt+e^{-\omega(t-s)}((C-1)e^{-\omega(T-s)}+2)\biggr)\,.$ | 
+| 
+
+From this expression we see
+
+| 
+$\displaystyle\lim_{k\to 0}[\Phi(t-s)\,u_{k}(s)]_{2}$ | 
+$\displaystyle=\left\{\begin{array}[]{cl}\beta\,\Sigma\,,&s=t\mbox{ or }t=T\\
+0\,,&s | 
+
+The Dominated Convergence Theorem may be used to interchange the integral and limit in (73) which yields
+
+| 
+$\displaystyle\lim_{k\rightarrow 0}\text{Var}(A_{t})$ | 
+$\displaystyle=\left\{\begin{array}[]{cl}\beta^{2}\,\Sigma^{2}\,T\,,&t=T\\
+0\,,&t | 
+
+Finally the limit in (19) holds since
+
+| 
+$\displaystyle\lim_{k\to 0}\mathbb{E}\biggl[\int_{0}^{T}(A_{t})^{2}\,dt\biggr]=\lim_{k\to 0}\int_{0}^{T}\text{Var}(A_{t})+\mathbb{E}[A_{t}]^{2}\,dt=0.$ | 
+| 
+(74) | 
+
+The first claim follows from Fubini’s Theorem and the second claim follows from Dominated Convergence Theorem.
+∎
+
+Appendix B: Proofs for Section 4 (Arbitrary Payoff Function)
+
+The following two Lemmas are used repeatedly in the proofs of the approximation results which appear in this appendix.
+
+Lemma 10
+
+Suppose $\psi$ satisfies Assumption 4 i). For an integrable function $\zeta:\mathbb{R}\to\mathbb{R}$ , we define
+
+| 
+$\displaystyle g(t,s)=\mathbb{E}\biggl[\int^{T}_{t}\zeta(u)\,\psi(S_{u})\,du\biggl|S_{t}=s\biggr]\,,$ | 
+| 
+(75) | 
+
+then $g\left(t,s\right)$ is Lipschitz with respect to the variable $s$ , uniformly in $t$ .
+
+Lemma 11
+
+Suppose $\theta:[0,T]\times\mathbb{R}\rightarrow\mathbb{R}$ is continuous with $\partial_{s}\theta$ continuous and bounded, and suppose $\zeta:[0,T]\rightarrow\mathbb{R}$ is integrable. Define
+
+| 
+$\displaystyle g_{1}(t,s)$ | 
+$\displaystyle=\mathbb{E}\biggl[\int_{0}^{T}\zeta(u)\,\theta(u,S_{u})\,du\biggl|S_{t}=s\biggr]\,,$ | 
+| 
+(76) | 
+
+| 
+$\displaystyle g_{2}(t,s)$ | 
+$\displaystyle=\mathbb{E}\biggl[\int_{0}^{T}\zeta(u)\,\theta^{2}(u,S_{u})\,du\biggl|S_{t}=s\biggr]\,.$ | 
+| 
+(77) | 
+
+Then $\partial_{s}g_{1}$ is bounded and $\partial_{s}g_{2}$ has linear growth in $s$ uniformly in $t$ .
+
+From the dynamics of $S$ given in (2) the transition density of this process between times $t$ and $u$ is
+
+| 
+$\displaystyle p(z;t,u,s)$ | 
+$\displaystyle=\frac{1}{\sqrt{2\,\pi\,\sigma^{2}\,(u-t)}}\exp\biggl(-\frac{(z-s)^{2}}{2\,\sigma^{2}\,(u-t)}\biggr)\,,$ | 
+| 
+(78) | 
+
+By Fubini’s Theorem the function $g$ can be written
+
+| 
+$\displaystyle g(t,s)$ | 
+$\displaystyle=\int_{t}^{T}\zeta(u)\,\mathbb{E}[\psi(S_{u})|S_{t}=s]\,du$ | 
+| 
+
+| 
+| 
+$\displaystyle=\int_{t}^{T}\zeta(u)\int_{\mathbb{R}}\psi(z)\,p(z;t,u,s)\,dz\,du$ | 
+| 
+
+| 
+| 
+$\displaystyle=\int_{t}^{T}\zeta(u)\int_{\mathbb{R}}\psi(x+s)\,p(x;t,u,0)\,dx\,du\,.$ | 
+| 
+
+Thus, we have
+
+| 
+$\displaystyle|g(t,s_{1})-g(t,s_{2})|$ | 
+$\displaystyle\leq\int_{t}^{T}|\zeta(u)|\,\int_{\mathbb{R}}|\psi(x+s_{1})-\psi(x+s_{2})|\,p(x;t,u,0)\,dx\,du\,.$ | 
+| 
+
+The function $\psi$ is Lipschitz because it has continuous bounded first derivative, therefore
+
+| 
+$\displaystyle|g(t,s_{1})-g(t,s_{2})|$ | 
+$\displaystyle\leq\int_{t}^{T}|\zeta(u)|\,\int_{\mathbb{R}}L_{1}\,|s_{1}-s_{2}|\,p(x;t,u,0)\,dx\,du$ | 
+| 
+
+| 
+| 
+$\displaystyle=L_{1}\,|s_{1}-s_{2}|\,\int_{t}^{T}|\zeta(u)|\,du$ | 
+| 
+
+| 
+| 
+$\displaystyle\leq L_{1}\,|s_{1}-s_{2}|\,\int_{0}^{T}|\zeta(u)|\,du$ | 
+| 
+
+| 
+| 
+$\displaystyle=L_{2}\,|s_{1}-s_{2}|\,.$ | 
+| 
+
+∎
+
+From the dynamics of $S$ given in (2) the transition density of this process between times $t$ and $u$ is
+
+| 
+$\displaystyle p(z;t,u,s)$ | 
+$\displaystyle=\frac{1}{\sqrt{2\,\pi\,\sigma^{2}\,(u-t)}}\exp\biggl(-\frac{(z-s)^{2}}{2\,\sigma^{2}\,(u-t)}\biggr)\,,$ | 
+| 
+(79) | 
+
+By Fubini’s Theorem the function $g_{1}$ can be written
+
+| 
+$\displaystyle g_{1}(t,s)$ | 
+$\displaystyle=\int_{t}^{T}\zeta(u)\,\mathbb{E}[\theta(u,S_{u})|S_{t}=s]\,du$ | 
+| 
+
+| 
+| 
+$\displaystyle=\int_{t}^{T}\zeta(u)\,\int_{\mathbb{R}}\theta(u,z)\,p(z;t,u,s)\,dz\,du$ | 
+| 
+
+| 
+| 
+$\displaystyle=\int_{t}^{T}\zeta(u)\,\int_{\mathbb{R}}\theta(u,x+s)\,p(x;t,u,0)\,dx\,du\,.$ | 
+| 
+
+By the Leibniz integration rule, we compute
+
+| 
+$\displaystyle\partial_{s}g_{1}(t,s)$ | 
+$\displaystyle=\int_{t}^{T}\zeta(u)\,\int_{\mathbb{R}}\partial_{s}\theta(u,x+s)\,p(x;t,u,0)\,dx\,du$ | 
+| 
+
+| 
+$\displaystyle|\partial_{s}g_{1}(t,s)|$ | 
+$\displaystyle\leq\int_{t}^{T}|\zeta(u)|\,\int_{\mathbb{R}}|\partial_{s}\theta(u,x+s)|\,p(x;t,u,0)\,dx\,du$ | 
+| 
+
+| 
+| 
+$\displaystyle\leq K\int_{0}^{T}|\zeta(u)|\,du\,.$ | 
+| 
+
+Similarly, we compute
+
+| 
+$\displaystyle g_{2}(t,s)$ | 
+$\displaystyle=\int_{t}^{T}\zeta(u)\,\int_{\mathbb{R}}\theta^{2}(u,x+s)\,p(x;t,u,0)\,dx\,du$ | 
+| 
+
+| 
+$\displaystyle\partial_{s}g_{2}(t,s)$ | 
+$\displaystyle=\int_{t}^{T}\zeta(u)\,\int_{\mathbb{R}}2\,\theta(u,x+s)\partial_{s}\,\theta(u,x+s)\,p(x;t,u,0)\,dx\,du$ | 
+| 
+
+| 
+$\displaystyle|\partial_{s}g_{2}(t,s)|$ | 
+$\displaystyle\leq\int_{t}^{T}|\zeta(u)|\,\int_{\mathbb{R}}2\,|\theta(u,x+s)||\partial_{s}\,\theta(u,x+s)|\,p(x;t,u,0)\,dx\,du\,.$ | 
+| 
+
+Since $\partial_{s}\theta$ is continuous and bounded, $\theta$ has linear growth in $s$ uniformly in $t$ and we write
+
+| 
+$\displaystyle|\partial_{s}g_{2}(t,s)|$ | 
+$\displaystyle\leq K\int_{0}^{T}|\zeta(u)|\,\int_{\mathbb{R}}(1+|x+s|)\,p(x;t,u,0)\,dx\,du$ | 
+| 
+
+| 
+| 
+$\displaystyle\leq K\int_{0}^{T}|\zeta(u)|\,\int_{\mathbb{R}}(1+|x|)\,p(x;t,u,0)\,dx\,du+K\,\int_{0}^{T}|\zeta(u)|\,\int_{\mathbb{R}}|s|\,p(x;t,u,0)\,dx\,du$ | 
+| 
+
+| 
+| 
+$\displaystyle\leq K^{\prime}(1+|s|)\,.$ | 
+| 
+
+∎
+
+Part I (formal solution): Substituting $\widehat{h}_{\psi}$ into the left hand side of (23) and setting terms proportional to $\beta^{0}$ to vanish gives
+
+| 
+$\displaystyle\partial_{t}h_{0}-\phi\,q^{2}+\frac{1}{4\,k}\,(\partial_{q}h_{0}+b\,q)^{2}=0\,,$ | 
+| 
+(80) | 
+
+with terminal condition $h_{0}(T,q)=-\alpha\,q^{2}$ . It is easily verified that this equation has solution given by
+
+| 
+$\displaystyle h_{0}(t,q)$ | 
+$\displaystyle=\gamma(t)\,q^{2}\,,$ | 
+| 
+(81) | 
+
+| 
+$\displaystyle\gamma(t)$ | 
+$\displaystyle=-\frac{\widetilde{a}}{2}\frac{\widetilde{C}e^{-2\,\widetilde{\omega}\,(T-t)}-1}{\widetilde{C}\,e^{-2\,\widetilde{\omega}\,(T-t)}+1}-\frac{b}{2}\,,$ | 
+| 
+(82) | 
+
+with $\widetilde{a}$ , $\widetilde{C}$ , and $\widetilde{\omega}$ as in the statement of the theorem. Similarly, grouping terms proportional to $\beta^{1}$ gives
+
+| 
+$\displaystyle\begin{split}\partial_{t}h_{1,\psi}+\frac{1}{2}\,(\sigma^{2}\,\partial_{ss}h_{1,\psi}+\eta^{2}\,\partial_{pp}h_{1,\psi}+2\,\rho\,\sigma\,\eta\,\partial_{sp}h_{1,\psi})-q\,(p-\psi(s))\\
++\frac{1}{2\,k}(\partial_{q}h_{1,\psi}+b\,\partial_{p}h_{1,\psi})\,(\partial_{q}h_{0}+b\,q)=0\,,\end{split}$ | 
+| 
+(83) | 
+
+with terminal condition $h_{1,\psi}(T,q,p,s)=0$ . We now write $h_{1,\psi}(t,q,p,s)$ in the form $h_{1,\psi}(t,q,p,s)=\gamma_{0,\psi}(t,s)\,q+\gamma_{1}(t)\,q\,p+\gamma_{2}(t)\,q^{2}$ , substitute this into (83) and set the $q$ , $q\,p$ and $q^{2}$ terms to vanish independently, obtaining
+
+| 
+$\displaystyle\partial_{t}\gamma_{0,\psi}+\frac{1}{2}\,\sigma^{2}\,\partial_{ss}\gamma_{0,\psi}+\psi(s)+\frac{1}{2\,k}\,(2\,\gamma+b)\,\gamma_{0,\psi}$ | 
+$\displaystyle=0\,,$ | 
+| 
+(84) | 
+
+| 
+$\displaystyle\partial_{t}\gamma_{1}-1+\frac{1}{2\,k}\,(2\,\gamma+b)\,\gamma_{1}$ | 
+$\displaystyle=0\,,$ | 
+| 
+(85) | 
+
+| 
+$\displaystyle\partial_{t}\gamma_{2}+\frac{1}{2\,k}\,(2\,\gamma+b)\,(b\,\gamma_{1}+2\,\gamma_{2})$ | 
+$\displaystyle=0\,,$ | 
+| 
+(86) | 
+
+with terminal conditions $\gamma_{0,\psi}(T,s)=\gamma_{1}(T)=\gamma_{2}(T)=0$ . The solutions to the ODEs for $\gamma_{1}$ and $\gamma_{2}$ are
+
+| 
+$\displaystyle\gamma_{1}(t)$ | 
+$\displaystyle=\frac{(\widetilde{C}\,e^{-\widetilde{\omega}\,(T-t)}+1)\,(e^{-\widetilde{\omega}\,(T-t)}-1)}{\widetilde{\omega}\,(\widetilde{C}\,e^{-2\,\widetilde{\omega}\,(T-t)}+1)}\,,$ | 
+| 
+(87) | 
+
+| 
+$\displaystyle\begin{split}\gamma_{2}(t)&=\frac{-b\,e^{-2\,\widetilde{\omega}\,(T-t)}}{2\,\widetilde{\omega}\,(\widetilde{C}\,e^{-2\,\widetilde{\omega}\,(T-t)}+1)^{2}}\,\biggl(4\,\widetilde{\omega}\,\widetilde{C}\,(T-t)-2\,(1-\widetilde{C})\,(1-e^{\widetilde{\omega}\,(T-t)})\\
+&\hskip 28.45274pt+2(\widetilde{C}^{2}-\widetilde{C})\,(1-e^{-\widetilde{\omega}\,(T-t)})+(1-e^{2\,\widetilde{\omega}\,(T-t)})-\widetilde{C}^{2}\,(1-e^{-2\,\widetilde{\omega}\,(T-t)})\biggr)\,,\end{split}$ | 
+| 
+(88) | 
+
+and by the Feynman-Kac formula, the solution to the PDE of $\gamma_{0,\psi}$ is
+
+| 
+$\displaystyle\gamma_{0,\psi}(t,s)$ | 
+$\displaystyle=\int_{t}^{T}\frac{\widetilde{C}\,e^{-\widetilde{\omega}\,(T-u)}+e^{\widetilde{\omega}\,(T-u)}}{\widetilde{C}\,e^{-\widetilde{\omega}\,(T-t)}+e^{\widetilde{\omega}\,(T-t)}}\,\mathbb{E}[\psi(S_{u})|S_{t}=s]\,du\,.$ | 
+| 
+(89) | 
+
+Finally, grouping the terms proportional to $\beta^{2}$ and setting them equal to zero gives
+
+| 
+$\displaystyle\begin{split}\partial_{t}h_{2,\psi}+\frac{1}{2\,k}\,(\partial_{q}h_{2,\psi}+b\,\partial_{p}h_{2,\psi})\,(2\,\gamma+b)\,q+\frac{1}{4\,k}\,(\gamma_{0,\psi}+\gamma_{1}\,p+(b\,\gamma_{1}+2\,\gamma_{2})\,q)^{2}\\
++\frac{1}{2}\,(\sigma^{2}\,\partial_{ss}h_{2,\psi}+\eta^{2}\,\partial_{pp}h_{2,\psi}+2\,\rho\,\sigma\,\eta\,\partial_{sp}h_{2,\psi})&=0\,,\end{split}$ | 
+| 
+(90) | 
+
+with terminal condition $h_{2,\psi}(T,q,p,s)=0$ . Writing $h_{2,\psi}$ in the form
+
+| 
+$\displaystyle h_{2,\psi}(t,q,p,s)$ | 
+$\displaystyle=\lambda_{0}(t,s)+\lambda_{1}(t,s)\,q+\lambda_{2}(t)\,q^{2}+\lambda_{3}(t)\,q\,p+\lambda_{4}(t,s)\,p+\lambda_{5}(t)\,p^{2}\,,$ | 
+| 
+(91) | 
+
+substituting into (90), and grouping terms by like powers shows that $\{\lambda_{i}\}_{i=0,\dots,5}$ satisfies the system of differential equations
+
+| 
+$\displaystyle\partial_{t}\lambda_{0}+\frac{1}{2}\,\sigma^{2}\,\partial_{ss}\lambda_{0}+\rho\,\sigma\,\eta\,\partial_{s}\lambda_{4}+\eta^{2}\,\lambda_{5}+\frac{\gamma_{0,\psi}^{2}}{4\,k}$ | 
+$\displaystyle=0\,,$ | 
+$\displaystyle\lambda_{0}(T,s)$ | 
+$\displaystyle=0\,,$ | 
+| 
+
+| 
+$\displaystyle\partial_{t}\lambda_{1}+\frac{1}{2}\,\sigma^{2}\,\partial_{ss}\lambda_{1}+\frac{2\,\gamma+b}{2\,k}\,\lambda_{1}+\frac{b\,(2\,\gamma+b)}{2\,k}\,\lambda_{4}+\frac{(b\,\gamma_{1}+2\,\gamma_{2})\,\gamma_{0,\psi}}{2\,k}$ | 
+$\displaystyle=0\,,$ | 
+$\displaystyle\lambda_{1}(T,s)$ | 
+$\displaystyle=0\,,$ | 
+| 
+
+| 
+$\displaystyle\lambda_{2}^{\prime}+\frac{2\,\gamma+b}{k}\,\lambda_{2}+\frac{b\,(2\,\gamma+b)}{2\,k}\,\lambda_{3}+\frac{(b\,\gamma_{1}+2\,\gamma_{2})^{2}}{4\,k}$ | 
+$\displaystyle=0\,,$ | 
+$\displaystyle\lambda_{2}(T)$ | 
+$\displaystyle=0\,,$ | 
+| 
+
+| 
+$\displaystyle\lambda_{3}^{\prime}+\frac{2\,\gamma+b}{2\,k}\,\lambda_{3}+\frac{b\,(2\,\gamma+b)}{k}\,\lambda_{5}+\frac{(b\,\gamma_{1}+2\,\gamma_{2})\,\gamma_{1}}{2\,k}$ | 
+$\displaystyle=0\,,$ | 
+$\displaystyle\lambda_{3}(T)$ | 
+$\displaystyle=0\,,$ | 
+| 
+
+| 
+$\displaystyle\partial_{t}\lambda_{4}+\frac{1}{2}\,\sigma^{2}\,\partial_{ss}\lambda_{4}+\frac{\gamma_{0,\psi}\,\gamma_{1}}{2\,k}$ | 
+$\displaystyle=0\,,$ | 
+$\displaystyle\lambda_{4}(T,s)$ | 
+$\displaystyle=0\,,$ | 
+| 
+
+| 
+$\displaystyle\lambda_{5}^{\prime}+\frac{\gamma_{1}^{2}}{4\,k}$ | 
+$\displaystyle=0\,,$ | 
+$\displaystyle\lambda_{5}(T)$ | 
+$\displaystyle=0\,.$ | 
+| 
+
+The solution for each $\lambda_{i}$ can be written using the Feynman-Kac formula, and then by Lemma 11 we see that $\partial_{s}\lambda_{1}$ and $\partial_{s}\lambda_{4}$ are continuous and bounded, and thus $\lambda_{1}$ and $\lambda_{4}$ have linear growth in $s$ uniformly in $t$ . Additionally from Lemma 11, $\partial_{s}\lambda_{0}$ has linear growth in $s$ uniformly in $t$ .
+
+Part II: (accuracy of approximation).
+With $\widehat{h}_{\psi}$ as given in the theorem, define
+
+| 
+$\displaystyle\widehat{H}_{\psi}(t,x,q,p,s;\beta)$ | 
+$\displaystyle=x+q\,p+\widehat{h}_{\psi}(t,q,p,s;\beta)\,.$ | 
+| 
+(92) | 
+
+For simplicity, we prove the approximation holds for $t=0$ with initial states given by $x$ , $q$ , $p$ , and $s$ . The case of $t\neq 0$ follows similarly. Let $\nu^{\beta,\epsilon}$ be an admissible control which is $\epsilon\,\beta^{2}$ -optimal. Specifically, the control satisfies
+
+| 
+$\displaystyle H^{\nu^{\beta,\epsilon}}(0,x,q,p,s;\beta)+\epsilon\,\beta^{2}\geq H_{\psi}(0,x,q,p,s;\beta)\,.$ | 
+| 
+(93) | 
+
+Define the process $G$ by
+
+| 
+$\displaystyle G_{t}=\widehat{H}_{\psi}(t,X_{t}^{\nu^{\beta,\epsilon}},Q_{t}^{\nu^{\beta,\epsilon}},P_{t}^{\nu^{\beta,\epsilon}},S_{t};\beta)-\int_{0}^{t}\phi\,(Q_{u}^{\nu^{\beta,\epsilon}})^{2}\,du\,,$ | 
+| 
+(94) | 
+
+and apply Itô’s Lemma to obtain
+
+| 
+$\displaystyle\begin{split}G_{T}-G_{0}&=\int_{0}^{T}(\partial_{t}+\mathcal{L}^{\nu^{\beta,\epsilon}})\,\widehat{H}_{\psi}(t,X_{t}^{\nu^{\beta,\epsilon}},Q_{t}^{\nu^{\beta,\epsilon}},P_{t}^{\nu^{\beta,\epsilon}},S_{t};\beta)-\phi\,\,(Q_{t}^{\nu^{\beta,\epsilon}})^{2}dt\\
+&\hskip 14.22636pt+\int_{0}^{T}\sigma\,\partial_{s}\widehat{H}_{\psi}(t,X_{t}^{\nu^{\beta,\epsilon}},Q_{t}^{\nu^{\beta,\epsilon}},P_{t}^{\nu^{\beta,\epsilon}},S_{t};\beta)\,dW^{s}_{t}\\
+&\hskip 14.22636pt+\int_{0}^{T}\eta\,\partial_{p}\widehat{H}_{\psi}(t,X_{t}^{\nu^{\beta,\epsilon}},Q_{t}^{\nu^{\beta,\epsilon}},P_{t}^{\nu^{\beta,\epsilon}},S_{t};\beta)\,dW^{p}_{t}\,,\end{split}$ | 
+| 
+(95) | 
+
+where the differential operator $\mathcal{L}^{\nu}$ is given in section 2.2. The two stochastic integrands are computed explicitly as
+
+| 
+$\displaystyle\partial_{s}\widehat{H}_{\psi}(t,x,q,p,s;\beta)$ | 
+$\displaystyle=\beta\,\partial_{s}\gamma_{0}(t,s)\,q+\beta^{2}\biggl(\partial_{s}\lambda_{0}(t,s)+\partial_{s}\lambda_{1}(t,s)\,q+\partial_{s}\lambda_{4}(t,s)\,p\biggr)\,,$ | 
+| 
+
+| 
+$\displaystyle\partial_{p}\widehat{H}_{\psi}(t,x,q,p,s;\beta)$ | 
+$\displaystyle=q+\beta\,\gamma_{1}(t)\,q+\beta^{2}\biggl(\lambda_{3}(t)\,q+\lambda_{4}(t,s)+2\,\lambda_{5}(t)\,p\biggr)\,.$ | 
+| 
+
+Lemma 11 implies that these stochastic integrands satisfy linear growth conditions, and therefore are square integrable for all admissible controls and the stochastic integrals are martingales. Thus, taking an expectation yields
+
+| 
+$\displaystyle\mathbb{E}[G_{T}]-G_{0}$ | 
+$\displaystyle=\mathbb{E}\biggl[\int_{0}^{T}(\partial_{t}+\mathcal{L}^{\nu^{\beta,\epsilon}})\,\widehat{H}_{\psi}(t,X_{t}^{\nu^{\beta,\epsilon}},Q_{t}^{\nu^{\beta,\epsilon}},P_{t}^{\nu^{\beta,\epsilon}},S_{t};\beta)-\phi\,\,(Q_{t}^{\nu^{\beta,\epsilon}})^{2}dt\biggr]\,.$ | 
+| 
+
+Given the explicit form of $\widehat{H}$ , we obtain the bound
+
+| 
+$\displaystyle\biggl(\partial_{t}+\mathcal{L}^{\nu^{\beta,\epsilon}}\biggr)\,\widehat{H}_{\psi}(t,x,q,p,s;\beta)-\phi\,q^{2}$ | 
+$\displaystyle\leq\sup_{\nu}\biggl(\partial_{t}+\mathcal{L}^{\nu}\biggr)\,\widehat{H}_{\psi}(t,x,q,p,s;\beta)-\phi\,q^{2}$ | 
+| 
+
+| 
+| 
+$\displaystyle=\beta^{3}\,A(t,q,p,s)+\beta^{4}\,B(t,q,p,s)\,,$ | 
+| 
+
+where the functions $A$ and $B$ are given by
+
+| 
+$\displaystyle A(t,q,p,s)$ | 
+$\displaystyle=\frac{1}{2\,k}\,\biggl(\gamma_{0,\psi}(t,s)+\gamma_{1}(t)\,p+\bigl(b\,\gamma_{1}(t)+2\,\gamma_{2}(t)\bigr)\,q\biggr)\,\biggl(\lambda_{1}(t,s)+b\,\lambda_{4}(t,s)$ | 
+| 
+
+| 
+| 
+$\displaystyle\hskip 142.26378pt+\bigl(\lambda_{3}(t)+2\,b\,\lambda_{5}(t)\bigr)\,p+\bigl(2\,\lambda_{2}(t)+b\,\lambda_{3}(t)\bigr)\,q\biggr)\,,$ | 
+| 
+
+| 
+$\displaystyle B(t,q,p,s)$ | 
+$\displaystyle=\frac{1}{4\,k}\,\biggl(\lambda_{1}(t,s)+b\,\lambda_{4}(t,s)+\bigl(\lambda_{3}(t)+2\,b\,\lambda_{5}(t)\bigr)\,p+\bigl(2\,\lambda_{2}(t)+b\,\lambda_{3}(t)\bigr)\,q\biggr)^{2}\,.$ | 
+| 
+
+The aforementioned growth conditions on the functions $\gamma_{0,\psi}$ , $\lambda_{0}$ , $\lambda_{1}$ , and $\lambda_{4}$ imply that the functions $A$ and $B$ satisfy quadratic growth conditions in the variables $q$ , $p$ , and $s$ . Recalling the definition of $G$ , this gives
+
+| 
+| 
+$\displaystyle\mathbb{E}\biggl[\widehat{H}_{\psi}(T,X_{T}^{\nu^{\beta,\epsilon}},Q_{T}^{\nu^{\beta,\epsilon}},P_{T}^{\nu^{\beta,\epsilon}},S_{T};\beta)-\int_{0}^{T}\phi\,(Q_{t}^{\nu^{\beta,\epsilon}})^{2}\,dt\biggr]-\widehat{H}_{\psi}(0,x,q,p,s;\beta)$ | 
+| 
+
+| 
+| 
+$\displaystyle\hskip 113.81102pt\leq\beta^{3}\,\mathbb{E}\biggl[\int_{0}^{T}A(t,Q_{t}^{\nu^{\beta,\epsilon}},P_{t}^{\nu^{\beta,\epsilon}},S_{t})+\beta\,B(t,Q_{t}^{\nu^{\beta,\epsilon}},P_{t}^{\nu^{\beta,\epsilon}},S_{t})\,dt\biggr]$ | 
+| 
+
+| 
+| 
+$\displaystyle\mathbb{E}\biggl[X_{T}^{\nu^{\beta,\epsilon}}+Q_{T}^{\nu^{\beta,\epsilon}}\,(P_{T}^{\nu^{\beta,\epsilon}}-\alpha\,Q_{T}^{\nu^{\beta,\epsilon}})-\int_{0}^{T}\phi\,(Q_{t}^{\nu^{\beta,\epsilon}})^{2}\,dt\biggr]-\widehat{H}_{\psi}(0,x,q,p,s;\beta)$ | 
+| 
+
+| 
+| 
+$\displaystyle\hskip 113.81102pt\leq\beta^{3}\,\mathbb{E}\biggl[\int_{0}^{T}A(t,Q_{t}^{\nu^{\beta,\epsilon}},P_{t}^{\nu^{\beta,\epsilon}},S_{t})+\beta\,B(t,Q_{t}^{\nu^{\beta,\epsilon}},P_{t}^{\nu^{\beta,\epsilon}},S_{t})\,dt\biggr]$ | 
+| 
+
+| 
+| 
+$\displaystyle H^{\nu^{\beta,\epsilon}}(0,x,q,p,s;\beta)-\widehat{H}_{\psi}(0,x,q,p,s;\beta)$ | 
+| 
+
+| 
+| 
+$\displaystyle\hskip 113.81102pt\leq\beta^{3}\,\mathbb{E}\biggl[\int_{0}^{T}A(t,Q_{t}^{\nu^{\beta,\epsilon}},P_{t}^{\nu^{\beta,\epsilon}},S_{t})+\beta\,B(t,Q_{t}^{\nu^{\beta,\epsilon}},P_{t}^{\nu^{\beta,\epsilon}},S_{t})\,dt\biggr]\,.$ | 
+| 
+
+Recalling the definition of $\nu^{\beta,\epsilon}$ gives
+
+| 
+| 
+$\displaystyle H_{\psi}(0,x,q,p,s;\beta)-\widehat{H}_{\psi}(0,x,q,p,s;\beta)$ | 
+| 
+
+| 
+| 
+$\displaystyle\hskip 113.81102pt\leq\epsilon\,\beta^{2}+\beta^{3}\,\mathbb{E}\biggl[\int_{0}^{T}A(t,Q_{t}^{\nu^{\beta,\epsilon}},P_{t}^{\nu^{\beta,\epsilon}},S_{t})+\beta\,B(t,Q_{t}^{\nu^{\beta,\epsilon}},P_{t}^{\nu^{\beta,\epsilon}},S_{t})\,dt\biggr]\,.$ | 
+| 
+
+By Assumption 4 ii) and the growth conditions on the functions $A$ and $B$ , the expectation is uniformly bounded by a constant $C$ for all sufficiently small $\epsilon$ and $\beta$ , giving
+
+| 
+$\displaystyle\frac{|H_{\psi}(0,x,q,p,s;\beta)-\widehat{H}_{\psi}(0,x,q,p,s;\beta)|}{\beta^{2}}$ | 
+$\displaystyle\leq\epsilon+\beta\,C\,.$ | 
+| 
+
+Since $\epsilon>0$ is arbitrary, the desired limit follows. ∎
+
+Consider the inventory and perpetual contract price when the agents follows the conjectured approximate strategy, specifically such that
+
+| 
+$\displaystyle dQ_{t}^{\widehat{\nu}}$ | 
+$\displaystyle=\widehat{\nu}(t,Q^{\widehat{\nu}}_{t},P^{\widehat{\nu}}_{t},S_{t};\beta)\,dt\,,$ | 
+| 
+(96) | 
+
+| 
+$\displaystyle dP^{\widehat{\nu}}_{t}$ | 
+$\displaystyle=b\,\widehat{\nu}(t,Q^{\widehat{\nu}}_{t},P^{\widehat{\nu}}_{t},S_{t};\beta)\,dt+\eta\,dW_{t}^{p}\,.$ | 
+| 
+(97) | 
+
+By Theorem 5, the function $\widehat{\nu}$ may be written as
+
+| 
+$\displaystyle\widehat{\nu}(t,q,p,s;\beta)$ | 
+$\displaystyle=F_{1}(t;\beta)\,q+F_{2}(t;\beta)\,p+\frac{\beta}{2\,k}\,\gamma_{0,\psi}(t,s)\,,$ | 
+| 
+(98) | 
+
+where $F_{1}$ and $F_{2}$ are bounded. Therefore $\widehat{\nu}$ is Lipschitz with linear growth in variables $q$ , $p$ and $s$ by Lemma 10. Thus, the SDEs for $Q^{\widehat{\nu}}$ and $P^{\widehat{\nu}}$ have a unique strong solution (see Theorem 5.2.9 in Karatzas and
+Shreve (1991)). Moreover, there exists a constant $\widehat{M}$ , such that
+
+| 
+$\displaystyle\mathbb{E}\biggl[(Q_{t}^{\widehat{\nu}})^{2}+(P_{t}^{\widehat{\nu}})^{2}\biggr]$ | 
+$\displaystyle\leq\widehat{M}\,e^{\widehat{M}\,t}\,,\qquad\forall t\in[0,T]\,.$ | 
+| 
+(99) | 
+
+Therefore, by Fubini’s Theorem, we have $\mathbb{E}[\int_{0}^{T}\widehat{\nu}_{u}^{2}\,dt]
+
+To show that $\widehat{\nu}$ is asymptotically optimal, we proceed with a verification argument while keeping track of the magnitude of the error with respect to optimization, analogous to the proof of Theorem 5. We also remark that with
+
+| 
+$\displaystyle H_{\psi}(t,x,q,p,s;\beta)$ | 
+$\displaystyle=x+q\,p+h_{\psi}(t,q,p,s;\beta)\,,$ | 
+| 
+(100) | 
+
+| 
+$\displaystyle H_{\psi}^{\widehat{\nu}}(t,x,q,p,s;\beta)$ | 
+$\displaystyle=x+q\,p+h_{\psi}^{\widehat{\nu}}(t,q,p,s;\beta)\,,$ | 
+| 
+(101) | 
+
+our desired approximation result is equivalent to
+
+| 
+$\displaystyle\lim_{\beta\rightarrow 0}\frac{H_{\psi}(t,x,q,p,s;\beta)-H_{\psi}^{\widehat{\nu}}(t,x,q,p,s;\beta)}{\beta^{2}}$ | 
+$\displaystyle=0\,.$ | 
+| 
+(102) | 
+
+We prove the accuracy result at $t=0$ with given initial states $x$ , $q$ , $p$ and $s$ , which we henceforth consider to be fixed. The general result for $t\neq 0$ follows similarly. Given the control $\widehat{\nu}$ , and the resulting state processes $X^{\widehat{\nu}}$ , $Q^{\widehat{\nu}}$ , $P^{\widehat{\nu}}$ and $S$ , define the process $G=(G_{t})_{t\in[0,T]}$ by
+
+| 
+$\displaystyle G_{t}$ | 
+$\displaystyle=X_{t}^{\widehat{\nu}}+Q_{t}^{\widehat{\nu}}\,P_{t}^{\widehat{\nu}}+\widehat{h}_{\psi}(t,Q_{t}^{\widehat{\nu}},P_{t}^{\widehat{\nu}},S_{t};\beta)-\int_{0}^{t}\phi\,(Q_{u}^{\widehat{\nu}})^{2}\,du\,,$ | 
+| 
+(103) | 
+
+where $\widehat{h}_{\psi}$ is the approximation of $h_{\psi}$ given in Theorem 5. Applying Itô’s Lemma to $G$ gives
+
+| 
+$\displaystyle\begin{split}G_{T}-G_{0}=&\int_{0}^{T}(\partial_{t}+\mathcal{L}^{\widehat{\nu}})\,\widehat{H}_{\psi}(t,X_{t}^{\widehat{\nu}},Q_{t}^{\widehat{\nu}},P_{t}^{\widehat{\nu}},S_{t};\beta)-\phi\,(Q_{t}^{\widehat{\nu}})^{2}\,dt\\
+&+\int_{0}^{T}\sigma\,\partial_{s}\widehat{H}_{\psi}(t,X_{t}^{\widehat{\nu}},Q_{t}^{\widehat{\nu}},P_{t}^{\widehat{\nu}},S_{t};\beta)\,dW^{s}_{t}\\
+&+\int_{0}^{T}\eta\,\partial_{p}\widehat{H}_{\psi}(t,X_{t}^{\widehat{\nu}},Q_{t}^{\widehat{\nu}},P_{t}^{\widehat{\nu}},S_{t};\beta)\,dW^{p}_{t}\,.\end{split}$ | 
+| 
+(104) | 
+
+The growth conditions established on the stochastic integrands in the proof of Theorem 5 mean that the stochastic integrals are martingales. Thus, we have
+
+| 
+$\displaystyle\mathbb{E}[G_{T}]-G_{0}$ | 
+$\displaystyle=\mathbb{E}\biggl[\int_{0}^{T}(\partial_{t}+\mathcal{L}^{\widehat{\nu}})\,\widehat{H}_{\psi}(t,X_{t}^{\widehat{\nu}},Q_{t}^{\widehat{\nu}},P_{t}^{\widehat{\nu}},S_{t};\beta)-\phi\,(Q_{t}^{\widehat{\nu}})^{2}\,dt\biggr]\,.$ | 
+| 
+(105) | 
+
+By fully expanding the integrand using the expressions in Theorem 5 we obtain
+
+| 
+$\displaystyle(\partial_{t}+\mathcal{L}^{\widehat{\nu}})\,\widehat{H}_{\psi}(t,X_{t}^{\widehat{\nu}},Q_{t}^{\widehat{\nu}},P_{t}^{\widehat{\nu}},S_{t};\beta)-\phi\,(Q_{t}^{\widehat{\nu}})^{2}=\beta^{3}\,A_{3}(t,Q_{t}^{\widehat{\nu}},P_{t}^{\widehat{\nu}},S_{t})\,,$ | 
+| 
+(106) | 
+
+where the function $A_{3}$ is given by
+
+| 
+$\displaystyle\begin{split}A_{3}(t,q,p,s)&=\frac{1}{2\,k}\biggl(\gamma_{0,\psi}(t,s)+(2\,\gamma_{2}(t)+b\,\gamma_{1}(t))\,q+\gamma_{1}(t)\,p\biggr)\biggl(\lambda_{1}(t,s)+b\,\lambda_{4}(t,s)\\
+&\hskip 99.58464pt+(2\,\lambda_{2}(t)+b\,\lambda_{3}(t))\,q+(\lambda_{3}(t)+2\,b\,\lambda_{5}(t))\,p\biggr)\,.\end{split}$ | 
+| 
+(107) | 
+
+Previously established growth conditions of all terms on the right hand side and the fact that $\widehat{\nu}$ is an admissible control imply that for sufficiently small $\beta$ 
+
+| 
+$\displaystyle\beta^{3}\,\mathbb{E}\biggl[\int_{0}^{T}|A_{3}(t,Q_{t}^{\widehat{\nu}},P_{t}^{\widehat{\nu}},S_{t})|\,dt\biggr]$ | 
+$\displaystyle\leq\beta^{3}\,C\,,$ | 
+| 
+(108) | 
+
+where $C$ is a finite constant that does not depend on $\beta$ . Thus, recalling the definition of $G$ we have
+
+| 
+$\displaystyle\biggl|\mathbb{E}\biggl[X_{T}^{\widehat{\nu}}+Q_{T}^{\widehat{\nu}}\,P_{T}^{\widehat{\nu}}+\widehat{h}(T,Q_{T}^{\widehat{\nu}},P_{T}^{\widehat{\nu}},S_{T};\beta)-\int_{0}^{T}\phi\,(Q_{t}^{\widehat{\nu}})^{2}\,dt\biggr]-\widehat{H}_{\psi}(0,x,q,p,s;\beta)\biggr|$ | 
+$\displaystyle\leq\beta^{3}\,C$ | 
+| 
+
+| 
+$\displaystyle\biggl|H_{\psi}^{\widehat{\nu}}(0,x,q,p,s;\beta)-\widehat{H}_{\psi}(0,x,q,p,s;\beta)\biggr|$ | 
+$\displaystyle\leq\beta^{3}\,C$ | 
+| 
+
+| 
+$\displaystyle\frac{|H_{\psi}^{\widehat{\nu}}(0,x,q,p,s;\beta)-\widehat{H}_{\psi}(0,x,q,p,s;\beta)|}{\beta^{2}}$ | 
+$\displaystyle\leq\beta\,C\,,$ | 
+| 
+
+and the desired limit follows. ∎
+
+Part I (formal solution): By the terminal condition of the HJB equation (20), it is easy to show that $\widetilde{h}_{0}(q)=-\alpha\,q^{2}$ . Substituting $\widetilde{h}_{\psi}$ into the left hand side of (23) and setting terms proportional to $(T-t)^{0}$ to vanish gives
+
+| 
+$\displaystyle\widetilde{h}_{1,\psi}(q,p,s)=\biggl(\frac{(b-2\alpha)^{2}}{4\,k}-\phi\biggr)\,q^{2}-\beta\,(p-\psi(s))\,q.$ | 
+| 
+(109) | 
+
+Similarly, grouping terms proportional to $(T-t)^{1}$ gives
+
+| 
+$\displaystyle\widetilde{h}_{2,\psi}(q,p,s)$ | 
+$\displaystyle=\frac{b-2\,\alpha}{4\,k}\biggl(\frac{(b-2\,\alpha)^{2}}{2\,k}-2\,\phi-b\,\beta\biggr)\,q^{2}+\frac{\beta}{4}\,\biggl(-\frac{b-2\,\alpha}{k}\,(p-\psi(s))+\sigma^{2}\,\psi^{\prime\prime}(s)\biggr)\,q.$ | 
+| 
+(110) | 
+
+Part II: (accuracy of approximation).
+With $\widetilde{h}_{\psi}$ as given in the theorem, define
+
+| 
+$\displaystyle\widetilde{H}_{\psi}(t,x,q,p,s;T)$ | 
+$\displaystyle=x+q\,p+\widetilde{h}_{\psi}(t,q,p,s;T)\,.$ | 
+| 
+(111) | 
+
+For simplicity, we prove the approximation holds for $t=0$ with initial states given by $x$ , $q$ , $p$ , and $s$ . The case of $t\neq 0$ follows similarly. Let $\nu^{T,\epsilon}$ be an admissible control which is $\epsilon\,T^{2}$ -optimal. Specifically, the control satisfies
+
+| 
+$\displaystyle H^{\nu^{T,\epsilon}}(0,x,q,p,s;T)+\epsilon\,T^{2}\geq H_{\psi}(0,x,q,p,s;T)\,.$ | 
+| 
+(112) | 
+
+Define the process $G$ by
+
+| 
+$\displaystyle G_{t}=\widetilde{H}_{\psi}(t,X_{t}^{\nu^{T,\epsilon}},Q_{t}^{\nu^{T,\epsilon}},P_{t}^{\nu^{T,\epsilon}},S_{t};T)-\int_{0}^{t}\phi\,(Q_{u}^{\nu^{T,\epsilon}})^{2}\,du\,,$ | 
+| 
+(113) | 
+
+and apply Itô’s Lemma to obtain
+
+| 
+$\displaystyle\begin{split}G_{T}-G_{0}&=\int_{0}^{T}(\partial_{t}+\mathcal{L}^{\nu^{T,\epsilon}})\,\widetilde{H}_{\psi}(t,X_{t}^{\nu^{T,\epsilon}},Q_{t}^{\nu^{T,\epsilon}},P_{t}^{\nu^{T,\epsilon}},S_{t};T)-\phi\,\,(Q_{t}^{\nu^{T,\epsilon}})^{2}dt\\
+&\hskip 14.22636pt+\int_{0}^{T}\sigma\,\partial_{s}\widetilde{H}_{\psi}(t,X_{t}^{\nu^{T,\epsilon}},Q_{t}^{\nu^{T,\epsilon}},P_{t}^{\nu^{T,\epsilon}},S_{t};T)\,dW^{s}_{t}\\
+&\hskip 14.22636pt+\int_{0}^{T}\eta\,\partial_{p}\widetilde{H}_{\psi}(t,X_{t}^{\nu^{T,\epsilon}},Q_{t}^{\nu^{T,\epsilon}},P_{t}^{\nu^{T,\epsilon}},S_{t};T)\,dW^{p}_{t}\,,\end{split}$ | 
+| 
+(114) | 
+
+where the differential operator $\mathcal{L}^{\nu}$ is given by (10). The two stochastic integrands are computed explicitly as
+
+| 
+$\displaystyle\partial_{s}\widetilde{H}_{\psi}(t,x,q,p,s;T)$ | 
+$\displaystyle=\beta\,\psi^{\prime}(s)\,q\,(T-t)+\frac{\beta}{4}\,\biggl(\frac{(b-2\,\alpha)\,\psi^{\prime}(s)}{k}+\sigma^{2}\psi^{\prime\prime\prime}(s)\biggr)\,q\,(T-t)^{2}\,,$ | 
+| 
+
+| 
+$\displaystyle\partial_{p}\widetilde{H}_{\psi}(t,x,q,p,s;T)$ | 
+$\displaystyle=-\beta\,q\,(T-t)-\frac{(b-2\,\alpha)\,\beta}{4\,k}\,q\,(T-t)^{2}\,.$ | 
+| 
+
+Boundedness of derivatives of $\psi$ from assumption 4 implies that these stochastic integrands satisfy linear growth conditions, and therefore are square integrable for all admissible controls and the stochastic integrals are martingales. Thus, taking an expectation yields
+
+| 
+$\displaystyle\mathbb{E}[G_{T}]-G_{0}$ | 
+$\displaystyle=\mathbb{E}\biggl[\int_{0}^{T}(\partial_{t}+\mathcal{L}^{\nu^{T,\epsilon}})\,\widetilde{H}_{\psi}(t,X_{t}^{\nu^{T,\epsilon}},Q_{t}^{\nu^{T,\epsilon}},P_{t}^{\nu^{T,\epsilon}},S_{t};T)-\phi\,\,(Q_{t}^{\nu^{T,\epsilon}})^{2}dt\biggr]\,.$ | 
+| 
+
+Given the explicit form of $\widetilde{H}$ , we obtain the bound
+
+| 
+| 
+$\displaystyle\biggl(\partial_{t}+\mathcal{L}^{\nu^{T,\epsilon}}\biggr)\,\widetilde{H}_{\psi}(t,x,q,p,s;T)-\phi\,q^{2}$ | 
+| 
+
+| 
+| 
+$\displaystyle\leq\sup_{\nu}\biggl(\partial_{t}+\mathcal{L}^{\nu}\biggr)\,\widetilde{H}_{\psi}(t,x,q,p,s;T)-\phi\,q^{2}$ | 
+| 
+
+| 
+| 
+$\displaystyle=(T-t)^{2}\,\widetilde{A}(q,p,s)+(T-t)^{3}\,\widetilde{B}(q,p,s)+(T-t)^{4}\,\widetilde{C}(q,p,s)\,,$ | 
+| 
+
+where the functions $\widetilde{A}$ , $\widetilde{B}$ and $\widetilde{C}$ are given by
+
+| 
+$\displaystyle\widetilde{A}(q,p,s)$ | 
+$\displaystyle=\frac{1}{2}\,\sigma^{2}\,\partial_{ss}\widetilde{h}_{2,\psi}+\frac{1}{4\,k}\,\biggl((b\,\partial_{p}\widetilde{h}_{1,\psi}+\partial_{q}\widetilde{h}_{1,\psi})^{2}+2\,(b-2\,\alpha)\,(b\,\partial_{p}\widetilde{h}_{2,\psi}+\partial_{q}\widetilde{h}_{2,\psi})\,q\biggr),$ | 
+| 
+
+| 
+$\displaystyle\widetilde{B}(q,p,s)$ | 
+$\displaystyle=\frac{1}{2\,k}\,(b\,\partial_{p}\widetilde{h}_{1,\psi}+\partial_{q}\widetilde{h}_{1,\psi})\,(b\,\partial_{p}\widetilde{h}_{2,\psi}+\partial_{q}\widetilde{h}_{2,\psi}),$ | 
+| 
+
+| 
+$\displaystyle\widetilde{C}(q,p,s)$ | 
+$\displaystyle=\frac{1}{4\,k}\,(b\,\partial_{p}\widetilde{h}_{2,\psi}+\partial_{q}\widetilde{h}_{2,\psi})^{2}.$ | 
+| 
+
+The functions $\widetilde{h}_{1,\psi}$ and $\widetilde{h}_{2,\psi}$ have at most quadratic growth in the variables $q$ and $p$ . Substituting the definition of $G$ and applying assumption 4 gives
+
+| 
+| 
+$\displaystyle\biggl|H^{\nu^{T,\epsilon}}(0,x,q,p,s;T)-\widetilde{H}_{\psi}(0,x,q,p,s;T)\biggr|\leq\mathbb{E}\biggl[\int_{0}^{T}\biggl|(T-t)^{2}\,\widetilde{A}(t,Q_{t}^{\nu^{T,\epsilon}},P_{t}^{\nu^{T,\epsilon}},S_{t})$ | 
+| 
+
+| 
+| 
+$\displaystyle\hskip 128.0374pt+(T-t)^{3}\,\widetilde{B}(t,Q_{t}^{\nu^{T,\epsilon}},P_{t}^{\nu^{T,\epsilon}},S_{t})+(T-t)^{4}\,\widetilde{C}(t,Q_{t}^{\nu^{T,\epsilon}},P_{t}^{\nu^{T,\epsilon}},S_{t})\biggr|\,dt\biggr]$ | 
+| 
+
+| 
+| 
+$\displaystyle\hskip 213.39566pt\leq T^{3}\,C\,,$ | 
+| 
+
+for some constant $C$ that does not depend on $T$ . Recalling the definition of $\nu^{T,\epsilon}$ gives
+
+| 
+$\displaystyle|H_{\psi}(0,x,q,p,s;T)-\widetilde{H}_{\psi}(0,x,q,p,s;T)|$ | 
+$\displaystyle\leq\epsilon\,T^{2}+T^{3}\,C$ | 
+| 
+
+| 
+$\displaystyle\frac{|H_{\psi}(0,x,q,p,s;T)-\widetilde{H}_{\psi}(0,x,q,p,s;T)|}{T^{2}}$ | 
+$\displaystyle\leq\epsilon+T\,C\,.$ | 
+| 
+
+Since $\epsilon>0$ is arbitrary, the desired limit follows. ∎
+
+When the agent follows the proposed strategy the inventory and perpetual price processes satisfy
+
+| 
+$\displaystyle dQ_{t}^{\widetilde{\nu}}$ | 
+$\displaystyle=\widetilde{\nu}(t,Q^{\widetilde{\nu}}_{t},P^{\widetilde{\nu}}_{t},S_{t};T)\,dt\,,$ | 
+| 
+(115) | 
+
+| 
+$\displaystyle dP^{\widetilde{\nu}}_{t}$ | 
+$\displaystyle=b\,\widetilde{\nu}(t,Q^{\widetilde{\nu}}_{t},P^{\widetilde{\nu}}_{t},S_{t};T)\,dt+\eta\,dW_{t}^{p}\,.$ | 
+| 
+(116) | 
+
+By Theorem 7, the function $\widetilde{\nu}$ may be written as
+
+| 
+$\displaystyle\widetilde{\nu}(t,q,p,s;T)$ | 
+$\displaystyle=\widetilde{F}_{1}(T-t)\,q+\widetilde{F}_{2}(T-t)\,p+\frac{\beta}{2\,k}\,\psi(s)\,,$ | 
+| 
+(117) | 
+
+where $\widetilde{F}_{1}$ and $\widetilde{F}_{2}$ are bounded. Therefore $\widetilde{\nu}$ is Lipschitz with linear growth in variables $q$ , $p$ and $s$ . Thus, the SDEs for $Q^{\widetilde{\nu}}$ and $P^{\widetilde{\nu}}$ have a unique strong solution (see Theorem 5.2.9 in Karatzas and
+Shreve (1991)). Moreover, there exists a constant $\widetilde{M}$ , such that
+
+| 
+$\displaystyle\mathbb{E}\biggl[(Q_{t}^{\widetilde{\nu}})^{2}+(P_{t}^{\widetilde{\nu}})^{2}\biggr]$ | 
+$\displaystyle\leq\widetilde{M}\,e^{\widetilde{M}\,t}\,,\qquad\forall t\in[0,T]\,.$ | 
+| 
+(118) | 
+
+Therefore, by Fubini’s Theorem, we have $\mathbb{E}[\int_{0}^{T}\widetilde{\nu}_{u}^{2}\,dt]
+
+To show that $\widetilde{\nu}$ is asymptotically optimal, we proceed with a verification argument while keeping track of the magnitude of the error with respect to optimization, analogous to the proof of Theorem 7. We also remark that with
+
+| 
+$\displaystyle H_{\psi}(t,x,q,p,s;T)$ | 
+$\displaystyle=x+q\,p+h_{\psi}(t,q,p,s;T)\,,$ | 
+| 
+(119) | 
+
+| 
+$\displaystyle H_{\psi}^{\widetilde{\nu}}(t,x,q,p,s;T)$ | 
+$\displaystyle=x+q\,p+h_{\psi}^{\widetilde{\nu}}(t,q,p,s;T)\,,$ | 
+| 
+(120) | 
+
+our desired approximation result is equivalent to
+
+| 
+$\displaystyle\lim_{T\rightarrow 0}\frac{H_{\psi}(t,x,q,p,s;T)-H_{\psi}^{\widetilde{\nu}}(t,x,q,p,s;T)}{T^{2}}$ | 
+$\displaystyle=0\,.$ | 
+| 
+(121) | 
+
+We prove the accuracy result at $t=0$ with given initial states $x$ , $q$ , $p$ and $s$ , which we henceforth consider to be fixed. The general result for $t\neq 0$ follows similarly. Given the control $\widetilde{\nu}$ , and the resulting state processes $X^{\widetilde{\nu}}$ , $Q^{\widetilde{\nu}}$ , $P^{\widetilde{\nu}}$ and $S$ , define the process $G=(G_{t})_{t\in[0,T]}$ by
+
+| 
+$\displaystyle G_{t}$ | 
+$\displaystyle=X_{t}^{\widetilde{\nu}}+Q_{t}^{\widetilde{\nu}}\,P_{t}^{\widetilde{\nu}}+\widetilde{h}_{\psi}(t,Q_{t}^{\widetilde{\nu}},P_{t}^{\widetilde{\nu}},S_{t};T)-\int_{0}^{t}\phi\,(Q_{u}^{\widetilde{\nu}})^{2}\,du\,,$ | 
+| 
+(122) | 
+
+where $\widetilde{h}_{\psi}$ is the approximation of $h_{\psi}$ given in Theorem 7. Applying Itô’s Lemma to $G$ gives
+
+| 
+$\displaystyle\begin{split}G_{T}-G_{0}=&\int_{0}^{T}(\partial_{t}+\mathcal{L}^{\widetilde{\nu}})\,\widetilde{H}_{\psi}(t,X_{t}^{\widetilde{\nu}},Q_{t}^{\widetilde{\nu}},P_{t}^{\widetilde{\nu}},S_{t};T)-\phi\,(Q_{t}^{\widetilde{\nu}})^{2}\,dt\\
+&+\int_{0}^{T}\sigma\,\partial_{s}\widetilde{H}_{\psi}(t,X_{t}^{\widetilde{\nu}},Q_{t}^{\widetilde{\nu}},P_{t}^{\widetilde{\nu}},S_{t};T)\,dW^{s}_{t}\\
+&+\int_{0}^{T}\eta\,\partial_{p}\widetilde{H}_{\psi}(t,X_{t}^{\widetilde{\nu}},Q_{t}^{\widetilde{\nu}},P_{t}^{\widetilde{\nu}},S_{t};T)\,dW^{p}_{t}\,.\end{split}$ | 
+| 
+(123) | 
+
+The growth conditions established on the stochastic integrands in the proof of Theorem 7 mean that the stochastic integrals are martingales. Thus, we have
+
+| 
+$\displaystyle\mathbb{E}[G_{T}]-G_{0}$ | 
+$\displaystyle=\mathbb{E}\biggl[\int_{0}^{T}(\partial_{t}+\mathcal{L}^{\widetilde{\nu}})\,\widetilde{H}_{\psi}(t,X_{t}^{\widetilde{\nu}},Q_{t}^{\widetilde{\nu}},P_{t}^{\widetilde{\nu}},S_{t};T)-\phi\,(Q_{t}^{\widetilde{\nu}})^{2}\,dt\biggr]\,.$ | 
+| 
+(124) | 
+
+By fully expanding the integrand using the expressions in Theorem 7 we obtain
+
+| 
+$\displaystyle(\partial_{t}+\mathcal{L}^{\widetilde{\nu}})\,\widetilde{H}_{\psi}(t,X_{t}^{\widetilde{\nu}},Q_{t}^{\widetilde{\nu}},P_{t}^{\widetilde{\nu}},S_{t};T)-\phi\,(Q_{t}^{\widetilde{\nu}})^{2}=(T-t)^{2}\,\widetilde{A}(q,p,s)+(T-t)^{3}\,\widetilde{B}(q,p,s)\,,$ | 
+| 
+(125) | 
+
+where the functions $\widetilde{A}$ and $\widetilde{B}$ are given in the proof of Theorem 7. Previously established growth conditions of all terms on the right hand side and the fact that $\widetilde{\nu}$ is an admissible control imply that for sufficiently small $T$ 
+
+| 
+$\displaystyle\mathbb{E}\biggl[\int_{0}^{T}|(T-t)^{2}\,\widetilde{A}(Q_{t}^{\widetilde{\nu}},P_{t}^{\widetilde{\nu}},S_{t})+(T-t)^{3}\,\widetilde{B}(Q_{t}^{\widetilde{\nu}},P_{t}^{\widetilde{\nu}},S_{t})|\,dt\biggr]$ | 
+$\displaystyle\leq T^{3}\,C\,(1+e^{\widetilde{M}\,T})\,,$ | 
+| 
+(126) | 
+
+where $C$ is a constant that does not depend on $T$ . Thus, recalling the definition of $G$ we have
+
+| 
+$\displaystyle\biggl|\mathbb{E}\biggl[X_{T}^{\widetilde{\nu}}+Q_{T}^{\widetilde{\nu}}\,P_{T}^{\widetilde{\nu}}+\widetilde{h}(T,Q_{T}^{\widetilde{\nu}},P_{T}^{\widetilde{\nu}},S_{T};T)-\int_{0}^{T}\phi\,(Q_{t}^{\widetilde{\nu}})^{2}\,dt\biggr]-\widetilde{H}_{\psi}(0,x,q,p,s;T)\biggr|$ | 
+$\displaystyle\leq T^{3}\,C\,(1+e^{\widetilde{M}\,T})$ | 
+| 
+
+| 
+$\displaystyle\biggl|H_{\psi}^{\widetilde{\nu}}(0,x,q,p,s;T)-\widetilde{H}_{\psi}(0,x,q,p,s;T)\biggr|$ | 
+$\displaystyle\leq T^{3}\,C\,(1+e^{\widetilde{M}\,T})$ | 
+| 
+
+| 
+$\displaystyle\frac{|H_{\psi}^{\widetilde{\nu}}(0,x,q,p,s;T)-\widetilde{H}_{\psi}(0,x,q,p,s;T)|}{T^{2}}$ | 
+$\displaystyle\leq T\,C\,(1+e^{\widetilde{M}\,T})\,,$ | 
+| 
+
+and the desired limit follows. ∎
+
+By Theorems 2 and 8 the controls $\overline{\nu}$ and $\widetilde{\nu}$ are
+
+| 
+$\displaystyle\overline{\nu}(t,q,p,s;T)$ | 
+$\displaystyle=\nu^{\ast}_{0}(t;T)\,q+\nu^{\ast}_{1}(t;T)\,(p-\psi(s))\,,$ | 
+| 
+(127) | 
+
+| 
+$\displaystyle\widetilde{\nu}(t,q,p,s;T)$ | 
+$\displaystyle=\widetilde{\nu}_{2}(t;T)\,q+\widetilde{\nu}_{3}(t;T)\,(p-\psi(s))\,,$ | 
+| 
+(128) | 
+
+where $\nu^{\ast}_{0}$ , $\nu^{\ast}_{1}$ , $\widetilde{\nu}_{2}$ and $\widetilde{\nu}_{3}$ are given by
+
+| 
+$\displaystyle\nu^{\ast}_{0}(t;T)$ | 
+$\displaystyle=\frac{1}{4\,k}\,\left((\xi(t;T)+\pi(t;T)\right)\,,$ | 
+| 
+(129) | 
+
+| 
+$\displaystyle\nu^{\ast}_{1}(t;T)$ | 
+$\displaystyle=\frac{1}{4\,k\,b}\,\left((\xi(t;T)-\pi(t;T)\right)\,,$ | 
+| 
+(130) | 
+
+| 
+$\displaystyle\widetilde{\nu}_{2}(t;T)$ | 
+$\displaystyle=\frac{1}{2\,k}\,\biggl[b-2\,\alpha+\biggl(\frac{1}{2\,k}\,(b-2\,\alpha)^{2}-2\,\phi-b\,\beta\biggr)\,(T-t)\biggr]\,,$ | 
+| 
+(131) | 
+
+| 
+$\displaystyle\widetilde{\nu}_{3}(t;T)$ | 
+$\displaystyle=-\frac{1}{2\,k}\,\beta\,(T-t)\,,$ | 
+| 
+(132) | 
+
+where $\xi$ and $\pi$ are given in Theorem 2. Showing that $\overline{\nu}$ is admissible follows the same reasoning as showing $\widetilde{\nu}$ is admissible from the proof of Theorem 8. A direct computation gives
+
+| 
+$\displaystyle\lim_{T\to 0}\xi(t;T)=\lim_{T\to 0}\pi(t;T)=b-2\,\alpha\,,$ | 
+| 
+
+which further gives
+
+| 
+$\displaystyle\lim_{T\to 0}(\nu^{\ast}_{0}(t;T)-\widetilde{\nu}_{2}(t;T))$ | 
+$\displaystyle=0\,,$ | 
+| 
+
+| 
+$\displaystyle\lim_{T\to 0}(\nu^{\ast}_{1}(t;T)-\widetilde{\nu}_{3}(t;T))$ | 
+$\displaystyle=0\,.$ | 
+| 
+
+The first derivative of $\xi$ and $\pi$ with respect to $T$ is computed as
+
+| 
+$\displaystyle\partial_{T}\xi(t;T)$ | 
+$\displaystyle=-4\,a\,\omega\,C\,\frac{e^{-2\,\omega\,(T-t)}}{(C\,e^{-2\,\omega\,(T-t)}+1)^{2}}\,,$ | 
+| 
+
+| 
+$\displaystyle\partial_{T}\pi(t;T)$ | 
+$\displaystyle=(C+1)\,(b-2\,\alpha)\,\frac{2\,\omega\,C\,e^{-3\,\omega\,(T-t)}-\omega\,e^{-\omega\,(T-t)}\,(C\,e^{-2\,\omega\,(T-t)}+1)}{(C\,e^{-2\,\omega\,(T-t)}+1)^{2}}$ | 
+| 
+
+| 
+| 
+$\displaystyle-\frac{8\,k\,\phi\,\omega\,C\,e^{-2\,\omega\,(T-t)}\,(C\,e^{-\omega\,(T-t)}+1)\,(1-e^{-\omega\,(T-t)})}{a\,(C\,e^{-2\,\omega\,(T-t)}+1)^{2}}$ | 
+| 
+
+| 
+| 
+$\displaystyle-\frac{4\,k\,\phi\,(C\,e^{-2\,\omega\,(T-t)}+1)\,(\omega\,e^{-\omega\,(T-t)}\,(C\,e^{-\omega\,(T-t)}+1)-\omega\,C\,e^{-\omega\,(T-t)}\,(1-e^{-\omega\,(T-t)}))}{a\,(C\,e^{-2\,\omega\,(T-t)}+1)^{2}}\,,$ | 
+| 
+
+where the constants $a$ , $C$ and $\omega$ are stated in Theorem 2. A tedious but direct computation yields
+
+| 
+$\displaystyle\lim_{T\to 0}\partial_{T}\xi(t;T)$ | 
+$\displaystyle=\frac{1}{2\,k}\,(b-2\,\alpha)^{2}-2\,(b\,\beta+\phi)\,,$ | 
+| 
+
+| 
+$\displaystyle\lim_{T\to 0}\partial_{T}\pi(t;T)$ | 
+$\displaystyle=\frac{1}{2\,k}\,(b-2\,\alpha)^{2}-2\,\phi\,.$ | 
+| 
+
+Hence
+
+| 
+$\displaystyle\lim_{T\to 0}\partial_{T}(\nu^{\ast}_{0}(t;T)-\widetilde{\nu}_{2}(t;T))$ | 
+$\displaystyle=0\,,$ | 
+| 
+
+| 
+$\displaystyle\lim_{T\to 0}\partial_{T}(\nu^{\ast}_{1}(t;T)-\widetilde{\nu}_{3}(t;T))$ | 
+$\displaystyle=0\,.$ | 
+| 
+
+Combining all the limits which are given above implies that the following limit holds locally uniformly in $(t,q,p,s)$ by L’Hopital’s rule:
+
+| 
+$\displaystyle\lim_{T\to 0}\frac{\overline{\nu}(t,q,p,s;T)-\widetilde{\nu}(t,q,p,s;T)}{T}=0\,.$ | 
+| 
+
+Given the candidate strategy $\overline{\nu}_{t}=\nu^{\ast}(t,Q^{\overline{\nu}}_{t},P^{\overline{\nu}}_{t},\psi(S_{t});T)$ , define the stochastic process $(G_{t})_{t\in[0,T]}$ by
+
+| 
+$\displaystyle G_{t}=\widetilde{H}_{\psi}(t,X_{t}^{\overline{\nu}},Q_{t}^{\overline{\nu}},P_{t}^{\overline{\nu}},S_{t};T)-\int_{0}^{t}\phi\,(Q_{u}^{\overline{\nu}})^{2}\,du\,,$ | 
+| 
+
+and $\widetilde{H}_{\psi}$ is the approximation of $H_{\psi}$ in Theorem 7. Apply Ito’s Lemma to $G$ and write
+
+| 
+$\displaystyle\begin{split}G_{T}-G_{0}&=\int_{0}^{T}(\partial_{t}+\mathcal{L}^{\overline{\nu}})\,\widetilde{H}_{\psi}(t,X_{t}^{\overline{\nu}},Q_{t}^{\overline{\nu}},P_{t}^{\overline{\nu}},S_{t};T)-\phi\,\,(Q_{t}^{\overline{\nu}})^{2}dt\\
+&\hskip 14.22636pt+\int_{0}^{T}\sigma\,\partial_{s}\widetilde{H}_{\psi}(t,X_{t}^{\overline{\nu}},Q_{t}^{\overline{\nu}},P_{t}^{\overline{\nu}},S_{t};T)\,dW^{s}_{t}\\
+&\hskip 14.22636pt+\int_{0}^{T}\eta\,\partial_{p}\widetilde{H}_{\psi}(t,X_{t}^{\overline{\nu}},Q_{t}^{\overline{\nu}},P_{t}^{\overline{\nu}},S_{t};T)\,dW^{p}_{t}\,.\end{split}$ | 
+| 
+
+The growth conditions established on the stochastic integrands in the proof of Theorem 7 mean that the stochastic integrals are martingales. Defining $r(t,q,p,s;T)=\overline{\nu}(t,q,p,s;T)-\widetilde{\nu}(t,q,p,s;T)$ 
+
+| 
+$\displaystyle(\partial_{t}+\mathcal{L}^{\overline{\nu}})\,\widetilde{H}_{\psi}-\phi\,q^{2}$ | 
+$\displaystyle=\partial_{t}\widetilde{h}_{\psi}+(\partial_{q}\widetilde{h}_{\psi}+b(q+\partial_{p}\widetilde{h}_{\psi}))\,\overline{\nu}-k\,(\overline{\nu})^{2}$ | 
+| 
+
+| 
+| 
+$\displaystyle\hskip 42.67912pt-\beta\,q\,(p-\psi(s))+\frac{1}{2}\,\sigma^{2}\,\partial_{ss}\widetilde{h}_{\psi}-\phi\,q^{2}$ | 
+| 
+
+| 
+| 
+$\displaystyle=(\partial_{t}+\mathcal{L}^{\widetilde{\nu}})\,\widetilde{H}_{\psi}-\phi\,q^{2}+(\partial_{q}\widetilde{h}_{\psi}+b\,(q+\partial_{p}\widetilde{h}_{\psi})-2\,k\,\widetilde{\nu})\,r-k\,r^{2}$ | 
+| 
+
+| 
+| 
+$\displaystyle=(T-t)^{2}\,\widetilde{A}(q,p,s)+(T-t)^{3}\,\widetilde{B}(q,p,s)+V(t,q,p,s;T),$ | 
+| 
+
+where the function $V$ is given by
+
+| 
+$\displaystyle V(t,q,p,s;T)$ | 
+$\displaystyle=(\partial_{q}\widetilde{h}_{\psi}+b\,(q+\partial_{p}\widetilde{h}_{\psi})-2\,k\,\widetilde{\nu})\,r-k\,r^{2}$ | 
+| 
+
+| 
+| 
+$\displaystyle=(T-t)^{2}\,(\partial_{q}\widetilde{h}_{2,\psi}+b\,\partial_{p}\widetilde{h}_{2,\psi})\,r-k\,r^{2}.$ | 
+| 
+
+Since the functions $V(t,q,p,s;T)$ is at most quadratic growth in variables $q$ and $p$ and we have already shown that $r(t,q,p,s;T)=o(T)$ as $T\to 0$ , we have
+
+| 
+$\displaystyle\lim_{T\to 0}\frac{V(t,q,p,s;T)}{T^{2}}=0.$ | 
+| 
+
+Taking an expectation and combining all the results yields
+
+| 
+$\displaystyle\biggl|\mathbb{E}[G_{T}]-G_{0}\biggr|$ | 
+$\displaystyle=\biggl|\mathbb{E}\biggl[\int_{0}^{T}(\partial_{t}+\mathcal{L}^{\overline{\nu}})\,\widetilde{H}_{\psi}(t,X_{t}^{\overline{\nu}},Q_{t}^{\overline{\nu}},P_{t}^{\overline{\nu}},S_{t};T)-\phi\,(Q_{t}^{\overline{\nu}})^{2}\,dt\biggr]\biggr|$ | 
+| 
+
+| 
+| 
+$\displaystyle\leq T^{3}\,C\,(1+e^{\widetilde{M}\,T})+V(T).$ | 
+| 
+
+where the function $V(T)$ can be chosen to satisfy
+
+| 
+$\displaystyle\biggl|\mathbb{E}\biggl[\int_{0}^{T}V(t,Q_{t}^{\overline{\nu}},P_{t}^{\overline{\nu}},S_{t};T)\,dt\biggr]\biggr|\leq V(T),$ | 
+| 
+
+and
+
+| 
+$\displaystyle\lim_{T\to 0}\frac{V(T)}{T^{3}}=0.$ | 
+| 
+
+Thus, recalling the definition of $G$ we have
+
+| 
+$\displaystyle\biggl|H_{\psi}^{\overline{\nu}}(0,x,q,p,s;T)-\widetilde{H}_{\psi}(0,x,q,p,s;T)\biggr|$ | 
+$\displaystyle\leq T^{3}\,C\,(1+e^{\widetilde{M}\,T})+V(T)$ | 
+| 
+
+| 
+$\displaystyle\frac{|H_{\psi}^{\overline{\nu}}(0,x,q,p,s;T)-\widetilde{H}_{\psi}(0,x,q,p,s;T)|}{T^{2}}$ | 
+$\displaystyle\leq T\,C\,(1+e^{\widetilde{M}\,T})+\frac{V(T)}{T^{2}}\,,$ | 
+| 
+
+and the desired limit follows. ∎
+
+References
+
+Ackerer
+et al. (2025)
+
+Ackerer, D., J. Hugonnier, and U. Jermann (2025).
+
+Perpetual futures pricing.
+
+Mathematical Finance.
+
+Almgren and
+Chriss (2001)
+
+Almgren, R. and N. Chriss (2001).
+
+Optimal execution of portfolio transactions.
+
+Journal of Risk 3, 5–40.
+
+Angeris
+et al. (2023)
+
+Angeris, G., T. Chitra, A. Evans, and M. Lorig (2023).
+
+A primer on perpetuals.
+
+SIAM Journal on Financial Mathematics 14(1),
+SC17–SC30.
+
+Bankman-Fried and
+White (2021)
+
+Bankman-Fried, S. and D. White (2021).
+
+Everlasting options.
+
+Bertsimas and
+Lo (1998)
+
+Bertsimas, D. and A. W. Lo (1998).
+
+Optimal control of execution costs.
+
+Journal of financial markets 1(1), 1–50.
+
+Cartea
+et al. (2020)
+
+Cartea, Á., R. Donnelly, and S. Jaimungal (2020).
+
+Hedging nontradable risks with transaction costs and price impact.
+
+Mathematical Finance 30(3), 833–868.
+
+Cartea and
+Jaimungal (2016)
+
+Cartea, Á. and S. Jaimungal (2016).
+
+Incorporating order-flow into optimal execution.
+
+Mathematics and Financial Economics 10(3), 339–364.
+
+Cartea
+et al. (2015)
+
+Cartea, Á., S. Jaimungal, and J. Penalva (2015).
+
+Algorithmic and high-frequency trading.
+
+Cambridge University Press.
+
+Cont
+et al. (2014)
+
+Cont, R., A. Kukanov, and S. Stoikov (2014).
+
+The price impact of order book events.
+
+Journal of financial econometrics 12(1), 47–88.
+
+Dai
+et al. (2025)
+
+Dai, M., L. Li, and C. Yang (2025).
+
+Arbitrage in perpetual contracts.
+
+Available at SSRN 5262988.
+
+Eisler
+et al. (2012)
+
+Eisler, Z., J.-P. Bouchaud, and J. Kockelkoren (2012).
+
+The price impact of order book events: market orders, limit orders
+and cancellations.
+
+Quantitative Finance 12(9), 1395–1419.
+
+Ekren and
+Muhle-Karbe (2019)
+
+Ekren, I. and J. Muhle-Karbe (2019).
+
+Portfolio choice with small temporary and transient price impact.
+
+Mathematical Finance 29(4), 1066–1115.
+
+Fouque
+et al. (2022)
+
+Fouque, J.-P., S. Jaimungal, and Y. F. Saporito (2022).
+
+Optimal trading with signals and stochastic price impact.
+
+SIAM Journal on Financial Mathematics 13(3),
+944–968.
+
+He
+et al. (2022)
+
+He, S., A. Manela, O. Ross, and V. von Wachter (2022).
+
+Fundamentals of perpetual futures.
+
+arXiv preprint arXiv:2212.06888.
+
+Horst
+et al. (2022)
+
+Horst, U., X. Xia, and C. Zhou (2022).
+
+Portfolio liquidation under factor uncertainty.
+
+The Annals of Applied Probability 32(1), 80–123.
+
+Karatzas and
+Shreve (1991)
+
+Karatzas, I. and S. Shreve (1991).
+
+Brownian motion and stochastic calculus, Volume 113.
+
+Springer Science & Business Media.
+
+Neuman and
+Voß (2022)
+
+Neuman, E. and M. Voß (2022).
+
+Optimal signal-adaptive trading with temporary and transient price
+impact.
+
+SIAM Journal on Financial Mathematics 13(2),
+551–575.
+
+Xu
+et al. (2018)
+
+Xu, K., M. D. Gould, and S. D. Howison (2018).
+
+Multi-level order-flow imbalance in a limit order book.
+
+Market Microstructure and Liquidity 4(03n04),
+1950011.
+
+Experimental support, please
+view the build logs
+for errors. Generated by
+
+L
+A
+T
+E
+
+xml
+
+.
+
+Instructions for reporting errors
+
+We are continuing to improve HTML versions of papers, and your feedback helps enhance accessibility and mobile
+support. To report errors in the HTML that will help us improve conversion and rendering, choose any of the
+methods listed below:
+
+Click the "Report Issue" (
+
+) button, located in the page header.
+
+Tip: You can select the relevant text first, to include it in your report.
+
+Our team has already identified the following issues. We appreciate your time reviewing and reporting rendering errors we
+may not have found yet. Your efforts will help us improve the HTML versions for all readers, because disability
+should not be a barrier to accessing research. Thank you for your continued support in championing open access for
+all.
+
+Have a free development cycle? Help support accessibility at arXiv! Our collaborators at LaTeXML maintain a list of packages that need conversion, and welcome developer contributions.
+
+We gratefully acknowledge support from
+our major funders,
+member institutions, ,
+and all contributors.
+
+About
+·
+Help
+·
+Contact
+·
+Subscribe
+·
+Copyright
+·
+Privacy
+·
+Accessibility
+·
+Operational Status (opens in new tab)
+
+Major funding support from
+

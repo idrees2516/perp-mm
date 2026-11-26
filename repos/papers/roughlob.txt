@@ -1,0 +1,3007 @@
+                                                     A Limit Order Book Model for High Frequency
+                                                                        Trading with Rough Volatility
+                                                                       Yun Chen-Shue∗, Yukun Li† and                    Jiongmin Yong‡
+
+                                                                                            December 24, 2024
+arXiv:2412.16850v1 [q-fin.PR] 22 Dec 2024
+
+
+
+
+                                                                                                    Abstract
+                                                       We introduce a model for limit order book of a certain security with two main features: First, both
+                                                   the limit orders and market orders for the given asset are allowed to appear and interact with each
+                                                   other. Second, the high frequency trading activities are allowed and described by the scaling limit of
+                                                   nearly-unstable multi-dimensional Hawkes processes with power law decay. The model has been derived
+                                                   as a stochastic partial differential equation (SPDE, for short), under certain intuitive identifications. Its
+                                                   diffusion coefficient is determined by a Volterra integral equation driven by a Hawkes process, whose
+                                                   Hurst exponent is less than 1/2 (so that the relevant process is negatively correlated). As a result, the
+                                                   volatility path of the SPDE is rougher than that driven by a (standard) Brownian motion. The well-
+                                                   posedness follows from a result in literature. Hence, a foundation is laid down for further studies in this
+                                                   direction.
+
+                                               Keywords. Limit order book, Hawkes process, rough volatility, Volterra integral equations, high fre-
+                                            quency trading.
+
+                                                AMS Mathematics subject classification. 60H15, 91G80, 60G55, 60G22
+
+
+
+                                            1      Introduction
+                                            A limit order book (LOB, for short), a list of prices and volumes for a traded asset, can be used as a
+                                            mechanism to facilitate trades in the financial market: traders can place limit orders in the order book
+                                            with pre-determined prices and volumes waiting for execution as well as submit market orders that can be
+                                            executed immediately against the existing limit orders by the best available prices. For each time t, the
+                                            LOB provides a snapshot of the market by presenting the volumes of outstanding limit orders at each price
+                                            level. The price level increments by the minimum price change is called the tick size. In the LOB example
+                                            below, the tick size is 1 cent. The green columns visualize the volumes of the bid orders (or, buy orders) and
+                                            are negative by convention. The red columns show the volumes of the ask orders (or, sell orders) and are
+                                            positive by convention also. The highest bid offer, $100.00 in the example, is called the bid price, while the
+                                            lowest ask offer ($100.01) is called the ask price. The mid-price of a LOB is often calculated as the average
+                                            of the bid and ask prices, which is $100.005 in the example below.
+                                                ∗ Department of Mathematics, University of Central Florida, Orlando, FL 32816, USA. Email: yun.su.chenshue@gmail.com.
+                                                † Department of Mathematics, University of Central Florida, Orlando, FL 32816, USA. Email:yukun.li@ucf.edu.     This
+                                            author was partially supported by NSF DMS-2110728.
+                                               ‡ Department of Mathematics, University of Central Florida, Orlando, FL 32816, USA. Email:jiongmin.yong@ucf.edu. This
+
+                                            author was partially supported by NSF DMS-2305475.
+
+
+                                                                                                        1
+                                   Figure 1: Illustrative LOB at 10:00 am
+
+
+    Since the LOB dynamics shows the supply and demand of the given asset in a fundamental way and
+forms the price dynamics of this asset, there has been an increasing interest in modeling the LOB dynamics.
+However, most modeling attempts are hard to be analytically or computationally tractable [58], [9], [22], [64].
+    Cont and Müller [14] proposed a model in which the dynamics of the centered order book density is
+described by a stochastic partial differential equation (SPDE, for short) with multiplicative Gaussian noise,
+which is used to described the high frequency trading (HFT, for short). We will refer to this model as the
+Cont-Müller model (C-M model, for short) in the rest of this paper. The centered order book density, u(t, x),
+is the volume per unit price (tick size) of the limit order at time t and the position x is the distance away
+from the mid-price, with x ∈ [−L, L] for some L > 0. It is easy to see that rational investors will not submit
+limit orders far away from the mid-price, and that all the previously-submitted orders were cancelled as
+soon as their price levels became too far away from the mid-price. This assumption is reflected by setting
+u(t, x) = 0 when x ∈/ (−L, L) (See [14]).
+
+   The C-M model that presents the centered volume density u(t, x) can be written as follows (see [14], with
+
+
+
+
+                                                      2
+small modifications):
+
+        du(t, x) = ηa ∆u(t, x) + βa ∇u(t, x) − αa u(t, x) + f a (x) dt + σa u(t, x)dW a (t),
+                                                                   
+                                                                                                        x ∈ (0, L),
+        du(t, x) = ηb ∆u(t, x) − βb ∇u(t, x) − αb u(t, x) − f b (x) dt + σb u(t, x)dW b (t),
+                                                                  
+                                                                                                       x ∈ (−L, 0),
+with
+                                u(t, x) ⩽ 0,     x < 0,       u(t, x) ⩾ 0,    x > 0,
+                                u(t, 0+) = u(t, 0−) = 0,          u(t, −L) = u(t, L) = 0,
+where ηa , ηb , βa , βb , σa , σb , αa , αb > 0 are some constants, f a , f b : [−L, L] → [0, ∞) are given functions, and
+(W a , W b ) is a two-dimensional Brownian motion (with possibly correlated components). In these equations,
+non-high frequency trading (non-HFT, for short) order submissions are modeled by f a (x) and f b (x), all
+kinds of non-HFT order cancellations/replacements by
+                                                                                                       
+                  ηa ∆u(t, x) + βa ∇u(t, x) − αa u(t, x) ,         ηb ∆u(t, x) − βb ∇u(t, x) − αb u(t, x) ,
+
+and HFT order dynamics by σa u(t, x)dW a (t) and σb u(t, x)dW b (t), on the ask and bid sides, respectively.
+We will provide detailed explanations of the relevant terms when introducing our model in Section 3.
+   The C-M model [14] has both the analytical and computational tractability for applications, and the price
+dynamics was naturally derived from the model. However, there are two main limitations in that model.
+    First, the C-M model did not reflect the effect to the centered order book density from market ask/bid
+orders. Indeed, the only terms regarding order submissions are f a (x) and f b (x), which only increase the
+volumes on the ask and bid sides, whereas the market order submissions affect the LOB in a different way
+since they decrease the LOB volumes. Thus, the market orders should be taken into account.
+    Second, the C-M model used multiplicative Gaussian noise terms to model the order dynamics from HFT
+at coarse-grained time scale of the average (non-HFT) market participants. This implies that each increment
+of the HFT is independent of the previous HFT incremental changes. However, many evidence shows that
+HFT markets are highly endogenous, meaning HFT orders tend to generate other HFT orders. Furthermore,
+many HFT orders are part of a larger order (or metaorder) that takes a relatively long time to fully execute,
+which causes a given HFT order to have a relatively long-term influence on other HFT orders. Thus, it is
+better to use self-exciting and long term dependency process to model HFT, rather than Brownian motions
+(as in the C-M model) [17].
+   In this paper, we propose a new model. First, we include the effect from market orders so that the
+limit orders and market orders interact with each other, which looks more realistic. Second, we have used
+the scaling limit of a nearly-unstable multivariate Hawkes process sequence (which is self-exciting among all
+components) with power-law tails to model the HFT dynamics at a coarse-grained time scale, reflecting the
+dependencies among HFT orders.
+   The remaining of this paper is arranged as follows. Section 2 provides a brief overview on the Hawkes
+process. Section 3 presents our new model with both the non-HFT and HFT components. Section 4 gives a
+derivation for the scaling limit of some processes relevant to the Hawkes processes, while Section 5 presents
+the SPDE of the market model and its well-posedness. In Section 6, we derive the price dynamics based on
+the order book dynamics. Some numerical result are collected in Section 7. Finally, a technical result will
+be put in the appendix.
+    For relevant results,the readers are referred to [58], [9], [64], [12], [13], [65], [14] for modeling LOB,
+to [3], [54], [42], [8], [67], [49], [65], [51], [60] for modeling HFT, to [30], [31], [10], [11], [5], [6], [29], [45], [37],
+[38], [41], [46] for Hawkes process related results, to [32], [24] for rough volatility.
+                                                              3
+2       An Overview of the Hawkes Process
+In this section, we briefly provide an overview of the m-dimensional Hawkes process (with m ⩾ 1). Most of
+the following definitions and propositions are from [46].
+
+
+2.1     One-dimensional Hawkes process
+Definition 2.1. (i) A discrete random variable X is said to have a Poisson distribution with a parameter
+λ∗ > 0 if it has a discrete probability distribution:
+                                                                       ∗
+                                        ∗              (λ∗ )k e−λ
+                                f (k; λ ) = P(X = k) =            ,           ∀k = 0, 1, 2, ...
+                                                            k!
+We denote it as X ∼ Poi(λ∗ ).
+
+    (ii) A counting process is a stochastic process (N (t) : t ⩾ 0) taking values in the set {0, 1, 2, ...} that
+satisfies N (0) = 0, almost surely finite, and is a right-continuous non-decreasing step function with increments
+of size +1. Further, denote by F = {Ft }t⩾0 a right-continuous filtration, that is, an increasing sequence of
+                           T
+σ-field, such that Ft = ε>0 Ft+ε . The filtration F represents the history of the counting process N (·),
+namely, it is generated by N (·).
+
+    (iii) A counting process N (·) is called a (an inhomogeneous) Poisson process with intensity function (or
+rate function) λ(t) > 0 if it has independent increments and for any interval I = (a, b], N (I) ≡ {N (t) t ∈
+                                                     Rb
+(a, b]} has a Poisson distribution with parameter a λ(s)ds, i.e.,
+                                                                 Z b         k R b
+                      Z b                                             λ(s)ds e−( a λ(s)ds)
+                                                                   a
+                                                          
+        N (I) ∼ Poi          λ(s)ds ,       or P N (I) = k =                                      ,   ∀k = 0, 1, 2, ...
+                        a                                                     k!
+
+If the intensity function is a constant λ > 0, then N (·) is called a homogeneous Poisson process.
+
+    (iv) Let N (·) be a counting process whose histories are described by F = {Ft }t⩾0 . If a (non-negative)
+function λ(t) exists such that
+                                                                  
+                                          E N (t + h) − N (t) | Ft
+(2.1)                          λ(t) = lim                            ,  t ⩾ 0,
+                                      h↓0            h
+
+is well-defined. It is called the conditional intensity function of N (·). Consequently,
+
+(2.2)                                              E[dN (t)] = E[λ(t)]dt.
+
+Definition 2.2. A counting process (N (t) : t ⩾ 0) is called a Hawkes process if the following conditions
+hold:
+
+    (a) The conditional increment against its history F = {Ft }t⩾0 satisfies
+                                                            
+                                                             1 − λ(t)h + o(h),             k = 0,
+                                                            
+                                                            
+                                                        
+                        P N (t + h) − N (t) = k | Ft =        λ(t)h + o(h),                 k = 1,
+                                                            
+                                                            
+                                                            
+                                                              o(h),                         k > 1,
+
+for some conditional intensity function λ(·), which is non-negative valued.
+
+
+                                                             4
+    (b) The conditional intensity function λ(·) is of the form
+                                                Z t
+(2.3)                            λ(t) = µ(t) +      ϕ(t − s)dN (s),                      t ⩾ 0,
+                                                      0
+
+where µ(t), called the background intensity, or the intensity function of an underlying Poisson process, is a
+deterministic positive bounded function of t that has a finite limit µ(∞) > 0 as t → ∞, and ϕ : (0, ∞) →
+[0, ∞), called the excitation function, is assumed to be a deterministic positive bounded function. Because
+of the above, λ(·) is positively valued.
+
+   The exogenous events arrival is described by an inhomogeneous Poisson process with the rate function
+µ(t) > 0, and the direct offspring of any event arrival is described by an inhomogeneous Poisson process with
+the rate function being the integral of function ϕ(·) with respect to the Hawkes process N (·) itself, showing
+the feature of self-exciting. Intuitively, ϕ(·) measures the effect of previous arriving events on the latter ones.
+Thus, it is natural to assume that such a function to be non-negative (and non-increasing because of the
+fading memory). However, in the sequel, we do not need such a monotonicity assumption.
+    Note that if ϕ(·) = 0, the Hawkes process N (·) becomes an inhomogeneous Poisson process. Thus the
+former can be regarded an extension of the latter mathematically. According to [31], [68], and [41], the
+above-defined Hawkes process exists as long as the following stability condition is satisfied:
+                                                   Z ∞
+(2.4)                                    ∥ϕ(·)∥1 ≡      ϕ(t)dt < 1.
+                                                                 0
+
+   By definition, any given Hawkes process N (·) is càdlàg and non-decreasing. Moreover its intensity
+
+(2.5)                                            λ(t) > 0,               t ⩾ 0.
+
+These facts will be used later. Next, we let
+                                                            Z t
+(2.6)                                    M (t) = N (t) −              λ(s)ds,         t ⩾ 0.
+                                                              0
+
+Then it is a martingale and the following holds
+                                                            Z t
+(2.7)                                    ⟨ M, M ⟩(t) =               λ(s)ds,         t ⩾ 0.
+                                                             0
+
+Namely, t 7→ M (t)2 − ⟨ M, M ⟩(t) is a martingale (by Doob-Meyer decomposition theorem). In fact, note
+that the jump locations and sizes of M (·) and N (·) are the same:
+
+                                               ∆M (t) = ∆N (t) = 0, 1.
+
+Thus,
+                                            ∆M (t)2 = ∆N (t)2 = ∆N (t).
+Hence, by [59], p.78, Theorem 31, one has
+                         Z t                        X
+              M (t)2 =            2M (s−)dM (s) +         [M (s)2 − M (s−)2 − 2M (s−)∆M (s)]
+                             0+                     0<s⩽t
+                       Z t                       X                        Z t                         X
+                   =         2M (s−)dM (s) +            ∆M (s)2 =                   2M (s−)dM (s) +           ∆N (s)
+                        0+                      0<s⩽t                          0+                     0<s⩽t
+                       Z t
+                   =         2M (s−)dM (s) + N (t),              t ⩾ 0.
+                        0+
+                                                                  5
+Consequently,
+                                                           Z t
+                                        2
+(2.8)                          E[M (t) ] = E[N (t)] =            E[λ(s)]ds,         t ⩾ 0.
+                                                            0
+                     Rt
+That implies M (t)2 − 0 λ(s)ds is a martingale, proving (2.7). Then it is useful that
+                                    Z t            2
+                                                       Z t
+(2.9)                            E      ψ(s)dM (s) =       |ψ(s)|2 λ(s)ds,
+                                           0                     0
+
+provided both sides make sense.
+    By the definition of M (·), (2.3) can be written as
+                                      Z t                  Z t
+(2.10)                 λ(t) = µ(t) +      ϕ(t − s)λ(s)ds +     ϕ(t − s)dM (s),               t ⩾ 0,
+                                       0                          0
+
+Consequently, we have (noting µ(·) and ϕ(·) are deterministic)
+                             Z t                             Z t
+                                                                          
+(2.11)      E λ(t) = µ(t) +      ϕ(t − s)E λ(s) ds = µ(t) +      ϕ(s)E λ(t − s) ds,                   t ⩾ 0.
+                                 0                                     0
+
+This is a Volterra integral equation which is always globally solvable, under the boundedness of ϕ(·). More-
+over, the solution is positive since both µ(t) and ϕ(t) are positive. This also follows from (2.5). By Gronwall
+inequality, one has
+
+                                   0 ⩽ E λ(t) ⩽ ∥µ(·)∥∞ e∥ϕ(·)∥∞ t ,
+                                             
+(2.12)                                                                  t ⩾ 0.
+                                                                                      
+Thus, E λ(t) is bounded in any finite interval, at least. Now, the limit lim E λ(t) might exist or not. In
+                                                                            t→∞
+the former case, we denote
+                                                               
+(2.13)                                     lim E λ(t) = E λ(∞) > 0.
+                                               t→∞
+
+This is necessary for λ(t) to be asymptotically stationary. When (2.13) holds, we say that the Hawkes process
+N (·) is stable. Otherwise, we say that the Hawkes process N (·) (it might not exist, and even it exists) is
+unstable. In the case that (2.13) holds, by the dominated convergence theorem, we have (from (2.11))
+                                                                     
+                                     E λ(∞) = µ(∞) + ∥ϕ(·)∥1 E λ(∞) .
+
+Since µ(∞) > 0, from the above, we see that (2.4) must be true, and
+                                                             µ(∞)
+(2.14)                                          E λ(∞) =                .
+                                                            1 − ∥ϕ(·)∥1
+Thus, if (2.4) is not satisfied, the Hawkes process, even if it exists, is unstable. In the above, we a priori
+assume the existence of the limit in (2.13) to obtain (2.4) and (2.14). We now present a result, which is
+another way around.
+
+Proposition 2.1. Let N (·) be a one-dimensional Hawkes process whose conditional intensity process has
+the form (2.3) with µ(·) and ϕ(·) given as in Definition 2.2. Let the stability condition (2.4) hold. Then,
+                                                                     ∥µ(·)∥∞
+(2.15)                               E λ(·) ∞ ≡ sup E λ(t) ⩽                       ,
+                                                     t⩾0               1 − ∥ϕ(·)∥1
+
+which is an improvement of (2.12). Moreover, (2.13) and (2.14) also hold. Consequently,
+                                                       ∥µ(·)∥∞
+(2.16)                                 E[N (t)] ⩽                t,        t ⩾ 0.
+                                                     1 − ∥ϕ(·)∥1
+                                                           6
+Further, without assuming the stability condition (2.4), for any T > 0 with ∥ϕ(·)1[0,T ] ∥1 < 1, it holds
+                                                                      Z ∞
+                                                                          ϕ(s)ds 
+                                               µ(∞)          
+                                                                       T
+(2.17)                      lim E λ(t) ⩾                        1+                      .
+                           t→∞             1 − ∥ϕ(·)1[0,T ] ∥1     1 − ∥ϕ(·)1[0,T ] ∥1
+                                                                                      
+Consequently, in the case that the stability condition (2.4) fails, although E λ(·) is still well-defined as the
+solution of Volterra integral equation (2.11) over [0, ∞), it holds
+                                                            
+                                               lim E λ(t) = ∞.
+                                                                t→∞
+                                
+    Proof. Denote λ̄(t) = E λ(t) . Then (2.11) can be written as
+                                       Z t
+(2.18)                  λ̄(t) = µ(t) +     ϕ(t − s)λ̄(s)ds = µ(t) + [ϕ ∗ λ̄](t),             t ⩾ 0.
+                                                   0
+
+By the boundedness of µ(·) and the Young’s inequality, one has
+
+                                                ∥λ̄(·)∥∞ ⩽ ∥µ(·)∥∞ + ∥ϕ(·)∥1 ∥λ̄(·)∥∞ .
+
+Thus, by the stability condition (2.4), we have (2.15). Let us further refine it. Note that
+                                                                        m
+                                                                        X  ∗k
+                                                                           ϕ ∗ µ (t) + ϕ∗(m+1) ∗ λ̄ (t),
+                                                                                             
+(2.19)      λ̄(t) = µ + ϕ ∗ λ̄ (t) = µ + ϕ ∗ (µ + ϕ ∗ λ̄) (t) = · · · =
+                                                                                   k=0
+
+where (note ϕ(·) is non-negative)
+
+                   ϕ∗0 (t) = 1,   ϕ∗1 (t) = ϕ(t),     t ⩾ 0,
+                                                 Z t
+                   ϕ∗k (t) = [ϕ∗(k−1) ∗ ϕ](t) =      ϕ∗(k−1) (t − s)ϕ(s)ds ⩾ 0,           t ⩾ 0,   k ⩾ 2.
+                                                                0
+
+In what follows, we will always naturally extend 0 on (−∞, 0) for functions defined on [0, ∞). Thus,
+ϕ∗k (t) = 0, for t < 0 and k ⩾ 1. Note that
+                           Z t                        Z thZ r               i
+                                     ∗k
+                     0⩽      ϕ (r)dr =               ϕ∗(k−1) (r − s)ϕ(s)ds dr
+                         Z0 t Z t            0    0
+                                                                Z t  Z t−s              
+                                    ∗(k−1)
+                       =          ϕ        (r − s)ϕ(s)drds =                ϕ∗(k−1) (r)dr ϕ(s)ds
+(2.20)                   Z0 t sZ t               
+                                                                 0     0
+
+                                      ∗(k−1)
+                       ⩽            ϕ        (r)dr ϕ(s)ds ⩽ · · ·
+                           0      0
+                          tZ           k−1  Z t         Z t            k
+                       ⩽        ϕ(s)ds              ϕ(t)dt =         ϕ(t)dt ,
+                                 0                          0                  0
+
+and
+                                          Z ∞                    Z ∞hZ t       i
+                      ∗k                         ∗k
+                    ∥ϕ (·)∥1 =       ϕ (t)dt =            ϕ∗(k−1) (t − s)ϕ(s)ds dt
+                      Z ∞Z ∞ 0                     0    0
+                                                          Z ∞               Z ∞
+                                 ∗(k−1)
+(2.21)              =          ϕ        (t − s)ϕ(s)dtds =     ϕ∗(k−1) (t)dt     ϕ(s)ds = · · ·
+                       0   s                               0                 0
+                       ∞
+                        Z           k−1  ∞
+                                           Z            ∞ Z          k
+                    =       ϕ(s)ds              ϕ(t)dt =       ϕ(t)dt = ∥ϕ(·)∥k1 .
+                           0                            0                  0
+
+Thus, by Young’s inequality again, we have
+
+(2.22)                           ∥[ϕ∗k ∗ µ](·)∥∞ ⩽ ∥ϕ∗k (·)∥1 ∥µ(·)∥∞ = ∥ϕ(·)∥k1 ∥µ(·)∥∞ ,
+                                                                      7
+and (noting (2.15))
+
+                                                                                                          ∥µ(·)∥∞
+(2.23)               ∥[ϕ∗(m+1) ∗ λ̄](·)∥∞ ⩽ ∥ϕ∗(m+1) (·)∥1 ∥λ̄(·)∥∞ ⩽ ∥ϕ(·)∥m+1
+                                                                            1                                       .
+                                                                                                        1 − ∥ϕ(·)∥1
+
+Hence, as m → ∞, the series in (2.19) is convergent, and the last term goes to zero. Consequently,
+                                                           ∞
+                                                           X  ∗k  
+(2.24)                                           λ̄(t) =      ϕ ∗ µ (t),                  t ⩾ 0.
+                                                           k=0
+
+Next, let t → ∞, noting µ(t) → µ(∞), by the dominated convergence and monotone convergence theorems,
+we have
+                  ∞       Z t                          ∞                   ∞
+                  X                                    X                   X               µ(∞)
+    lim E[λ(t)] =     lim     µ(t − s)ϕ∗k (s)ds = µ(∞)   ∥ϕ∗k (·)∥1 = µ(∞)   ∥ϕ(·)∥k1 =             .
+   t→∞               t→∞ 0                                                              1 − ∥ϕ(·)∥1
+                    k=0                                                      k=0                         k=0
+
+This proves our conclusion for the case that the stability condition (2.4) is assumed. Relation (2.16) is clear.
+
+   Now, without assuming (2.4), for T > 0 with ∥ϕ(·)1[0,T ] ∥1 < 1, we set
+
+                                                  ϕT (t) = ϕ(t)1[0,T ] (t),              t ⩾ 0,
+
+and define                                       Z t                               ∞
+                                                                                   X
+                          λ̄T (t) = µ(t) +             ϕT (t − s)λ̄(s)ds =               [ϕ∗k
+                                                                                           T ∗ µ](t),        t ⩾ 1.
+                                                  0                                k=0
+
+Note that since µ(·) > 0, we have
+                                   Z t                            Z t
+                                         ϕT (s)µ(t − s)ds ⩽              ϕ(s)µ(t − s)ds,            t ⩾ 0.
+                                    0                               0
+
+Hence, by induction and (2.24), one sees that
+
+                                                      λ̄T (t) ⩽ λ̄(t),         ∀T, t ⩾ 0.
+
+Applying the above proved conclusion with ϕ(·) replaced by ϕ(·)1[0,T ] (·), we have
+
+                                                                            µ(∞)
+                                                       lim λ̄T (t) =                   .
+                                                      t→∞                1 − ∥ϕT (·)∥1
+
+On the other hand,
+                                   Z t                              Z t
+                                                                                                       
+               λ̄(t) − λ̄T (t) =          ϕ(s) − ϕT (s) λ̄(t − s)ds +     ϕT (s) λ̄(t − s) − λ̄T (t − s) ds,
+                                    0                                               0
+
+This implies
+                                           Z t                                     Z t                                  Z ∞
+                             t→∞   lim          ϕ(s)λ̄(t − s)ds             lim         ϕ(s)λ̄T (t − s)ds       µ(∞)         ϕ(s)ds
+                                           T                                t→∞    T                                   T
+         lim λ̄(t) − λ̄T (t) =                                       ⩾                                       =                         .
+         t→∞                                1 − ∥ϕT ∥1                               1 − ∥ϕT ∥1                   (1 − ∥ϕT ∥1 )2
+
+Hence,                                                                                  Z ∞
+                                                                             ϕ(s)ds 
+                                                         µ(∞)       
+                                                                          T
+                                          lim λ̄(t) ⩾                 1+              .
+                                         t→∞          1 − ∥ϕT (·)∥1      1 − ∥ϕT ∥1
+Therefore, (2.17) follows.
+                                                                         8
+   From (2.17), we see that if the condition
+
+(2.25)                                                          ∥ϕ(·)∥1 = 1
+
+holds, and ϕ(·) is strictly positive, then for any T > 0, ∥ϕ(·)1[0,T ] ∥1 < 1. Thus, (2.17) holds for any T > 0,
+which means E[λ(t)] is (still) well-defined for each t > 0, but it blows up when t → ∞. We will thus call
+(2.25) the critical unstable condition from now on. Further, we have the following result.
+
+Proposition 2.2. Let the stability condition (2.4) hold. Then
+                                            ∞
+                                            X                      ∞
+                                                                   X
+(2.26)                             λ(t) =        [ϕ∗k ∗ µ](t) +          [ϕ∗k ∗ dM ](t),        t ⩾ 0.
+                                            k=0                    k=1
+
+Moreover, for any ψ(·) ∈ L2 (0, ∞),
+                                                                               1
+                                                                        ∥µ(·)∥∞
+                                                                              2
+                                                                                ∥ψ(·)∥2
+(2.27)                                       E|[ψ ∗ dM ](t)| ⩽                          1   ,
+                                                                         (1 − ∥ϕ(·)∥1 ) 2
+                    Z ∞                12
+where ∥ψ(·)∥2 =              |ψ(s)|2 ds . In particular,
+                      0
+                                                         ∥µ(·)∥      12
+                                                                 ∞
+(2.28)                       E|[ϕ∗k ∗ dM ](t)| ⩽                          ∥ϕ(·)∥2 ∥ϕ(·)∥k−1
+                                                                                        1   ,       k ⩾ 1.
+                                                         1 − ∥ϕ(·)∥1
+   Proof. By induction, we have from (2.10) that
+                             Z t                          Z t
+            λ(t) = µ(t) +     ϕ(t − s)λ(s)ds +  ϕ(t − s)dM (s)
+                         Z t0             Z s 0           Z s               Z t
+                                                                      
+(2.29)           = µ(t)+ ϕ(t − s) µ(s)+ ϕ(s − r)λ(r)dr + ϕ(s − r)dM (r) dr + ϕ(t − s)dM (s) = · · ·
+                             0                      0                         0                          0
+                    m
+                    X                      m+1
+                                           X
+                =         [ϕ∗k ∗ µ](t) +         [ϕ∗k ∗ dM ](t) + [ϕ∗(m+1) ∗ λ](t).
+                    k=0                    k=1
+
+By (2.22), the first series is convergent. Similar to (2.23), the last term goes to zero almost surely. By (2.15)
+and Young’s inequality, we have
+                                 Z t                    Z t                2  21
+         E|[ψ ∗ dM ](t)| = E           ψ(t − s)dM (s) = E    ψ(t − s)dM (s)
+                                   0                                 0
+                              Z t                    21            1          1
+                                                                                     ∥µ(·)∥      12
+                                                                                            ∞
+                            = E    |ψ(t − s)|2 λ(s)ds     ⩽ ∥E[λ(·)]∥∞
+                                                                     2
+                                                                       ∥ψ(·)2 ∥12 ⩽                   ∥ψ(·)∥2 .
+                                0                                                    1 − ∥ϕ(·)∥1
+This proves (2.27). In particular,
+                                    ∥µ(·)∥      12               ∥µ(·)∥      21
+                                            ∞                             ∞
+           E|[ϕ∗k ∗ dM ](t)| ⩽                       ∥ϕ∗k (·)∥2 ⩽                   ∥ϕ(·)∥2 ∥ϕ(·)∥k−1
+                                                                                                  1   ,      k ⩾ 1.
+                                    1 − ∥ϕ(·)∥1                    1 − ∥ϕ(·)∥1
+Hence, the second series on the right-hand side of (2.29) is convergent as well. Therefore, (2.26) and (2.28)
+are proved.
+
+
+2.2      Multi-dimensional Hawkes process
+An extension of the one-dimensional Hawkes process is a multi-dimensional space valued Hawkes process.
+In [46], the term multi-dimensional Hawkes process was reserved only for the multi-dimensional space val-
+ued process where the components are decoupled, and hence the components are not mutually exciting.
+                                                                    9
+Meanwhile, in [2], [4], [8], [49], [17], it was assumed that the components are coupled so that they are
+mutually exciting. In our paper, by multi-dimensional Hawkes process, we mean the process is not only
+multidimensional but also mutually exciting. More precisely, we have the following definition.
+                                                                                  
+Definition 2.3. A vector-valued counting process N(·) ≡ N1 (·), ..., Nm (·) is called a multi-dimensional
+Hawkes process, if for each i = 1, ..., m, Ni (t) has a conditional intensity of the form
+                                                      m Z t
+                                                      X
+                                    λi (t) = µi (t) +       ϕij (t − s)dNj (s),
+                                                      j=1       0
+
+
+for some positive function µi (t) with lim µi (t) = µi (∞) > 0, ϕij : (0, ∞) → [0, ∞), and ϕij (·) ∈ L1 (0, ∞) ∩
+                                      t→∞
+L∞ (0, ∞).
+
+    We can also write conditional intensity of the multi-dimensional Hawkes process in vector form as
+                                                Z t
+(2.30)                          λ(t) = µ(t) +       Φ(t − s)dN(s),    t ⩾ 0.
+                                                 0
+
+Note that µ(·) is an m-dimensional vector-valued (deterministic, with each component being positive) func-
+tion, λ(·) is an m-dimensional (stochastic) processes with each component being positive, and Φ(·) is an
+m × m square matrix-valued (deterministic) function with non-negative entries ϕij (·). In what follows, we
+are not going to study the most general case, instead, we will only consider the following special case of
+m = 4 and:
+
+(2.31)                         Φ(·) = φ(·)Φ0 ,            φ(·) ⩾ 0,       ∥φ(·)∥1 < ∞.
+
+where Φ0 (and Φ⊤                                                                        ⊤
+                0 ) has four distinct eigenvalues λ1 > λ2 > λ3 > λ4 > 0. Thus, Φ0 (and Φ0 ) is diagonaliz-
+able. Consequently, if we let vi be an eigenvector of Φ⊤
+                                                       0 corresponding λi and let
+
+(2.32)                                    P = (v1 v2 v3 v4 ) ∈ R4×4 ,
+
+then P is invertible, and
+                                                                     
+                                                     λ1 0      0    0
+                                                   0 λ        0    0
+                                                           2
+(2.33)                             P−1 Φ⊤ P =  D ≡                    .
+                                                                     
+                                        0          
+                                                   0     0 λ3 0 
+                                                     0    0    0 λ4
+                                        
+In this case, the spectrum radius ρ Φ(t) of the matrix function Φ(t) for each t ⩾ 0 is given by
+                                              
+                                       ρ Φ(t) = λ1 φ(t),     t ⩾ 0.
+
+Like the one-dimensional case, if we define
+                                                          Z t
+(2.34)                              M(t) = N(t) −               λ(s)ds,     t ⩾ 0,
+                                                           0
+
+it is a martingale, and we assume that (see [17], p.253, and [16], p.44)
+                                                Z t
+(2.35)                           ⟨ M, M ⟩(t) =       diag λ(s)ds,     t ⩾ 0,
+                                                      0
+
+so that M(t)M(t)⊤ −⟨ M, M ⟩(t) is a (square symmetric matrix valued) martingale, following the Doob-Meyer
+decomposition theorem. Thus,
+                                              Z t                h         i
+(2.36)                    E ⟨ M, M ⟩(t) = E       diag λ(s)ds = E diag N(t) .
+                                                  0
+                                                            10
+In particular,
+                                                                  Z t
+(2.37)                                  ⟨ Mi , Mi ⟩(t) =                λi (s)ds,            t ⩾ 0,          1 ⩽ i ⩽ 4.
+                                                                   0
+
+and
+                                                           Z t
+(2.38)                              i
+                         E ⟨ M , M ⟩(t) =     i
+                                                                 Eλi (s)ds = ENi (t),                     t ⩾ 0,       1 ⩽ i ⩽ 4.
+                                                            0
+
+Also,
+                                        Z t                        2
+                                                                            Z t
+(2.39)                         E              ψ(s)⊤ dM(s)              =E         |ψ(s)|2 1⊤ λ(s)ds,                    t ⩾ 0,
+                                         0                                   0
+
+provided both sides make sense. Now, (2.30) can also be written as
+                                  Z t                  Z t
+(2.40)              λ(t) = µ(t) +     Φ(t − s)λ(s)ds +     Φ(t − s)dM(s),                                                    t ⩾ 0.
+                                                      0                                 0
+
+Note that (2.35) implies that the components of M(·) are mutually independent. However, as long as Φ(·)
+is not a diagonal matrix, the components of the intensity λ(·) are coupled, not independent, which implies
+that the process is self-exciting among all the components. Similar to one-dimensional case, we have the
+following result. The proof is parallel to that in the last subsection.
+
+Proposition 2.3. For the above Hawkes process N(·), the following are true:
+   (i) If for i = 1, 2, 3, 4, the following condition holds
+
+(2.41)                                                                 λi ∥φ(·)∥1 < 1,
+
+then
+                                         ∞
+                                         X                                   ∞
+                                                                             X
+(2.42)                 vi⊤ λ(t) =                 λki [φ∗k ∗ vi⊤ µ](t) +            λki [φ∗k ∗ d(vi⊤ M)](t),                     t ⩾ 0,
+                                         k=0                                 k=1
+
+and
+                              ∞
+                              X              Z t                             ∞
+                                                                             X              Z t
+(2.43)           vi⊤ N(t) =         λki            [φ∗k ∗ vi⊤ µ](r)dr +             λki           [φ∗k ∗ d(vi⊤ M)](r)dr,                  t ⩾ 0,
+                              k=0             0                              k=0             0
+
+with the involved series absolutely convergent. Moreover,
+
+                                                                                   ∥vi⊤ µ(·)∥∞
+(2.44)                                                    ∥E[vi⊤ λ(·)]∥∞ ⩽                       ,
+                                                                                  1 − λi ∥φ(·)∥1
+and
+                                                                          ∥vi⊤ µ(·)∥∞ t
+(2.45)                                             |E[vi⊤ N(t)]| ⩽                      ,                  t ⩾ 0.
+                                                                         1 − λi ∥φ(·)∥1
+
+Further, for any ψ(·) ∈ L2 (0, ∞),
+                                                                             ∥v ⊤ µ(·)∥                   12
+                                                                                                   ∞
+(2.46)                                   E [ψ ∗ d(vi⊤ M)](t) ⩽                      i
+                                                                                                                 ∥ψ(·)∥2 ,
+                                                                                 1 − λi ∥φ(·)∥1
+and
+                                                                         ∥v ⊤ µ(·)∥               21
+                                                                                            ∞
+(2.47)                        E [φ∗k ∗ d(vi⊤ M)](t) ⩽                         i
+                                                                                                         ∥φ(·)∥2 ∥φ(·)∥k−1
+                                                                                                                       1   .
+                                                                          1 − λi ∥φ(·)∥1
+                                                                             11
+In particular, if (2.41) holds for i = 1, then
+                                    ∞
+                                    X                             ∞
+                                                                  X
+(2.48)                   λ(t) =              Φk0 [φ∗k ∗ µ](t) +         Φk0 [φ∗k ∗ dM](t),            t ⩾ 0,
+                                    k=0                           k=1
+
+and
+                            ∞
+                            X           Z t                       ∞
+                                                                  X           Z t
+(2.49)             N(t) =         Φk0         [φ∗k ∗ µ](r)dr +          Φk0         [φ∗k ∗ dM](r)dr,           t ⩾ 0,
+                            k=0          0                        k=0          0
+
+
+Consequently,
+
+                                                                     C∥µ(·)∥∞
+(2.50)                                           ∥E[λ(·)]∥∞ ⩽                     ,
+                                                                   1 − λ1 ∥φ(·)∥1
+
+and
+                                                            C∥µ(·)∥∞ t
+(2.51)                                       |E[N(t)]| ⩽                  ,             t ⩾ 0,
+                                                           1 − λ1 ∥φ(·)∥1
+
+for some absolute constant C > 0. Hereafter, such a constant C could be different from line to line.
+
+    (ii) Let the following critical unstable condition holds
+                          
+(2.52)             ∥ρ Φ(·) ∥1 ≡ λ1 ∥φ(·)∥1 = 1.                         (Thus, λi ∥φ(·)∥1 < 1, i = 2, 3, 4.)
+
+Then
+                                                             vi⊤ µ(∞)
+(2.53)                                  lim vi⊤ λ(t) =                    ,            i = 2, 3, 4,
+                                    t→∞                    1 − λi ∥φ(·)∥1
+
+and for any T > 0 with λ1 ∥φ(·)1[0,T ] ∥1 < 1, it holds
+                                                                                             Z ∞
+                                                                               ϕ(s)ds  λ1
+                               ⊤              v1⊤ µ(∞)          
+                                                                            T
+(2.54)                  lim E[v1 λ(t)] ⩾                          1+                        .
+                       t→∞               1 − λ1 ∥φ(·)1[0,T ] ∥1      1 − λ1 ∥φ(·)1[0,T ] ∥1
+
+Remark 2.1. In our definition of the multi-dimensional Hawkes process, the background intensity µ(t)
+is allowed to be a vector-valued function that converges to a constant vector with positive components as
+t → ∞. This is slightly more general than that of [46], where the background intensity was assumed a
+constant vector with positive components.
+
+
+3      The Model
+We now propose a model that describes the LOB dynamics of orders from both HFT and non-HFT investors.
+For the non-HFTs, we use the centered order book density model similar to that in [14]. To model the
+dynamics of HFT orders, we use the multi-dimensional Hawkes process.
+
+    Let the volume of orders awaiting execution at time t and price p be U (t, p). By convention, U (t, p) ⩾ 0
+for ask orders, and U (t, p) ⩽ 0 for bid orders. We define the ask price (the lowest ask offer) sa (t) and bid
+price (the highest bid offer) sb (t) as follows:
+
+                    sa (t) := inf p > 0, U (t, p) > 0 ,                 sb (t) := sup p > 0, U (t, p) < 0 .
+                                                                                    
+
+
+
+                                                                  12
+We assume that all the investors are rational. Thus, they will not offer a lower price to sell than any ask
+price, or a higher price to buy than any bid price. Therefore,
+
+                              sb (t) < sa (t),         U (t, p) sb (t) < p < sa (t) = ∅.
+                                                   
+
+
+With the above sa (t) and sb (t), we define the mid-price to be
+
+                                                          sa (t) + sb (t)
+                                                 S(t) =                   .
+                                                                 2
+We can see that
+                                       p < S(t) < sa (t)         ⇒   U (t, p) ⩽ 0,
+                                       p > S(t) > sb (t)       ⇒     U (t, p) ⩾ 0.
+Let the tick size of the market be δ > 0, and let v(t, p) ≈ U (t, p)/δ be the volume density. We define
+                                         
+                                          v(t, S(t) + x),      for x ∈ [−L, L]
+                               u(t, x) =
+                                          0,                      otherwise.
+
+where L > 0, and x represents a distance (either positive or negative) from the mid-price. When x < 0,
+S(t) + x < S(t), and hence u(t, x) = v(t, S(t) + x) ⩽ 0. Similarly, when x > 0, u(t, x) ⩾ 0. We call u(t, x)
+the centered order book density at (t, x).
+
+
+3.1    Non-HFT orders
+In this subsection, we are modeling non-HFT orders. We observe the following different LOB events with
+each corresponding term appeared on the right-hand side of the equation:
+
+   1. Outright cancellation of orders without replacement:
+
+   (i) x > 0, −ζa u(t, x), with ζa > 0:
+
+    This term models the decrease of u(t, x) from the outright proportional cancellation of limit ask orders
+at the price level S(t) + x.
+
+   (ii) x < 0, −ζb u(t, x) = ζb |u(t, x)|, with ζb > 0:
+
+   This term models the decrease of the absolute value of u(t, x) from the outright cancellation of limit bid
+orders at the price level S(t) + x.
+    The C-M Model [14] contained these two terms as well with similar explanations. For notational sim-
+plicity, in what follows, we will assume ζa = ζb = ζ.
+
+   2. Symmetric changes:
+   (i) x > 0: ηa uxx (t, x) with ηa > 0:
+    This term models the symmetric changes of limit ask orders at a distance x from the mid-price. For
+example, in the illustrative LOB (1), the volume at the price level $100.03 is lower than all the neighboring
+price levels, $100.02, $100.04, and $100.05, which acts roughly like a local minimum and makes uxx (t, x) > 0,
+assuming everything is smooth. Some of the limit ask orders at the neighboring price levels will be cancelled
+and added to the price level $100.03. So at the price level $100.03, u(t, x) goes up with a possible change
+ηa uxx (t, x) > 0. On the other hand, the volume at the price level $100.02 is higher than the neighboring
+price levels, $100.01, $100.03, $100.04 and $100.05, which acts roughly like a local maximum and it makes
+uxx (t, x) < 0, assuming again everything is smooth. Some of the limit ask orders at the price level $100.02
+                                                            13
+will be cancelled and added to the neighboring price levels. So at the price level $100.02, u(t, x) goes down
+with a possible change ηa uxx (t, x) < 0.
+   (ii) x < 0: ηb uxx (t, x) with ηb > 0:
+    This term models the symmetric changes of limit bid orders at a distance |x| from the mid-price. It is
+similar to the ask case but applied in the opposite way since u(t, x) < 0 by convention. For example, in
+the illustrative LOB (1), the volume at the price level $99.97 is lower than all the neighboring price levels,
+$99.96, $99.98, and $99.99. Since u(t, x) < 0, it acts roughly like a local maximum and leads to uxx (t, x) < 0,
+assuming everything is smooth. Some of the limit bid orders at the neighboring price levels will be cancelled
+and added to the price level $99.97. So u(t, x) at the price level $99.97 should go down with a possible
+change ηb uxx (t, x) < 0, which makes u(t, x) smaller or the absolute value |u(t, x)| larger. On the other hand,
+the volume at the price level $99.99 is higher than the neighboring price levels, $99.96, $99.97, $99.98 and
+$100. Since u(t, x) < 0, it acts roughly like a local minimum and leads to uxx (t, x) > 0, assuming again
+everything is smooth. Some of the limit bid orders at the price level $99.99 will be cancelled and added
+to the neighboring price levels. So u(t, x) at the price level $99.99 should go up with a possible change
+ηb uxx (t, x) > 0, which makes u(t, x) larger or the absolute value |u(t, x)| smaller.
+    The C-M Model [14] also contained these two terms. We slightly modify the notation: for example,
+instead of ∆u(t, x), we use uxx (t, x) to clarify that x is one-dimensional. Again, we will assume ηa = ηb = η
+for simplicity.
+   3. Cancellation of orders with asymmetric replacement:
+   (i) x > 0: −βa [ux (t, x)]− , with βa > 0:
+    This term models the cancellation of ask orders at a distance x from the mid-price and replacement of
+these orders by some closer to the mid-price. When ux (t, x) < 0, it roughly means that there are more ask
+orders at lower prices than S(t) + x. Therefore, in order to sell the shares at the price level S(t) + x faster,
+some investors will likely cancel their limit ask orders and resubmit them as limit ask orders at a price level
+closer to the mid-price, or even market ask orders. Thus, at price level S(t) + x, a certain portion of the
+volume will be decreased. This amount is assumed to be −βa [ux (t, x)]− . When ux (t, x) > 0, it roughly
+means that there are more ask orders at higher prices than S(t) + x. Therefore, most rational investors will
+not cancel the orders, as.their ask orders are already better than most other orders. Hence, these orders will
+most likely be unchanged or the change will be −βa [ux (t, x)]− = 0.
+   (ii) x < 0: βb [ux (t, x)]− with βb > 0:
+    This term models the cancellation of bid orders at a distance |x| from the mid-price and replacement of
+these orders closer to the mid-price. When ux (t, x) < 0, it roughly means that there are more bid orders at
+higher prices than S(t) − |x| = S(t) + x. Therefore, in order to buy the shares at the price level S(t) − |x|
+faster, some investors will likely cancel their limit bid orders and resubmit them as limit bid orders at a price
+level closer to the mid-price, or even submit market bid orders. Thus, at price level S(t) − |x|, a certain
+portion of the volume will be decreased. This amount is assumed to be βb [ux (t, x)]− > 0. When ux (t, x) > 0,
+it roughly means that there are more bid orders at lower prices than S(t) − |x| = S(t) + x. Therefore, most
+rational investors will not cancel the orders as their bid orders are already better than most other orders.
+Hence, these orders will most likely be unchanged or the change will be βb [ux (t, x)]− = 0.
+    This treatment is different from the C-M model [14]. We zero out the term ux (t, x) when ux (t, x) > 0
+so that the dynamics of limit order resubmission only goes towards the middle price. This is significantly
+different from the usual convection in the heat transfer situation. We will assume βa = βb = β also below.
+   4. Cancellation of orders with market order replacement:
+                                                       14
+   When the queues are long around the mid-price, some investors will likely cancel their previously sub-
+mitted limit orders in these queues, and resubmit the orders as market orders so that their orders can get
+executed immediately.
+
+    For example, in the illustrative LOB (1), an investor originally placed a limit ask order of 70 shares at
+the price level $100.01 at 10:00 am. She wants to sell her shares relatively quickly, but she has to wait until
+the 3000 shares, placed before 10:00 am at the same or lower prices, to be sold first. If she wants to sell her
+70 shares by 10:15 am, but does not think the 3000 shares will be sold by that time, she might cancel her
+order and resubmit it as a market ask order. She would take a total loss of $0.70, but the 70 shares can be
+sold immediately, executed against the existing limit bid queue at the price level $100.00. In this case, the
+limit ask queue at the price level $100.01 is decreased by 70 shares due to the cancellation, and the limit bid
+queue at $100.00 is also decreased by 70 shares due to the resubmitted market bid order.
+
+   On the opposite side, another investor originally placed a limit bid order of 80 shares at the price level
+$100.00 at 10:00 am. He wants to buy 80 shares relatively quickly, but he has to wait until the 2000 offers,
+placed before 10:00 am at same or higher prices, to be executed first. If he wants to buy 80 shares by 10:10
+am, and he does not think the 2000 offers will be executed by that time, he might cancel his order and
+resubmit it as a market bid order. He would have to pay $0.80 more than his previous offer, but he would
+get the 80 shares immediately from the existing limit ask queue at the price level $100.01. In this case, the
+limit bid queue at the price level $100.00 is decreased by 80 offers due to the cancellation, and the limit ask
+queue at $100.01 is also decreased by 80 shares due to the resubmitted market ask order.
+
+   To model the impact from this LOB event, we first set a threshold u0 > 0 such that a queue u(t, x) is
+“too long” if |u(t, x)| ⩾ u0 . In other words, this LOB event will not happen when u(t, |x|) < u0 .
+
+    (i) For x > 0, when u(t, x) ⩾ u0 , it means that the limit ask queue is too long for the investors.
+Therefore, the investors that want to sell their shares of the stock quickly will likely cancel their previously
+submitted limit ask orders and resubmit them as market ask orders. The cancellation will cause the limit
+                                                                                     +
+ask volume density to decrease, and we model this impact by −j(x) u(t, x) − u0          (on the right-hand side
+of the equation), with j(x) a positive function decreasing in x > 0, meaning that the higher a price level
+if above the mid-price, the less likely the investors will cancel the limit ask orders at the price level, as
+otherwise the loss would be too large. Assuming all the cancelled limit ask orders become market orders,
+these orders will cause the absolute value of the bid volume density to decrease, and we model this impact
+                        +
+by j(|x|) u(t, |x|) − u0 . In summary, we model this scenario by
+                                              +                                    +
+                         −j(x) u(t, x) − u0        1{x>0} + j(|x|) u(t, |x|) − u0        1{x<0} .
+
+
+    (ii) For x < 0, it is symmetric. When u(t, x) ⩽ −u0 , it means that the limit bid queue is too long for
+the investors. Therefore, the investors that want to buy the stock quickly will likely cancel their previous
+submitted limit bid orders and resubmit them as market bid orders. The cancellation will cause the absolute
+                                                                                                −
+value of the limit bid volume density to decrease, and we model this impact by j(x) u(t, x) + u0 , with j(x)
+a positive function increasing in x < 0. The meaning is similar to the case of x > 0. Also, assuming that
+all cancelled limit bid orders become market bid orders, then these orders will cause the limit ask volume
+                                                                            −
+density to decrease, and we model this impact by −j(−|x|) u(t, −|x|) + u0 . In summary, we model this
+scenario by
+                                          −                               −
+                         j(x) u(t, x) + u0 1{x<0} − j(−|x|) u(t, −|x|) + u0 1{x>0} .
+
+Therefore, the rate of cancellation with market order replacement at time t and price level S(t) + x can be
+
+                                                           15
+modeled as
+                                                           +                        − 
+                J(x, u(t, x)) = 1{x>0} − j(x) u(t, x) − u0 − j(−|x|) u(t, −|x|) + u0
+                                                                 +                  − 
+(3.1)
+                                           
+                                   +1{x<0} j(|x|) u(t, |x|) − u0 + j(x) u(t, x) + u0
+                                                              +                         − 
+                               = −sgn (x) j(|x|) u(t, |x|) − u0 + j(−|x|) u(t, −|x|) + u0     ,
+
+with j(x) being a positive function decreasing in x > 0 and increasing in x < 0.
+
+   5. Submission of orders:
+
+    The submission of limit orders and market orders are both largely influenced by the price, which in turn
+is largely influenced by the difference between the volume of the ask and bid orders around the mid-price.
+We introduce
+                                                    Z ι
+(3.2)                                        ℓ(t) =     u(t, y)dy,
+                                                     −ι
+
+with δ ⩽ ι ≪ L. If ℓ(t) > 0, then there are more limit ask orders than limit bid orders around the mid-price.
+If ℓ(t) < 0, then there are more limit bid orders than limit ask orders around the mid-price.
+
+   (i) x > 0:
+    Let ℓ(t) > 0. It means that there are already too many ask orders. Therefore, rational investors are
+less likely to submit more limit ask orders and some investors may even cancel their previously submitted
+limit ask orders and wait until the ask and bid queues are balanced again. This will lead to the decreasing
+tendency of the limit ask orders. Clearly, it is acceptable that the larger the ℓ(t), the larger the decreasing
+tendency. Hence, we may model this by having a term G(x, ℓ(t)) on the right-hand side of the equation,
+with G(x, ℓ) strictly decreasing in ℓ > 0 and G(x, 0) = 0. (Thus, G(x, ℓ) < 0 if ℓ > 0.).
+    Let ℓ(t) < 0. It means that there are already too many bid orders, which might signal a large demand
+for the stock. Therefore, rational investors are more likely to submit more limit ask orders than to rush
+the sale with market ask orders, for a potential increase in the mid-price. This will lead to the increasing
+tendency of the limit ask orders. Clearly, it is acceptable that the smaller the ℓ(t), the larger the increasing
+tendency. Hence, we still model this by having a tern G(x, ℓ(t)) on the right-hand side of the equation with
+the function G(x, ℓ) being strictly decreasing in ℓ and G(x, 0) = 0. (Thus, G(x, ℓ) > 0 if ℓ < 0.)
+
+   (ii) x < 0, it is symmetric:
+    Let ℓ(t) < 0. It means that there are already too many bid orders. Thus, rational investors are less likely
+to submit more limit bid orders and some investors might even cancel their previous submitted limit bid
+orders and wait until the ask and bid queues are balanced again. This will lead to the decreasing tendency
+of the limit bid orders. Clearly, it is acceptable that the smaller the ℓ(t), the larger the decreasing tendency
+to the absolute value of limit bid orders, which means the larger the increasing tendency to the bid volume
+density. Hence, we model this by having a term G(x, ℓ(t)) on the right-hand side of the equation with G(x, ℓ)
+being strictly decreasing in ℓ and G(x, 0) = 0. (Thus, G(x, ℓ) > 0 if ℓ < 0.)
+    Let ℓ(t) > 0. It means that there are already too many ask orders, which might signal a large supply for
+the stock. Therefore, rational investors are more likely to submit limit bid orders that to rush the purchase
+with market bid orders, for a potential decrease in the mid-price. This will lead to the increasing tendency
+of the limit bid orders. Clearly, it is acceptable that the larger the ℓ(t), the larger the increasing tendency
+to the absolute value of limit bid orders, which means the larger the decreasing tendency to the bid volume
+density. Hence, we still model this by having a term G(x, ℓ(t)) on the right-hand side of the equation with
+G(x, ℓ) strictly decreasing in ℓ and G(x, 0) = 0. (Thus, G(x, ℓ) < 0 if ℓ > 0.)
+                                                      16
+   The impact of the non-HFT order flows can be summarized by the following differential equation for the
+centered order book density u:
+                 h                                                                 Z ι          i
+                                                   −
+       du(t, x) = ηuxx (t, x) − βsgn (x)[ux (t, x)] − ζu(t, x) + J(x, u(t, x)) + G x,   u(t, y)dy dt,
+                                                                                      −ι
+
+where η, β, ζ > 0, J(x, u(t, x)) is given by (3.1), G(x, ℓ(t)) is described as above, i.e., G(x, ℓ) is strictly
+decreasing in ℓ and G(x, 0) = 0, with ℓ(·) given by (3.2).
+
+
+3.2     HFT orders
+In this subsection, we are modeling the HFT orders. We assume that the HFT orders mainly occur near
+the mid-price and on average they provide zero or very small net contribution in volume to the limit order
+book. Thus, roughly speaking, the HFT dynamics are almost like a zero mean noise process.
+
+3.2.1   A microscopic HFT volume model
+
+In order to model the volume of HFT orders on both sides of the market, we consider the following six types
+of market events: Submission of limit ask/bid orders, cancellation of limit ask/bid orders, and submission of
+market ask/bid orders. To simplify the HFT microscopic model, we reduce the dimension of our model by
+combining the cancellation of limit ask (bid) orders with the submission of market bid (ask) orders since their
+impacts on the order dynamics are the same: decrease the volume of limit ask (bid) orders. For example, by
+cancelling an limit ask order, it is equivalent to putting a same size market bid order since both orders are
+executed against the existing limit ask orders.
+
+    Viewing HFT macroscopically, it is just like a noise, and viewing it microscopically, it is mutually self-
+exciting. Assume the average trading speed of HFT is n times per millisecond. Then, during the time
+interval [0, t] (with t being measured by second), there would be 1000nt trades. Thus, the number of HFTs
+is roughly the same as that of non-HFTs during [0, 1000t]. Now, in general if the ratio of the fast and the
+slow times is T (instead of 1000), then within the (normal) time interval [0, t], the average number of HFTs is
+roughly the same as those non-HFTs during [0, tT ]. Hence, it is a suitable approach to investigate the HFT as
+follows: Consider a multi-dimensional Hawkes process NT (·), parameterized by T ∈ N (so that it is mutually
+exciting among components) on [0, ∞). Then for a sequence T → ∞, look at the scaling (or normalized)
+limit behavior of NT (· T ), capturing the oscillation feature of it. This will be a good approximation for a
+model of the HFT.
+
+     Now, we make it more precise. Let (ΩT , F T , PT ) be a complete probability space, with T ∈ N being
+a parameter, on which a 4-dimensional Hawkes process NT (·) is defined with FT = {FtT }t⩾0 being the
+filtration generated by NT (·). Assume
+
+                                                  NTa,+ (τ )
+                                                            
+                                                 N b,+ (τ ) 
+(3.3)                                 NT (τ ) =  Ta,−  ,        τ ⩾ 0.
+                                                            
+                                                NT (τ )
+                                                    NTb,− (τ )
+
+Here, we use NTa,+ (tT ) (NTb,+ (tT )) to model the accumulative number of limit ask (bid) orders submitted
+in the time interval [0, tT ], and use NTa,− (tT ) (NTb,− (tT )) to model the accumulative number of combined
+market ask (bid) orders and cancelled bid (ask) orders in the time interval [0, tT ]. We will make more
+concrete assumptions on the above Hawkes process later on. According to the above, the accumulative
+
+                                                         17
+volume of HFT around the mid price in the time interval [0, tT ] is VT (tT ):
+
+(3.4)      VT (tT ) = NTa,+ (tT ) + NTb,+ (tT ) − NTa,− (tT ) − NTb,− (tT ) = (1, 1, −1, −1)NT (tT ),   t ⩾ 0.
+
+On the other hand, we can write the volume density u(t, x) into the following generic equation:
+
+                          u(t, x) = non-HFT volume density + HFT volume density.
+
+Since the HFT volume density is a part of (total) volume density u(t, x), we may let
+
+                                       HFT volume density = f (t) · u(t, x),
+
+with some function f (t) valued in (0, 1), which serves as a ratio/fraction function in the model, so that
+f (t) · u(t, x) captures the possible fluctuation of the (total) volume density due to the HFT, and preserves
+the same macroscopic properties of a normalized VT (tT ). Such a normalization is necessary because the
+amplitude of VT (tT ) is divergent as T → ∞, and only the limit of the normalized HFT volume can eventually
+capture the nature of the mean zero noise of HFT. Hence, we have
+                                                                     
+(3.5)                                        f (t) = lim h(T )VT (tT ) ,
+                                                      T →∞
+
+for some scaling factor h(T ). Therefore, we can model the change of HFT volume density as
+
+                                          df (t) · u(t, x) + f (t) · du(t, x).
+
+Since the change of u(t, x), observed in normal time like seconds, is significantly slower than the change
+of VT (tT ), the impact from du(t, x) to the change of HFT volume density is almost negligible. So we set
+f (t) · du(t, x) ≈ 0. Combining with the non-HFT volume density model, we have the following centered order
+volume density equation:
+                               h
+                     du(t, x) = ηuxx (t, x) − βsgn (x)[ux (t, x)]− − ζu(t, x) + J(x, u(t, x))
+(3.6)                                            Z ι             i
+                                             +G x,      u(t, y)dy dt + u(t, x)df (t),
+                                                          −ι
+
+where VT (· T ) and f (·) are given by (3.4) and (3.5). In the next section, we will find f (·).
+
+3.2.2   The Hawkes conditional intensity process
+
+In this subsection, we present some detailed analysis on the Hawkes process, making some hypotheses, and
+preparing to find its scaling limit. We drop the subscript T ∈ N as it is fixed in the subsection.
+
+   Denote the conditional intensity of the Hawkes process N(·) by the following:
+                                                  a,+ 
+                                                   λ (τ )
+                                                  λb,+ (τ ) 
+                                         λ(τ ) =  a,−  ,             τ ⩾ 0,
+                                                            
+                                                 λ (τ )
+                                                      λb,− (τ )
+
+and it is of the form
+                                             Z τ
+                                                                                
+(3.7)                      λ(τ ) = µ(τ ) +         Φ(τ − s)dN(s) ≡ µ(τ ) + Φ ∗ dN (τ ),
+                                              0
+
+
+
+                                                             18
+where
+                                    a,+                                          
+                                     µ                      φ11     φ12   φ13   φ14
+                                    µb,+                 φ       φ22   φ23   φ24 
+                                                            21
+(3.8)                       µ(·) =  a,−  (·),     Φ(·) =                          (·).
+                                                                                  
+                                   µ                     φ31     φ32   φ33   φ34 
+                                     µb,−                   φ41     φ42   φ43   φ44
+
+For the subscripts of each entry of Φ(·), 1 stands for limit ask orders, 2 for limit bid orders, 3 for market
+ask orders, and 4 for market bid orders.
+
+    In the conditional intensity process, µ(·) models the conditional intensity that a new HFT order event is
+induced exogenously. For example, µa,+ (·) models the conditional intensity that a new HFT limit ask order
+is submitted due to some exogenous reason. The kernel matrix Φ(·) models the endogenous induction power
+                                  R·
+from past events. For example, 0 φ42 (· − s)dN b,+ (s) ≡ [φ42 ∗ dN b,+ ](·) models the conditional intensity of
+market bid order submission induced by past limit bid order submissions. We summarize in the following
+table the endogenous induction power from all the entries in Φ(·):
+ Conditional intensity of current order sub-                         Current Order Submission
+ -mission induced by past order submission         Limit Ask         Limit Bid     Market Ask         Market Bid
+                     Limit Ask                    φ11 ∗ dN a,+      φ21 ∗ dN a,+
+                                                                                  φ31 ∗ dN a,+       φ41 ∗ dN a,+
+ Past Order          Limit Bid                    φ12 ∗ dN b,+      φ22 ∗ dN b,+  φ32 ∗ dN b,+       φ42 ∗ dN b,+
+ Submission          Market Ask                   φ13 ∗ dN a,−      φ23 ∗ dN a,−
+                                                                                  φ33 ∗ dN a,−       φ43 ∗ dN a,−
+                     Market Bid                   φ14 ∗ dN b,−      φ24 ∗ dN b,−  φ34 ∗ dN b,−       φ44 ∗ dN b,−
+
+   From the above, we see that φij (·) stands for the effect from past submission j to current submission i.
+Now we make some analysis on the entries φij (·) of Φ(·), which will lead to some proper assumptions on
+these functions.
+
+   1. φii (·), i = 1, 2, 3, 4.
+
+    Institutional investors normally split large orders (called parent orders) into smaller orders (called children
+orders) and execute these smaller orders in an extended time period [1] [47]. Therefore, we can assume that
+the conditional intensity of one type of HFT limit (market) order induced by the same type of HFT limit
+(market) orders in the past should be the same. In other words, the conditional intensity of the submission
+of one limit ask order induced by past submissions of limit ask orders can be assumed to be the same with
+the conditional intensity of the submission of one limit bid order induced by past submissions of limit bid
+orders. We let this inducing effect be a positive and bounded function φ(·) with some ∥φ(·)∥1 > 0. Thus,
+
+(3.9)                                         φ11 (·) = φ22 (·) = φ(·).
+
+As for the market (ask and bid) orders, we also assume that the conditional intensity of the submission of
+one market ask order induced by past submissions of market ask orders is the same with the conditional
+intensity of the submission of one market bid order induced by past submissions of market bid orders.
+However, institutional investors tend to use limit parent orders over market parent orders, due to the lack of
+price control of the market parent orders [65]. Therefore, we let the inducing effect between market orders
+be β1 φ(·) with β1 < 1, instead of φ(·).
+
+   We also assume momentum effect in market orders because some individual investors want to follow the
+market move and they usually want to execute their orders immediately. However, these individual investors
+usually do not have orders nearly as large as the ones from institutional investors, and hence this inducing
+
+                                                         19
+power is less than that from the parent orders. We use β2 φ(·) with 0 < β2 < β1 to model this momentum
+effect. Combining the momentum effect with the inducing effect on market orders, we should have
+
+(3.10)                                      φ33 (·) = φ44 (·) = (β1 + β2 )φ(·).
+
+Note that there will be no restriction of the size on the positive number β1 + β2 , so it is possible that
+β1 + β2 > 1, or namely, it is possible that
+
+                                           φ33 (·) = φ44 (·) > φ11 (·) = φ22 (·).
+
+   2. φ13 (·), φ31 (·), φ24 (·), φ42 (·), φ41 (·), φ32 (·).
+
+    Market orders near the mid-price can potentially deplete the queues near the mid-price, which could lead
+to price changes, and the price changes in turn could lead to the submission of limit orders on the same side.
+For example, in the illustrative LOB (1), if an investor places a market ask order for 2000 shares at 10:01am,
+the market ask order will be executed at the price level $100.00 against the bid queue at that price level.
+Since the bid queue at the price level $100.00 only has 2000 shares, it will be depleted and the best bid price
+will decrease by 1 tick to $99.99. Meanwhile, the best ask price will also decrease by 1 tick to $100.00. This
+will likely induce the submission of limit ask orders at the new best ask price by market makers, who place
+limit orders at the best bid and ask prices to earn the spread. We assume that this inducing effect from
+market orders to limit orders on the same side is the same momentum effect between market orders, since
+they are both driven by price changes, so we also use β2 to model this effect, namely,
+
+                                                φ13 (·) = φ24 (·) = β2 φ(·).
+
+On the other hand, the high frequency limit orders signal a demand on one side, which could induce market
+order on the same side because speculating investors might want to act before large limit orders. For example,
+if an investor observes a stable flow of incoming limit bid orders from the same institution, this could signal
+a parent limit bid order, which will typically take hours or even days to complete and will potentially raise
+the price due to the increased demand. The investor might want to submit market bid orders so that she
+can buy shares of the stock at $100.01, the current best ask price, before the potential price increase caused
+by the completion of this parent limit bid order. After the entire parent limit bid order is placed, she could
+place a market ask order to sell these shares back to the institution at a price higher than $100.01. For the
+first step of this strategy, we assume that this inducing effect from limit orders to market orders on the same
+side is the same momentum effect between market orders, since they are both driven by price changes, so
+we still use β2 to model this effect, namely,
+
+                                                φ31 (·) = φ42 (·) = β2 φ(·).
+
+As for the second step of this strategy, the investor in our example might have the wrong speculation: The
+flow of limit bid orders might not end up being a parent limit bid order, or the price might not increase from
+the sequence of limit bid orders. In this case, the investor might not submit the market ask order since it
+would not profit her. Therefore, we assume that the inducing effect from limit orders to market orders on
+the opposite side is less than that to the market orders on the same side, namely,
+
+                                          φ41 (·) < φ31 (·),        φ32 (·) < φ42 (·).
+
+We assume β3 < 1 and the above can be written as
+
+                         φ41 (·) = β3 φ31 (·) = β3 β2 φ(·),         φ32 (·) = β3 φ42 (·) = β3 β2 φ(·).
+                                                               20
+   3. φ12 (·), φ21 (·), φ34 (·), φ43 (·)
+
+   We assume that the same event on opposite sides induce each other in the same way but very close to 0.
+For example, we assume that the submissions of limit ask orders barely induce the submissions of limit bid
+order, which is observed by the numerical results from [2] and [8]. So we have
+
+(3.11)                                     φ12 (·) = φ21 (·) = φ34 (·) = φ43 (·) = 0.
+
+   4. φ14 (·) and φ23 (·).
+
+   Since we assume that the HFT orders provide almost zero net contribution in volume to the LOB on
+average, we have
+
+                    E[dV (τ )] = E dN a,+ (τ ) + dN b,+ (τ ) − dN a,− (τ ) − dN b,− (τ )
+                                                                                       
+                                                                                        
+                              = E λa,+ (τ ) + E λb,+ (t) − E λa,− (t) − E λb,− (τ ) dτ = 0.
+                                                                           
+
+
+A further careful analysis reveals that the number of limited asked orders should be roughly equal to that
+of market bid orders, and the number of limited bid orders should be roughly equal to that of market ask
+orders. Thus, it is reasonable to assume that
+
+                                                                               
+                       E λa,+ (τ ) = E λb,− (τ ) ,           E λb,+ (τ ) = E λa,− (τ ) ,
+(3.12)                                                                                         τ ⩾ 0.
+                       µa,+ (τ ) = µb,− (τ ),        µb,+ (τ ) = µa,− (τ ),
+
+Now,
+                                 Z τ
+    E λa,+ (τ ) = µa,+ (τ ) +     φ11 (τ − s)E λa,+ (s) + φ12 (τ − s)E λb,+ (s)
+                                                                           
+                             0
+                                                                                
+                                +φ13 (τ − s)E λa,− (s) + φ14 (τ − s)E λb,− (s) ds
+                                                                      
+                           Z τ
+                                                                                             
+             = µa,+ (τ ) +         φ(τ − s) + φ14 (τ − s) E λa,+ (s) + β2 φ(τ − s)E λb,+ (s) ds,
+                                                                                 
+
+                           Z 0τ 
+      b,+     b,+
+                                  φ12 (τ − s)E λa,+ (s) + φ22 (τ − s)E λb,+ (s)
+                                                                             
+    E λ (τ ) = µ (τ ) +
+                            0
+                                                                                
+                                +φ23 (τ − s)E λa,− (s) + φ24 (τ − s)E λb,− (s) ds
+                                                                      
+                           Z τ
+                                                                                             
+             = µb,+ (τ ) +        β2 φ(τ − s)E λa,+ (s) + φ(τ − s) + φ23 (τ − s) E λb,+ (s) ds
+                                                                                 
+
+                           Z0 τ 
+      a,−     a,−
+                                  φ31 (τ − s)E λa,+ (s) + φ32 (τ − s)E λb,+ (s)
+                                                                             
+    E λ (τ ) = µ (τ ) +
+                             0
+                                                                                
+                                +φ33 (τ − s)E λa,− (s) + φ34 (τ − s)E λb,− (s) ds
+                                                                      
+                           Z τ
+                a,−
+                                                                                                   
+                                  β2 φ(τ − s)E λa,+ (s) + (β2 β3 + β1 + β1 + β2 )φ(τ − s)E λb,+ (s) ds,
+                                                                                         
+             = µ (τ ) +
+                           Z 0τ 
+      b,−     b,−
+                                  φ41 (τ − s)E λa,+ (s) + φ42 (τ − s)E λb,+ (s)
+                                                                             
+    E λ (τ ) = µ (τ ) +
+                            0
+                                                                                
+                                +φ43 (τ − s)E λa,− (s) + φ44 (τ − s)E λb,− (s) ds
+                                                                      
+                           Z τ
+                b,−
+                                                                                              
+                                  (β2 β3 + β1 + β2 )φ(τ − s)E λa,+ (s) + β2 φ(τ − s)E λb,+ (s) ds.
+                                                                                     
+             = µ (τ ) +
+                                  0
+
+Then, the first line in (3.12) is implied by the second line and
+
+(3.13)                     φ23 (τ ) = φ14 (τ ) = (β1 + β2 + β2 β3 − 1)φ(τ ) > 0,           τ ⩾ 0.
+                                                               21
+We will keep the above assumption in the rest of the paper.
+
+   From the above analysis, we see that the conditional intensity λ(·) is given by (3.7)–(3.8) with Φ(·) given
+by (2.31), and
+                                                                                           
+                           1        0                 β2              (β1 + β2 + β2 β3 − 1)
+                          0        1        (β1 + β2 + β2 β3 − 1)             β2           
+(3.14)              Φ0 =                                                                   .
+                                                                                           
+                          β2      β2 β3          (β1 + β2 )                   0            
+                          β2 β3     β2                 0                    (β1 + β2 )
+
+    We now explore a little more about the relation among β1 , β2 , β3 . We assume that the inducing power
+between child orders of the same parent order is much larger than the inducing power between different types
+of orders. For example, an institutional investor wants to buy 50,000 shares of a stock and he uses an HFT
+algorithm to submit the limit bid orders sequentially. Some individual speculators might want to submit
+market bid orders to buy some shares before the parent order and then submit market ask orders to sell
+these shares back to the institutional investor to make a profit. A child limit bid order almost guarantees
+the submission of another child limit bid order since they are both a part of the same parent order, while
+the market bid and ask orders might not be induced by a child limit bid order, since the speculators might
+not foresee the parent order or believe the price will increase. Hence, we can assume that the past limit
+ask order submissions are more likely to induce limit ask order submissions than they induce limit bid order
+submission, market ask order submission, and market bid order submission combined. This roughly means
+
+                                      φ11 (·) > φ21 (·) + φ31 (·) + φ41 (·).
+
+Similarly, we also have
+                                      φ22 (·) > φ12 (·) + φ32 (·) + φ42 (·),
+
+                                      φ33 (·) > φ13 (·) + φ23 (·) + φ43 (·),
+
+                                      φ44 (·) > φ14 (·) + φ24 (·) + φ34 (·).
+
+These inequalities lead to the following assumption:
+
+(3.15)                                          1 − β2 β3 − β2 > 0.
+
+
+    Further, we assume that the same side limit market order induction power is greater than the opposite
+side limit market induction power, which is observed by the numerical results from [2] and [8]. For example,
+limit ask order submissions are more likely induced by past market ask order submissions than past market
+bid order submissions. Therefore, we have φ13 (τ ) > φ14 (τ ) and φ24 (τ ) > φ23 (τ ). This means that we should
+have
+
+(3.16)                                     β2 > β1 + β2 + β2 β3 − 1 > 0.
+
+Combing the above observations, the assumptions on β1 , β2 , β3 can be summarized as follows:
+
+(3.17)             0 < β2 < β1 < 1,        0 < β3 < 1,        β1 + β2 β3 < 1 < β1 + β2 + β2 β3 .
+
+We will keep the above in the rest of the paper. The following gives some basic facts about the matrix Φ0 .
+
+
+
+
+                                                         22
+Proposition 3.1. (i) The eigenvalues of Φ0 (and Φ⊤0 ) are given by the following:
+                                       
+                                       
+                                       
+                                        λ1 = β1 + 2β2 + β2 β3 ,
+                                       
+                                       
+                                       λ = 1 + β − β β ,
+                                          2        2      2 3
+(3.18)
+                                       
+                                       
+                                       
+                                        λ3 = β1 + β2 β3 ,
+                                       
+                                         λ4 = 1 − β2 − β2 β3 .
+                                       
+
+
+Moreover, it holds that λ1 > λ2 > λ3 > λ4 , which implies that Φ⊤
+                                                                0 is diagonalizable.
+
+   (ii) Define
+                                                                                                                        
+                     β2 (β3 + 1)                          −1                       β2 (β3 − 1)                               1
+                    β2 (β3 + 1)                        1                    −β (β − 1)                                1
+                                                                                     2 3
+(3.19)     v1 =                     ,             v2 =   ,            v3 =                  ,                    v4 =   .
+                                                                                                                       
+                β1 + β2 β3 + 2β2 − 1                   −1                  −(β1 + β2 β3 − 1)                          −1
+                 β1 + β2 β3 + 2β2 − 1                           1                β1 + β2 β3 − 1                               −1
+
+They are eigenvectors of Φ⊤
+                          0 corresponding to λ1 , λ2 , λ3 , λ4 , respectively.
+
+   Proof. Routine and lengthy calculation of eigenvalues of Φ⊤
+                                                             0 and the corresponding eigenvectors are
+carried out in the appendix. We now show the inequalities among the eigenvalues. First, λ1 > λ2 is
+equivalent to
+
+                  β1 + 2β2 + β2 β3 > 1 + β2 − β2 β3                 ⇐⇒      β1 + β2 + β2 β3 − 1 > −β2 β3 ,
+
+which is trivially true since β1 + β2 + β2 β3 − 1 > 0. Next, λ2 > λ3 is true since
+
+                                      λ3 ≡ β1 + β2 β3 < 1 < 1 + β2 − β2 β3 ≡ λ2 .
+
+Finally, λ3 > λ4 is equivalent to
+
+                     1 − β2 − β2 β3 < β1 + β2 β3             ⇐⇒          −β2 β3 < β1 + β2 + β2 β3 − 1,
+
+which is true.
+
+   If we recall 1 = (1, 1, 1, 1)⊤ ∈ R4 , then
+
+(3.20)                1⊤ v1 = 2β1 + 4β2 β3 + 6β2 − 2 > 0;                   1⊤ vi = 0,          i = 2, 3, 4.
+
+Also, we note that
+
+(3.21)                              VT (tT ) = (1, 1, −1, −1)NT (tT ) = v4⊤ NT (tT ).
+
+Thus, to obtain the scaling limit of VT (tT ), it suffices to find that of NT (·). In the next section, we will
+carry out the details for that. In the current case, similar to (2.52), we assume the following critical unstable
+condition:
+
+(3.22)                               λ1 ∥φ(·)∥1 ≡ (β1 + 2β2 + β2 β3 )∥φ(·)∥1 = 1.
+
+In what follows, we will use the notation:
+                                                                                                              ⊤
+(3.23)               v1 = (v1,1 , v1,2 , v1,3 , v1,4 )⊤ ,   v12 = (v1,1 )2 , (v1,2 )2 , (v1,3 )2 , (v1,4 )2        .
+
+Note that all the components in v1 and v12 are strictly positive.
+                                                                23
+Remark 3.1. It is seen from the above that the case we encounter is exactly the one mentioned right after
+Definition 2.3. We will see further that the most of the following procedure will work provided Φ(·) = φ(·)Φ0
+with ∥φ(·)∥1 < ∞ and Φ0 being a matrix such that the following conditions are satisfied:
+               
+                All the entries of Φ0 are non-negative;
+               
+               
+(3.24)           Matrix Φ0 has 4 distinct positive eigenvalues (Thus, Φ0 is diagonalizable);
+               
+               
+               
+                 The critical unstable condition (2.52) (which is now (3.22)) holds.
+
+However, in the sequel, we will restrict to the case Φ(·) = φ(·)Φ0 with Φ0 given by (3.14), (3.17), and (3.22)
+is satisfied.
+
+
+4       Scaling Limit of the Microscopic Volume Model
+In this section, we are going to find the scaling limit h(T )VT (tT ) of the accumulative HFT volume VT (tT )
+(see (3.4)), for a proper chosen scaling factor h(T ) and the resulting ratio function f (t) (see (3.5)) of the
+HFT density.
+
+
+4.1     An asymptotic framework and the scaling factor for the conditional inten-
+        sity process
+Recall the complete probability space (ΩT , F T , PT ) parameterized by T ∈ N. Let NT (·) be a 4-dimensional
+Hawkes process with NT (0) = 0, whose filtration is FT ≡ {FtT }t⩾0 . The conditional intensity process λT (·)
+defined by
+                                                                    
+                                        E NT (t + h) − NT (t) | FtT
+(4.1)                      λT (t) = lim                                ,   t ⩾ 0,
+                                    h↓0                 h
+which is the solution to the following integral equation:
+                                                Z t
+(4.2)                         λT (t) = µT (t) +     ΦT (t − s)dNT (s),      t ⩾ 0,
+                                                  0
+
+where µT (·) is assumed to be an R4 -valued (deterministic) function so that µT (∞) = lim µT (t) exists,
+                                                                                              t→∞
+valued in the interior of the first octant (thus, its components are all strictly positive). We use µT (·) to
+represent the HFT intensity induced exogenously, and use the integral term in (4.2) to represent the HFT
+induced endogenously. Next, we assume the following assumption, which seems to be standard in this
+approach: (see [37], [38], [16], [17])
+
+(4.3)                                   ΦT (t) = aT φ(t)Φ0 ,       t ⩾ 0,
+
+where Φ0 is given by (3.14), with conditions (3.17) satisfied, and φ(·) is a strictly positive bounded integrable
+function so that the critical unstable condition (3.22) holds, with λ1 being the largest eigenvalue of Φ0 (see
+(3.18)). Now, we introduce the following further assumption.
+    (H1) For some α ∈ ( 21 , 1) and µ̄ > 0, the following holds:
+
+                           µT (∞) ≡ lim µT (t) = T α−1 µ̄1 + o T α−1 ,
+                                                                    
+(4.4)                                                                         T >> 1,
+                                      t→∞
+
+where, 1 ≡ (1, 1, 1, 1)⊤ ∈ R4 . Let {aT }T ∈N be a positive sequence monotonically increasingly goes to 1 such
+that for some ā > 0, and the same α as above
+
+                                     aT = 1 − T −α ā + o(1) ,
+                                                             
+(4.5)                                                               T >> 1.
+                                                       24
+     Let us now explain the above hypothesis. In this paper, we consider the case that as T → ∞, the HFT
+will eventually be swept all by the endogenous orders. Thus, we assume that as T → ∞, µT (∞) → 0. Also,
+it is natural to assume that the background intensity for all these four order types should be asymptotically
+equal, i.e., (4.4) holds, which implies
+
+                     µT (∞)                                                                            
+(4.6)            lim        = 1,                     µT = |µT (∞)|∞ ≡ max µiT (∞) = T α−1 µ̄ + o(T α−1 )
+                T →∞  µT                                                          1⩽i⩽4
+
+Likewise, (4.5) implies
+
+(4.7)                                                       lim T α (1 − aT ) = ā.
+                                                           T →∞
+
+which gives the convergence order of sequence aT . The same α in (4.4) and (4.5) means the convergence are
+compatible. Among other things, we have
+                                                                                                1 − aT  ā
+(4.8)                          lim T (1 − aT )µT = āµ̄,                         lim T 2α−1            = .
+                               T →∞                                             T →∞              µT    µ̄
+
+Since, α ∈ ( 21 , 1), we see that
+
+                                                       1 − aT           ā 
+(4.9)                                                         = T 1−2α        → 0.
+                                                         µT              µ̄
+These facts will be used later. Now, let
+                                                                         Z t
+(4.10)                                 MT (t) = NT (t) −                       λT (s)ds,            t ⩾ 0.
+                                                                          0
+
+It is a martingale associated with NT (·). Similar to (2.35), we assume
+                                                                   Z t
+(4.11)                               ⟨ MT , MT ⟩(t) =                    diag λT (s)ds,              t ⩾ 0.
+                                                                     0
+
+Also,
+                                                           Z t
+(4.12)                                 NT (t) =                  λT (s)ds + MT (t),                 t ⩾ 0.
+                                                            0
+
+Then similar to (2.48) and (2.49), we have
+                             ∞                                            ∞
+                             X              k                            X              k
+(4.13)            λT (t) =          aT Φ0        [φ∗k ∗ µT ](t) +                aT Φ0        [φ∗k ∗ dMT ](t),         t ⩾ 0,
+                             k=0                                          k=1
+
+and
+                         ∞                  Z t                                 ∞                   Z t
+                         X             k             ∗k
+                                                                                X              k
+(4.14)        NT (t) =         aT Φ0              [φ       ∗ µT ](r)dr +              aT Φ0               [φ∗k ∗ dMT ](r)dr,    t ⩾ 0.
+                         k=0                 0                                  k=0                  0
+
+
+Further, similar to (2.50) and (2.51),
+
+                                                                     C∥µT (·)∥∞    CµT
+(4.15)                                      ∥E[λT (·)]∥∞ ⩽                      ⩽        ,
+                                                                       1 − aT     1 − aT
+and
+                                                                C∥µT (·)∥∞ t    CµT
+(4.16)                          0 ⩽ E[NT (t)] ⩽                              ⩽        t,                   t ⩾ 0.
+                                                                  1 − aT       1 − aT
+                                                                          25
+   Now, we want to find a proper scaling factor for λT (·). To this end, we take expectation of (4.13) to
+obtain
+                                                     ∞
+                                                     X             k
+(4.17)                          E[λT (tT )] =              aT Φ0        [φ∗k ∗ µT ](tT ),         t > 0.
+                                                     k=0
+
+Let t → ∞, by the dominated convergence theorem and monotone convergence theorem, we have
+                                                         ∞
+                                                    Z tT X
+                                                                          k
+                                                                               φ∗k (s)µT (tT − s)ds
+                                
+                   lim E λT (tT ) = lim                          aT Φ0
+                   t→∞                      t→∞      0     k=0
+                        ∞
+                       hX                  Z ∞              i
+                                      k
+                   =          aT Φ0                φ∗k (s)ds µT (∞)
+                       k=0                 0
+                        ∞                                               ∞
+                                        ∞
+                       hX                Z                k i         hX
+                                       k                                               k i
+(4.18)             =          aT Φ0                 φ(s)ds    µT (∞) =    aT ∥φ(·)∥1 Φ0 µT (∞)
+                       k=0                     0                                   k=0
+                                                                                                    
+                               1
+                             1−aT              0                    0                    0
+                                            1
+                       0                                           0                    0
+                                                                                                    
+                                      1−aT λ2 ∥φ(·)∥1
+                                                                                                      −1
+                   = P
+                       0                                         1
+                                                                                                      P µT (∞).
+                                              0            1−aT λ3 ∥φ(·)∥1              0           
+                                                                                                     
+                                                                                         1
+                        0                      0                    0              1−aT λ4 ∥φ(·)∥1
+
+The last equality is due to the facts that 0 < aT λi ∥φ(·)∥1 < 1 and the critical unstable condition λ1 ∥φ(·)∥1 =
+1 (see (3.22)). Hence, it follows that
+                                                                                               
+                                                              1                      0    0   0
+                                   1 − aT                    0
+                                                                                    0    0   0
+                                                                                                 P 1.
+                                                                                               −1
+(4.19)                         lim        lim E λT (tT ) = P 
+                              T →∞   µT t→∞                  0                      0    0   0
+                                                              0                      0    0   0
+
+This suggests that 1−a µT ≡ T
+                         T     1−2α ā
+                                     µ̄ + o(T
+                                              1−2α
+                                                   ) → 0 (since α ∈ ( 12 , 1)) should be a suitable scaling factor for
+                                            1−aT
+λT (tT ). Note that although the factor µT → 0, the above limit shows that multiplying such a factor to
+λT (tT ), it will have a non-trivial limit (neither zero nor infinite).
+
+    Based on the cluster representation of Hawkes process, for given T ∈ N (with 0 < aT < 1), the largest
+                  R∞
+eigenvalue of each 0 ΦT (s)ds can be used to model the percentage of endogenous orders in the HFT market.
+Thus in our model, the HFT market gets more and more endogenous over the time.
+
+
+4.2      Scaling limit of conditional intensity process
+To model the effect of a submitted order to the right after order submissions, we can choose the excitation
+function φ(·) suitably. If φ(·) is close to the Dirac delta function, it would mean that an order is unlikely
+to excite other orders right after it arrives at the HFT market. Thus, such a function is definitely not a
+suitable choice. An exponential function like ae−bt with a, b > 0, could be a choice for the Hawkes excitation
+function. It yields an exponentially decaying conditional intensity, which means the effect of a submitted
+order to the later submissions only has a very short time period. This does not describe the real situation.
+We mentioned in the introduction, many HFT orders are part of a larger parent order that typically takes
+hours or even days to fully execute, which can be observed in an HFT market by child orders exciting
+each other during this relatively long execution window. Therefore, we model this long-term influence by
+assuming φ(·) a power-law tail. More precisely, we assume the following:
+
+                                                                    26
+    (H2) The function φ(·) is positive, bounded, integrable, with λ1 ∥φ(·)∥1 = 1, and
+                                                  Z ∞
+(4.20)                                     lim tα     φ(s)ds = κ,
+                                                   t→∞       t
+
+with the same α ∈ ( 21 , 1) appeared in (H1), and some positive constant κ.
+                                                   Rt
+   The above gives the speed of convergence of 0 φ(s)ds → ∥φ(·)∥1 as t → ∞.                                    The following gives the
+scaling limit of λT (tT ).
+Proposition 4.1. Let (H1)–(H2) hold. Then
+                           
+                            lim vi⊤ λT (tT ) = 0,
+                                                     t > 0, i = 2, 3, 4,
+                             T →∞
+(4.21)
+                            lim 1 − aT v1⊤ λT (tT ) = Y (t),
+                                                                t > 0,
+                             T →∞    µT
+with Y (·) being the solution to the following integral equation:
+                                Z t                       Z t
+                  Y (t) = v1⊤ 1
+                                                                            p
+(4.22)                              f α,ν̄ (t − s)ds + κ̄     f α,ν̄ (t − s) Y (s) dB1 (s),                    t ⩾ 0,
+                                     0                           0
+
+where
+                                   α,ν         α−1
+                                   f (t) ≡ νt
+                                                   Eα,α (−νtα ),                     t ⩾ 0,
+                                                ∞
+(4.23)                                         X      zn
+                                   Eα,β (z) =
+                                                            ,                    z ∈ C, α, β > 0,
+                                               n=0
+                                                   Γ(αn + β)
+
+and
+                                                                                        s
+                                                   ā                           1           1⊤ v12
+(4.24)                                   ν̄ =              ,              κ̄ = √                   .
+                                              λ1 κΓ(1 − α)                       āµ̄       1 ⊤ v1
+   In the above, Eα,β (z) is called the Mittag-Leffler function, and f α,ν (t) is called Mittag-Leffler density
+function. See [28], [23] for more details.
+   Proof. We let {ε1 , ε2 , ε3 , ε4 } be an orthonormal basis of R4 with
+                                  1
+(4.25)                              1, span {ε2 , ε3 , ε4 } = span {v2 , v3 , v4 } ⊥ ε1 .
+                                  ε1 =
+                                  2
+By (3.20), the above is possible. Thus, one may assume
+
+(4.26)                                   εi = γi2 v2 + γi3 v3 + γi4 v4 ,              i = 2, 3, 4.
+
+for some constants γij . Also, let
+                                                                          1
+(4.27)                                                v ′ = ε1 −            v1 .
+                                                                      ε⊤
+                                                                       1 v1
+
+Then, ε⊤  ′         ′
+       1 v = 0, or v ∈ span {ε2 , ε3 , ε4 } ≡ span {v2 , v3 , v4 }. Hence, we may assume
+
+                                                             1                          1
+(4.28)          v ′ = γ2′ v2 + γ3′ v3 + γ4′ v4 ,     ε1 =         v1 + v      ′
+                                                                                  =         v1 + γ2′ v2 + γ3′ v3 + γ4′ v4 .
+                                                            ε⊤
+                                                             1 v1
+                                                                                       ⊤
+                                                                                      ε1 v1
+Now, decomposing λT (t) according to the basis {ε1 , ε2 , ε3 , ε4 }, it follows that
+                         4 
+                         X                  
+            λT (tT ) =         ε⊤
+                                i λ T (tT )   εi
+                         i=1
+(4.29)
+                     h 1                          ⊤       i     X4 h                                 i
+                                  ′       ′    ′
+                    =   ⊤
+                             v1 +γ2 v2 +γ3v3 +γ4 v4 λT (tT ) ε1 +      γi2 v2⊤ +γi3 v3⊤ +γi4 v4⊤ λT (tT ) εi .
+                       ε1 v1                                      i=2
+
+                                                                     27
+For each i = 1, 2, 3, 4 and for any k ⩾ 1, one has
+                                                      ∞
+                                                      X                                                          ∞
+                                                                                                                 X
+             vi⊤ λT (tT ) = vi⊤ µT (tT ) + vi⊤               (aT Φ0 )k [φ∗k ∗ µT ](tT ) + vi⊤                          (aT Φ0 )k [φ∗k ∗ dMT ](tT )
+                                                      k=1                                                        k=1
+                                             ∞
+                                             X                                                             ∞
+                                                                                                           X
+                       = vi⊤ µT (tT ) +              (aT λi )k [φ∗k ∗ (vi⊤ µT )](tT ) +                         (aT λi )k φ∗k ∗ d vi⊤ MT (tT )
+                                                                                                                                       
+(4.30)
+                                             k=1                                                           k=1
+
+                       ≡ vi⊤ µT (tT ) + ψT,i ∗ (vi⊤ µT ) (tT ) + ψT,i ∗ d vi⊤ MT (tT )
+                                                                              
+                                        Z tT                               Z tT
+                       = vi⊤ µT (tT ) +      ψT,i (tT − s)(vi⊤ µT (s))ds +      ψT,i (tT − s)d(vi⊤ MT (s)),
+                                                 0                                                         0
+
+where
+                                                             ∞
+                                                             X
+(4.31)                                   ψT,i (t) =                 (aT λi )k φ∗k (t),                t ⩾ 0,
+                                                             k=1
+
+which is deterministic. Let the Fourier transform of ψT,i (T ·) be ψeT,i (T ·). Then for τ ∈ R, one has
+                                      Z ∞                                        ∞
+                                                                                 X                Z ∞
+                                                 −iτ s
+                  ψeT,i (T ·)(τ ) =          e           ψT,i (T s)ds =              (aT λi ) k
+                                                                                                               e−iτ s φ∗k (T s)ds
+                                       −∞                                        k=1                   0
+                                   ∞
+                                   X                                              ∞
+                                                                                  X                   Z ∞                      k
+(4.32)                         =                     k
+                                                  e ·)(τ )] =
+                                        (aT λi ) [φ(T                   k
+                                                                                       (aT λi )   k
+                                                                                                                 e−iτ s φ(T s)ds
+                                   k=1                                           k=1                       0
+                                    ∞                                                                        ∞
+                                                         1 ∞
+                                                           Z                                 k                         τ ik
+                                   X                                                   s′                  1 Xh
+                               =        (aT λi )k                     φ(s′ )e−iτ T ds′                =         aT λi φ
+                                                                                                                      e        .
+                                                         T      0                                          T             T
+                                   k=1                                                                           k=1
+
+Now, since
+                                                  τ    Z ∞
+(4.33)                                           φ
+                                                 e     ⩽     φ(s)ds = ∥φ(·)∥1 ,
+                                                   T      0
+
+we have the absolute convergence of the series in (4.32), and
+                                                                             τ 
+                                                                   1  aT λi φ
+                                                                            e
+                                                 ψeT,i (T ·)(τ ) =            T  .
+                                                                   T 1−a λ φ    τ
+                                                                         T ie
+                                                                                T
+This leads to
+                                                                             1 aT λi ∥φ(·)∥1
+                                         sup |ψeT,i (T ·)(τ )| ⩽                                 .
+                                         τ ∈R                                T 1 − aT λi ∥φ(·)∥1
+Next, we claim that
+
+(4.34)                                lim E[vi⊤ λT (tT )] = 0,                       t > 0,           i = 2, 3, 4.
+                                      T →∞
+
+In fact, for i = 2, 3, 4, since λi ∥φ(·)∥1 < 1, one has
+
+                                                             lim ψeT,i (T ·)(τ ) = 0,
+                                                          T →∞
+
+uniformly in τ ∈ R. By Plancherel theorem ([66], p.146), it follows that
+                                                   1
+                                  ∥ψT,i (T ·)∥2 = √ ∥ψeT,i (·)∥2 → 0,                                      T → ∞.
+                                                   2π
+Clearly, for t > 0, when T is large, noting vi⊤ 1 = 0 for i = 2, 3, 4, we have
+                                  h                 i       h                     i
+                    vi⊤ µT (tT ) = vi⊤ µT (∞) + o(1) = vi⊤ µ̄ 1 + o(T α−1 ) + o(1) = o(1).
+                                                                             
+
+                                                                            28
+By the boundedness of µT (·), we have
+                                                      Z tT
+                        [ψT,i ∗ (vi⊤ µT )](tT ) =              ψT,i (tT − s)vi⊤ µT (s)ds                (s = s′ T )
+                                                       0
+                                Z t
+                            1
+                        =             ψT,i ((t − s′ )T )vi⊤ µT (s′ T )ds′ → 0,               as T → ∞.
+                            T    0
+
+Finally, we have (by (2.27))
+                                                      ∥v ⊤ µ (·)∥             21
+                                                                         ∞
+(4.35)            E [ψT,i ∗ d(vi⊤ MT )](tT ) ⩽             i    T
+                                                                                     ∥ψT,i (·)∥2 → 0,        as T → ∞.
+                                                       1 − λi ∥φ(·)∥1
+Thus, claim (4.34) holds. Consequently, (4.29) becomes
+                                              1          
+(4.36)                           λT (tT ) = ⊤ v1⊤ λT (tT ) ε1 + o(1).
+                                              ε 1 v1
+Next, we define
+                                                                 Z tT
+                                                         1               d(v ⊤ M )(s)
+(4.37)                                       BT,1 (t) = √                p 1 T            ,
+                                                          T         0      (v12 )⊤ λT (s)
+recalling (3.23). Note that the components of v12 and λT (t) are all positive. Thus, the above definition make
+sense (The term under the squre root is positive). Then
+                                                             d(v ⊤ MT )(tT )
+(4.38)                                          dBT,1 (t) = p 1 2               .
+                                                              T (v1 )⊤ λT (tT )
+Note that
+                                               (v12 )⊤ λT (t) = v1⊤ diag [λT (t)]v1 .
+Thus,
+                                Z tT                                     Z tT                                         Z tT
+                                        d(v ⊤ M )(sT ) 2                             v1⊤ diag λT (sT )v1      1
+          E BT,1 (t)2 = E              p 1 T
+                    
+                                                            =E                             2  ⊤
+                                                                                                         ds =                ds = t.
+                                 0       T (v12 )⊤ λT (sT )               0            T (v1 ) λT (sT )       T        0
+
+Therefore, the limit of BT,1 (·) as T → ∞ is a Brownian motion (see [17], p.254).
+    Now, we observe the case i = 1. First of all, we need to deal with the expression under the radical
+                                                                                          ⊤
+sign in (4.38). To this end, we decompose v12 = (v1,1 )2 , (v1,2 )2 , (v1,3 )2 , (v1,4 )2    according to the basis
+{ε1 , ε2 , ε3 , ε4 } (see (4.25)) to get
+
+                                v12 = [ε⊤   2          ⊤ 2            ⊤ 2            ⊤ 2
+                                        1 (v1 )]ε1 + [ε2 (v1 )]ε2 + [ε3 (v1 )]ε3 + [ε4 (v1 )]ε4
+
+
+
+Thus, by (4.29), we have
+                                                                ε⊤  2
+                                                                 1 v1 ⊤
+                                           (v12 )⊤ λT (tT ) =         v1 λT (tT ) + o(1).
+                                                                ε⊤
+                                                                 1 v1
+By (4.30), we have
+                                                                      Z tT
+                      1 − aT ⊤              1 − aT ⊤                        1 − aT
+             YT (t) ≡        v1 λT (tT ) =          (v1 µT (tT )) +                 ψT,1 (tT − s)(v1⊤ µT (s))ds
+                        µT                    µT                       0      µT
+                                       Z tT
+                                             1 − aT
+                                     +                ψT,1 (tT − s)d(v1⊤ MT )(s))         (let s = s′ T )
+(4.39)                                   0     µT
+                                              Z t
+                       1 − aT ⊤                    T (1 − aT )
+                    =         (v1 µT (tT )) +                  ψT,1 ((t − s′ )T )(v1⊤ µT (s′ T ))ds′
+                         µT                    0       µT
+                                       1 − aT t
+                                               Z
+                                     +              ψT,1 ((t − s′ )T )d(v1⊤ MT (s′ T )).
+                                          µT     0
+                                                                    29
+Clearly,
+
+                        1 − aT t
+                                Z
+                                   ψT,1 ((t − s′ )T )(v1⊤ dMT (s′ T ))
+                          µT     0
+                          s
+                             T (1 − aT ) t
+                                                               r
+                                                                 1 − aT 2 ⊤
+                                        Z
+                        =                   ψT,1 ((t − s′ )T )         (v1 ) λT (s′ T ) dBT,1 (s′ ).
+                                 µT       0                        µ T
+
+Hence, (4.39) becomes
+                                                                  Z t
+                      1 − aT ⊤             1 − aT ⊤                    T (1 − aT )
+           YT (t) ≡         v1 λT (tT ) =         (v1 µT (tT )) +                  ψT,1 ((t − s′ )T )(v1⊤ µT (s′ T ))ds′
+                        µT                   µT                     0      µT
+(4.40)                                s
+                                         T (1 − aT ) t
+                                                                          r
+                                                                            1 − aT 2 ⊤
+                                                    Z
+                                                                     ′
+                                    +                   ψT,1 ((t − s )T )           (v1 ) λT (s′ T ) dBT,1 (s′ ).
+                                             µT       0                       µT
+
+Next, we examine the asymptotic behavior of ψT,1 (·), (rather than ψT,i (·), i = 2, 3, 4). Let the Laplace
+transform of ψT,1 (T ·) be ψbT,1 (T ·). Then, similar to (4.32), we have for z ∈ C with Re z > 0,
+                                                                                           z
+                              Z ∞                        ∞ h              k       aT λ 1 φ
+                                                      1 X            z i               b
+                                                                                            T i .
+(4.41)       ψbT,1 (T ·)(z) =       e−zs ψT,1 (s)ds =        aT λ1 φ
+                                                                   b        = h               z
+                               0                      T               T        T 1 − a   λ  φ
+                                                        k=1                            T 1  b
+                                                                                              T
+The series is convergent since similar to (4.33), the following holds:
+                             z       Z ∞                     Z ∞
+                                             − Re z
+                                                    s
+                            φ
+                            b       ⩽       e   T     φ(s)ds ⩽     φ(s)ds = ∥φ(·)∥1 ,
+                               T        0                       0
+
+and 0 < aT < 1. Now by (4.20),
+                        z Z ∞                       Z ∞              Z ∞           
+                                        −s Tz                  −s Tz
+                       φ
+                       b   =      φ(s)e       ds = −         e       d          φ(r)dr ds
+                         T    0                         0                 s
+                                      Z ∞           ∞ z Z ∞                   Z ∞         
+                                −s Tz                                     −s Tz
+                           = −e             φ(r)dr         −            e             φ(r)dr ds.
+                                        s             0       T 0                  s
+                                        Z ∞         Z ∞
+                                                −s′
+                                                                      
+                                                                          ′                 z
+                           = ∥φ(·)∥1 −        e            φ(r)dr ds                  (set s = s′ )
+                                          0              T
+                                                      s′ z                                  T
+                                        Z ∞
+                                                  ′            T −α ′
+                           = ∥φ(·)∥1 −        e−s κ + o(1) s′                 ds
+                                          0                           z
+                                                            ∞ −s′ ′ −α ′
+                                         z α              Z
+                           = ∥φ(·)∥1 −           κ + o(1)            e (s ) ds
+                                          T                    0
+                                         z α            
+                           ≡ ∥φ(·)∥1 −           κ + o(1) Γ(1 − α).
+                                          T
+Thus, noting (4.5), one has
+                                                              h             z α                    i
+                                             (1 − aT )aT λ1 ∥φ(·)∥1 −             [κ + o(1)]Γ(1 − α)
+                 T (1 − aT )ψbT,1 (T ·)(z) =               h            z Tα                  i
+                                               1 − aT λ1 ∥φ(·)∥1 −              κ + o(1) Γ(1 − α)
+                                                                        T                    
+                                                                α      α
+                                              (1 − aT )aT T − λ1 z [κ + o(1)]Γ(1 − α)]
+(4.42)                                     =                                       
+                                               T α (1 − aT ) + aT λ1 z α κ + o(1) Γ(1 − α)
+                                              T α (1 − aT )aT − (1 − aT )aT λ1 z α [κ + o(1)]Γ(1 − α)]
+                                           =                                           
+                                                     T α (1 − aT ) + aT λ1 z α κ + o(1) Γ(1 − α)
+                                              aT νT + o(z α )
+                                           =                   ,                T >> 1,
+                                                 νT + z α
+                                                             30
+where
+                                    (1 − aT )T α             ā
+(4.43)                νT =                            →              ≡ ν̄,                       as T → ∞.
+                             aT λ1 [κ + o(1)]Γ(1 − α)   λ1 κΓ(1 − α)
+
+By [23] (p.85), (see also [38] (p.2866) and [16] (p.50)), we know that νTν+z
+                                                                          T
+                                                                             α is equal to the Laplace transform
+                  α,νT
+of the function f      (·). Therefore, by the continuity of the inverse Laplace transform (see [20], p.431; see
+also [38] and [16]), we have
+
+(4.44)             T (1 − aT )ψT,1 (T t) = aT νT tα−1 Eα,α (−νT tα ) + o(1) ≡ aT f α,νT (t) + o(1).
+
+Plugging this back in the equation (4.40), we get (for α > 21 )
+                                         Z t
+                  1 − aT ⊤                                                        µ (T s)
+         YT (t) =       v1 µT (tT ) + aT     (t − s)α−1 [f α,νT (t − s) + o(1)]v1⊤ T      ds
+                    µT                                                               µT
+(4.45)                                   Z0 t                                   r
+                                aT                                                1 − aT 2 ⊤
+                       +p                     (t − s)α−1 [f α,νT (t − s) + o(1)]        (v1 ) λT (sT ) dBT,1 (s).
+                           T (1 − aT )µT 0                                          µT
+
+Now, let T → ∞, we see that the limit Y (·) of YT (·) should satisfy (4.22), where f α,ν̄ (t) and ν̄, κ̄ are given
+by (4.23) and (4.24).
+
+   The above equation (4.22) involves function f α,ν̄ (·) which is complicated. We desire to get a better
+equation form. This can be done, by a result from [17] pp.274–275.
+
+Proposition 4.2. Process Y (·) is a solution of (4.22) if and only if it is a solution to the following:
+                              Z t                                                 Z t
+                       ν̄                                                 κ̄ν̄
+                                                          1 − Y (s) ds +
+                                                                                                     p
+                                              α−1
+                                                    v1⊤                                 (t − s)α−1
+                                                                     
+(4.46)        Y (t) =               (t − s)                                                              Y (s)dB1 (s),   t ⩾ 0.
+                      Γ(α)     0                                         Γ(α)      0
+
+Moreover, both (4.22) and (4.46) admit a unique solution.
+
+   The fractional Brownian motion B H (t) can be expressed as
+                                           Z t                            Z 0
+                             1                                1                           1          1
+                                                                                                              
+              B H (t) =         1                (t − s)H− 2 dW (s) +            (t − s)H− 2 − (−s)H− 2 dW (s) ,
+                          Γ(H + 2 )         0                               −∞
+
+where W (t) is a Brownian motion, and H is the Hurst parameter associated with B H (t) [52]. Therefore, we
+can interpret (4.46) as a Volterra integral equation with Hurst parameter α − 21 ∈ (0, 12 ).
+
+
+4.3      The auxiliary processes and their scaling limits
+To proceed further, we now define the following auxiliary processes:
+                                    Z tT
+                          1 − aT
+              ΛT (t) =                     λT (r)dr
+                           T µT      0
+(4.47)                                ∞                   Z tT                         ∞ Z tT
+                          1 − aT    hX              k                                 X                  k                  i
+                     =                      aT Φ0                [φ∗k ∗ µT ](r)dr +              aT Φ0         [φ∗k ∗ dMT ](r) ,
+                           T µT                            0                                 0
+                                     k=0                                               k=1
+
+
+
+                       1 − aT            1 − aT h tT                                1 − aT
+                                                  Z                     i
+             XT (t) =         NT (tT ) =             λT (r)dr + MT (tT ) = ΛT (t) +        MT (tT )
+                        T µT              T µT     0                                 T µT
+(4.48)                          ∞                                 ∞ Z tT
+                       1 − aT h X         k tT ∗k
+                                             Z                                                  i
+                                                                  X             k
+                     =              aT Φ0        [φ ∗ µT ](r)dr +         aT Φ0 [φ∗k ∗ dMT ](r) ,
+                        T µT                  0                       0
+                                     k=0                                              k=0
+
+                                                                     31
+and
+                                         r                                     r
+                                              T µT                               1 − aT
+(4.49)                        ZT (t) =               XT (t) − ΛT (t) =                    MT (tT ).
+                                             1 − aT                                 T µT
+
+Clearly, each component of XT (·) is non-decreasing and non-negative; each component of ΛT (·) is strictly
+increasing and strictly positive; and ZT (·) is a martingale. Roughly speaking, since 1−a
+                                                                                       µT
+                                                                                          T
+                                                                                            is suggested to be
+                                               R tT                 1−aT
+a scaling factor of λT (t), a scaling factor of 0 λT (s)ds could be T µT .
+
+    To study the convergence of the above-defined auxiliary processes, let us recall a result of Kurtz ([44])
+first. Let M [0, ∞) be the space of (equivalence class of) R-valued, Borel measurable functions topologized
+by convergence in Lebesgue measure.1 A process X : [0, ∞) × Ω → R can be regarded as M [0, ∞)-valued
+random variable. Suppose a process X(·) is adapted to some fixed filtration F = {Ft }t⩾0 . We define
+                                          hX                             i
+(4.50)                   Vt (X(·)) = sup E      E[X(ti+1 ) − X(ti )|Fti ] ,  t > 0,
+                                                     i
+
+where the supremum is taken over all possible partitions of [0, t]. This is called conditional variation. When
+X(·) is monotone, then
+
+(4.51)                                         Vt (X(·)) = E|X(t)|,           ∀t > 0.
+
+    The following result is quoted from [44], pp.1033–1034, with small notational changes.
+
+Theorem 4.1. Let {Xn (·)} be a sequence of càdlàg, real-valued processes such that the following so-called
+Meyer-Zheng’s condition holds:
+                                                           
+(4.52)                   C(t) ≡ sup Vt (Xn (·)) + E |Xn (t)| < ∞         ∀t > 0.
+                                         n⩾1
+
+Then {Xn (·)} is relatively compact in M [0, ∞), i.e., there exists a subsequence Xnk (·) convergent in M [0, ∞),
+almost surely, and any limit point X(·) has a càdlàg version satisfying
+
+(4.53)                                   Vt (X(·)) + E[X(t)] ⩽ C(t),               ∀t > 0.
+
+In particular, if for each n ⩾ 1, Xn (·) is non-negative and nondecreasing, then the above conclusion holds
+only if
+
+(4.54)                                       0 ⩽ sup E[Xn (t)] < ∞,             t > 0.
+                                                  n⩾1
+
+    Now, we have the following result for our case.
+
+Proposition 4.3. The sequence (XT (·), ΛT (·), ZT (·)) satisfy Meyer-Zheng’s condition (4.52),
+
+(4.55)                                    lim ∥ΛT (·) − XT (·)∥∞ = 0,                 a.s.
+                                         T →∞
+
+Moreover, if (X(·), Z(·)) is a limit point of (XT (·), ZT (·)), then it is continuous and Z(·) is a martingale with
+                                                                 Z t
+                                                           1                 
+(4.56)                             Λ(t) = X(t) =                       Y (s)ds ε1 ,          t ⩾ 0,
+                                                         ε⊤
+                                                          1 v1    0
+   1 As indicated in [55] (see [36], Chapter VI, also) that this topology is much weaker than the Skorohod topology. It is known
+                                                                       R |fn (t)−f (t)|dt
+that fn (·) converges to f (·) in Lebesgue measure on [0, T ] if and if 0T 1+|f (t)−f (t)|
+                                                                                           goes to zero.
+                                                                               n
+
+
+
+
+                                                                 32
+with Y (·) being the solution of (4.22). Further,
+                                                 Z tp
+                                            1
+(4.57)                           Z(t) = p             Y (s)dB(s),                         t ⩾ 0,
+                                           ε⊤
+                                            1 v1 0
+
+for a 4-dimensional standard Brownian motion B(·) and consequently,
+
+                                                               1  t
+                                                                    Z        
+(4.58)                  ⟨ Z, Z ⟩(t) = diag X(t) = diag Λ(t) = ⊤       Y (s)ds I.
+                                                             ε1 v 1 0
+   Proof. Since NT (·) is a Hawkes process, its components are non-decreasing. So is ΛT (·). By (4.16), we
+have
+                                       1 − aT                C∥µT (·)∥∞ t    CµT
+           0 ⩽ E[ΛT (t)] = E[XT (t)] =         E[NT (tT )] ⩽              ⩽        t,    t⩾0
+                                        T µT                   1 − aT       1 − aT
+This implies that XT (·) and ΛT (·) satisfy Meyer-Zheng’s condition, as their each component is monotone
+non-decreasing2 . Also, by definition, each component of ZT (·) is a difference of non-decreasing functions,
+and                                     1                       1                 1
+                                                                                          = E[1⊤ XT (t)]|
+                                                   2                                  2                           2
+                     E|ZT (t)| ⩽ E|ZT (t)|2            = tr E ⟨ ZT (t), ZT (t) ⟩                                      .
+Consequently, ZT (·) also satisfies the Meyer-Zheng’s condition. Moreover,
+                                                           Z tT
+                                       1 − aT                           1−a
+                                                                               T
+(4.59)            XT (t) − ΛT (t) =             NT (tT ) −      λT (s)ds =       MT (tT ),
+                                        T µT                0              T µT
+                                                                                                                          Rt
+which is a martingle. By Doob’s inequality and the fact (2.35), i.e., ⟨ MT , MT ⟩(t) = diag                               0
+                                                                                                                               λT (r)dr,
+               h                         i  1 − a 2 h                   i      1 − a 2
+                                                  T                                     T
+              E sup |XT (s) − ΛT (s)|2 =                E sup |MT (sT )|2 ⩽ C              E|MT (tT )|2
+                 s∈[0.t]                      T µT        s∈[0,t]                  T µT
+(4.60)             1 − a 2
+                          T                C(1 − aT )∥µT (·)∥∞ t     1 − aT ∥µT (·)∥∞ t
+              ⩽C             E|NT (tT )| ⩽                        =C                    → 0.
+                      T µT                         T µ2T               µT     T µT
+
+This implies that the possible limits X(·) and Λ(·) of XT (·) and ΛT (·) will be the same, and nontrivial (due
+to (4.19)) although the factor 1−a
+                                T µT → 0.
+                                   T
+
+
+
+    Next, let (X(·), Z(·)) be a limit point of (XT (·), ZT (·)). Since the maximum jump size of XT (·) is 1−a
+                                                                                                          T µT
+                                                                                                              T
+                      q
+and that of ZT (·) is 1−a T µT , both are going to zero. Thus, X(·) and Z(·) are continuous. Since ZT (·) is a
+                             T
+
+
+martingale, so is Z(·). Now, for i = 2, 3, 4,
+
+                                            1 − aT tT
+                                                   Z
+(4.61)                  0 ⩽ E[vi⊤ ΛT (t)] =              E[vi⊤ λT (r)]dr → 0,   T → ∞.
+                                              T µT 0
+and
+
+(4.62)                 E|vi⊤ XT (t)| ⩽ |vi |E|XT (t) − ΛT (t)| + E[vi⊤ ΛT (t)] → 0,                      T → ∞.
+
+Therefore, for any possible limits (X(·), Λ(·)) of (XT (·), ΛT (·)), it holds
+
+(4.63)                             vi⊤ X(t) = vi⊤ Λ(t) = 0,             t ∈ [0, ∞), i = 2, 3, 4.
+
+For i = 1, we recall that
+                                             Z tT                           Z tT                   Z t
+                                   1 − aT                               1              s
+                      v1⊤ ΛT (t) =                     v1⊤ λT (s)ds =              YT ( )ds =            YT (s)ds.
+                                    T µT       0                        T    0         T            0
+   2 It was claimed in [38], p.2872, [17], p.270. [16], p.91, that these processes are C-tight, in the sense of [36], Chapter VI,
+
+p.315, 3.25 Definition, which we could not obtain.
+
+                                                                 33
+Thus, at the limit, one has                                                     Z t
+                                               v1⊤ X(t) = v1⊤ Λ(t) =                  Y (s)ds.
+                                                                                 0
+
+Then, recalling (4.63) and (4.60), we obtain
+                                                                    Z t
+                                                              1                    
+(4.64)                           Λ(t) = X(t) =                               Y (s)ds ε1 ,                t ⩾ 0.
+                                                            ε⊤
+                                                             1 v1    0
+
+Now, note
+                                                                                      Z tT
+                                1 − aT                    1 − aT
+(4.65)       ⟨ ZT , ZT ⟩(t) =          ⟨ MT , MT ⟩(tT ) =                                         diag λT (s)ds = diag ΛT (t).
+                                 T µT                      T µT                          0
+
+Thus, at the limit, it holds that
+                                                                                         Z t
+                                                               1                                        
+                       ⟨ Z, Z ⟩(t) = diag Λ(t) = diag X(t) = ⊤                                    Y (s)ds I,        t ⩾ 0.
+                                                            ε 1 v1                           0
+
+From the above we derive (4.57) by an argument of [61], p.203 (see also [16], p.63, [17] p.273 and [19], p.26).
+The rest of the conclusions are clear.
+
+
+4.4      Scaling limit of accumulative HFT volume
+We now observe the following:
+            r                  r                     r                     Z tT
+              1−a                1 − aT ⊤              1 − aT ⊤                        
+                    VT (tT ) =         v4 NT (tT ) =         v4 MT (tT ) +      λT (s)ds .
+              T µT                T µT                  T µT                0
+
+Furthermore,
+
+                                             Z t                    
+                v4⊤ λT (t) = v4⊤ µT (t) + aT      Φ0 φ(t − s)dNT (s)
+                                               0
+                                     Z t
+                = v4⊤ µT (t) + aT λ4      φ(t − s)d v4⊤ NT (s)
+                                                              
+
+                                     Z0 t                              Z t
+                     ⊤                                ⊤
+                                                                           φ(t − s) v4⊤ λT (s) ds.
+                                                                                             
+                = v4 µT (t) + aT λ4       φ(t − s)d v4 MT (s) + aT λ4
+                                         0                                                         0
+
+We have
+                                           Z t                                                   Z t
+(4.66)         v4⊤ λT (t) = v4⊤ µT (t) +           ψT,4 (t − s)(v4⊤ µT (s))ds +                        ψT,4 (t − s)d(v4⊤ MT (s)),
+                                               0                                                  0
+
+Then using Fubini theorem, we get
+                 Z tT                    Z tT                        Z tT  Z s                                    
+                        v4⊤ λT (s)ds =             v4⊤ µT (s)ds +                        ψT,4 (s − r)(v4⊤ µT (r))dr ds
+                   0                       0                             0           0
+                                                       Z tT  Z s
+                                                                                 
+                                                   +    ψT,4 (s − r)d v4⊤ MT (r) ds
+                                              0      0
+                                      Z tT                Z tT  Z tT −s           
+                                            ⊤
+                                    =      v4 µT (s)ds +                 ψT,4 (r)dr (v4⊤ µT (s))ds
+                                       0                    0       0
+                                             Z tT  Z tT −s            
+                                                             ψT,4 (r)dr d v4⊤ MT (s) .
+                                                                                    
+                                           +
+                                                        0      0
+
+
+
+
+                                                                    34
+Thus,
+        r                     r                            r                          Z tT
+          1 − aT                  1 − aT ⊤                    1 − aT ⊤                             
+                   VT (tT ) =             v4 NT (tT ) =               v4 MT (tT ) +         λT (s)ds
+            Tµ                     T µT                        T µT
+          r T                                                         Z tT  Z tT −s
+                                                                                       0
+             1 − aT h tT
+                       Z                        Z tT                                            
+                             d v4⊤ MT (s) +           v4⊤ µT (s)ds +                 ψT,4 (r)dr (v4⊤ µT (s))ds
+                                           
+        =
+               T µT     0                        0                      0     0
+                                     Z tT  Z tT −s                            i
+                                   +                  ψT,4 (r)dr d v4⊤ MT (s)
+                                       0       0
+                        r          h Z tT                  Z tT  Z tT −s
+                           1 − aT
+                                                                                                    i
+        = v4⊤ ZT (t) +                    v4⊤ µT (s)ds +                  ψT,4 (r)dr (v4⊤ µT (s))ds
+                            T µT      0                      0      0
+                Z tT Z ∞                                  Z ∞
+                             ψT,4 (r)drd v4⊤ ZT (s) +          ψT,4 (r)dr v4⊤ ZT (t)
+                                                                                   
+             −
+                Z0 ∞ tT −s      
+                                                           0
+
+                      ψT,4 (r)dr v4⊤ ZT (t) − RT (t).
+                                              
+        = 1+
+                    0
+
+with
+                                                           Z tT  Z tT −s
+                                1 − aT h tT ⊤
+                            r           Z                                                         i
+                RT (t) =                     v4 µT (s)ds +                ψT,4 (r)dr (v4⊤ µT (s))ds
+                                 T µT    0                   0     0
+                                    Z tT  Z ∞             
+                                                                ⊤
+                                                                        
+                                  −              ψT,4 (r)dr d v4 ZT (s).
+                                           0          tT −s
+
+Since     Z ∞                       ∞
+                                 Z ∞X                                      ∞
+                                                                           X                     k          aT λ4 ∥φ(·)∥1
+                ψT,4 (r)dr =                       (aT λ4 )k φ∗k (r)dr =         aT λ4 ∥φ(·)∥1        =                       .
+            0                       0                                                                     1 − aT λ4 ∥φ)(·)]∥1
+                                           k=1                             k=1
+
+Therefore, we have              r
+                                    1 − aT                    1
+                                                                        v4⊤ ZT (t) − RT (t).
+                                                                                  
+                                           VT (tT ) =
+                                     T µT             1 − aT λ4 ∥φ(·)∥1
+Now, we estimate RT (t).
+
+                    h 1 − a  Z tT                       2   Z tT  Z ∞
+                            T
+                                                                                                2i
+   E|RT (t)|2 ⩽ K                          |v4⊤ µT (s)|ds + E            ψT,4 (r)dr d v4⊤ ZT (s)
+                    T µT             0                                  0        tT −s
+        n (1 − a )µ h Z tT                 µ (s)                i2 Z tT  Z ∞           2                        o
+                                                       −1
+                T       T
+                                    v4⊤        T
+                                                                                ψT,4 (r)dr v4⊤ E ⟨ ZT , ZT ⟩(s) v4 ds
+                                                                                                               
+   ⩽K                                                           ds +
+                T           0                  µT                      0          tT −s
+      n                                h Z tT |µ (s)|    2 i
+        −α
+   ⩽ K T (ā + o(1))T α−1
+                          (µ̄ + o(1))t           T
+                                                       − 1 ds
+                                          0      µT
+                  Z tT  Z ∞
+           1 − aT                            2           o
+         +                      ψT,4 (r)dr |EλT (s)|ds ≡ I1 + I2 .
+            T µT 0          tT −s
+
+By our assumption, for any ε > 0, there exists a T0 > 0 such that
+
+                                                       µT (s)
+                                                              − 1 < ε,           s ⩾ T0 .
+                                                        µT
+Consequently,
+                                              KT0    Kε2 (tT − T0 )
+                                                  +    I1 ⩽         .
+                                               T           T
+This proves that I1 goes zero as T → ∞. Also, by the dominated convergence theorem,
+
+               1 − aT t  ∞
+                      Z     Z                 2                 Z t Z ∞              2
+         I2 =                       ψT,4 (r)dr |EλT (sT )|ds ⩽ C             ψT,4 (r)dr ds → 0.
+                 µT    0      (t−s)T                               0   (t−s)T
+
+
+
+                                                                      35
+Hence,
+                            r                                  Z ∞
+                                1 − aT                                      
+                                                                   ψT,4 (r)dr v4⊤ ZT (t)
+                                                                                         
+                        lim             VT (tT ) = lim 1 +
+                       T →∞      T µT              T →∞         0
+                                    Z ∞X   ∞                     2 Z tp
+                                                       k ∗k
+                                                                              Y (s)d v4⊤ B(s)
+                                                                                              
+                       = lim 1 +               (aT λ4 ) φ (r)dr ⊤
+                          T →∞         0   k=1
+                                                                  ε  v
+                                                                    1 1 0
+                                                    Z tp
+                                      4
+                       =p                                  Y (s)dW (s),
+                              ⊤
+                                                  
+                             ε1 v1 1 − λ4 ∥φ(·)∥1 0
+where
+                                             1 ⊤
+                                           W (s) =
+                                               v B(s),     s ⩾ 0,
+                                             2 4
+is a one-dimensional standard Brownian motion. The above leads to the following corollary.
+
+Corollary 4.1. Let                                         r
+                                                                1 − aT
+                                                 h(T ) =               .
+                                                                  T
+Then                                                  Z tp
+                              lim h(T )VT (tT ) = c       Y (s)dW (s) ≡ f (t),    t ⩾ 0,
+                             T →∞                      0
+
+for some function positive c(·), and one-dimensional standard Brownian motion W (·).
+
+
+5       Dynamics of the LOB with Hawkess Processes
+Combining the esults in the above section, we obtain the following system for the LOB volume density:
+      
+                     h                                                                    Z ι            i
+                                                       −
+      
+         du(t, x) =   ηu   (t, x) − βsgn (x)[u  (t, x)]   − ζu(t, x) +  J(x, u(t, x)) + G x,    u(t, y)dy    dt
+      
+                        xx                    x
+      
+      
+      
+      
+      
+                                                                                            −ι
+                                  p
+      
+      
+      
+                       +cu(t, x) Y (t)dW (t),          t ⩾ 0, x ∈ (−L, L),
+(5.1)    u(0, x) = u0 (x),      x ∈ [−L, L],
+      
+      
+         u(t, ±L) = 0,       t ⩾ 0,
+      
+      
+      
+      
+      
+                      Z t                                        Z t
+                  ν̄                                        κ̄ν̄
+                                       v1 1 − Y (s) ds +
+                                   α−1 ⊤
+                                                                                  p
+                                                                      (t − s)α−1 Y (s)dB1 (s), t ⩾ 0.
+                                                    
+       Y (t) =            (t − s)
+      
+      
+                  Γ(α) 0                                    Γ(α) 0
+
+Also, we recall that
+                                                             +                         − 
+(5.2)           J(x, u(t, x)) = −sgn (x) j(|x|) u(t, |x|) − u0 + j(−|x|) u(t, −|x|) + u0     ,
+
+with j(x) being positive and increasing for x < 0, decreasing for x > 0. Also, G(x, ℓ) is strictly decreasing
+in ℓ, with G(x, 0) = 0. Now, we let H = L2 (−L, L) and A : D(A) ≡ W 2,2 (−L, L) ∩ W01,2 (−L, L) ⊂ H → H
+be a linear densely defined operator on H as
+
+                                                Au = −ηuxx + ζu,
+
+with η, ζ positive constants. With the Direchlet boundary condition, it is know that A is self-adjoint, positive-
+definite, and −A generates a C0 -semigroup e−At which is analytic (see [57]). Further, for any γ ∈ R, Aγ can
+be well-defined, satisfying
+                                                      C
+                                          ∥Ae−At ∥ ⩽ γ ,     t > 0.
+                                                      t
+
+
+                                                           36
+We denote H γ = D(Aγ ) with the norm |ξ|H γ = |Aγ ξ|H for all ξ ∈ H γ . See [18], Chapter 2, Section 5, for
+details. Also, we denote
+                                                                        Z ι          
+                                                     −
+                      F (u(t)) = −βsgn (·)[ux (t, ·)] + J(· , u(t)) + G · ,  u(t, y)dy .
+                                                                                 −ι
+
+Then the first equation in (5.1) can be written as
+                                                          √
+(5.3)                  du(t) = − Au(t) + F (u(t)) dt + cu(t) Y (t)dW (t),             t ⩾ 0.
+
+We introduce the following notion. A process u(·) is called a mild solution to the above, if the following
+holds
+                         Z t                                   Z t               p
+        u(t) = e−At u0 +     e−A(t−s) Fe(u(t)) + F (u(s)) ds +     e−A(t−s) cu(s) Y (s)dW (s),
+                                                        
+(5.4)                                                                                            t ⩾ 0.
+                            0                                        0
+
+
+    It is known that the stochastic Volterra integral equation in (5.1) admits a unique solution Y (·). Next,
+is easy to see that
+                                                 ν̄v1⊤ 1 α
+                                  0 ⩽ EY (t) ⩽          t ≡ Ctα ,     t ⩾ 0.
+                                                αΓ(α)
+We now define
+                                    τk = inf{t > 0 Y (t) > k},           k > 0.
+
+Then, τk is a stopping time and for each K > 0,
+
+                                                                               Ctα
+                                         Z           Z
+                                                                    Y (t)
+                            P(τk > K) =         dP ⩽                      dP ⩽     .
+                                             (τk >K)         (τk >K) K          K
+
+Hence, for given finite time horizon T > 0, one has
+
+                                                 lim τk ∧ T = T,
+                                                k→∞
+
+and
+                                       0 ⩽ Y (t) ⩽ k,        t ∈ [0, τk ∧ T ].
+
+Therefore, to establish the well-posedness of (5.1), it suffices to show that (5.3) is well-posed (for any initial
+state u0 ) over [0, τk ].
+
+   Now, the SPDE in (5.1), or (5.3), on [0, τk ] is exactly covered by the result of [15], p.3771. Thus, we have
+the following result.
+
+Theorem 5.1. Under the above framework, SPDE (5.3) on [0, τk ] admits a unique solution u(·), with
+                                           h        i
+(5.5)                                sup E |u(t)|2 1 < ∞.
+                                           t∈[0,τk ]         H2
+
+
+
+
+6       Price Dynamics
+The bid and ask price dynamics are determined by the LOB dynamics. When the ask (bid) queue is depleted,
+the price moves up (down) to the next level of the order book. We assume that the order book contains no
+gaps so that the price increments are equal to one tick, which is δ as defined in Section 3.1. When the bid
+queue is depleted, the price decreases by one tick. When the ask queue is depleted, the price increases by
+one tick. On the other hand, if the queue sizes increase rapidly in a short period of time, it means there are
+                                                        37
+excessive amount of limit orders, which will likely be transferred to market orders and be executed towards
+the opposite direction. When the ask queue size increases n times, the price will move down n ticks. When
+the bid queue size increases n times, the price will move up n ticks.
+    We use a simple example to illustrate how the LOB dynamics determine the bid and ask prices. Suppose
+in the LOB below, there is a bid order of 10,000 shares, then the first 2 queues on the ask side will be
+depleted, and the ask price will moving up 2 ticks, rising from $100.01 to $100.03. All 3 LOB activities
+affect the ask and bid queues. Submission of limit orders increase the queues, while cancellation of limit
+orders as well as market orders from the opposite side decrease the queues. Therefore, the price changes are
+determined by the volume changes, and we model the volume by the order book depth [14].
+   Let Da (t) (Db (t)) be the volume of limit ask (bid) orders at the top of the LOB at time t. The order
+book depth can be expressed as
+                                       Z ι                        Z 0
+                              Da (t) =     u(t, x)dx,    Db (t) =     u(t, x)dx
+                                                0                           −ι
+
+Let the change of the order book depth in the time interval [t, t + dt] be dDa (t) and dDb (t). Note that since
+u(t, x) > 0 on the ask side and u(t, x) < 0 on the bid side, Da (t) > 0 and Db (t) < 0. We now discuss the
+situation in a little details below.
+                                                                                                  a
+   • When dDa (t) < 0, the ask queue decreases and the ask price increases by −Ca dD    (t)
+                                                                                   D a (t) ticks, with some
+                                                                                 a
+constant Ca > 0. When dDa (t) > 0, the ask price decreases by Ca dD    (t)
+                                                                  D a (t) ticks. Therefore, the price impact
+                                   a
+from the ask queue is −Ca dD    (t)
+                           D a (t) .
+
+   • When dDb (t) > 0, Db (t) increases, but since Db (t) < 0, this means that the bid queue decreases, and
+                                   b
+the bid price decreases by −Cb dD    (t)
+                                D b (t)
+                                         ticks, for some constant Cb > 0. When dDb (t) < 0, the bid queue
+                                                        b
+increases, and the bid price increases by Cb dD    (t)
+                                              D b (t)
+                                                       ticks. From the above, we see that the price impact from
+                         b
+the bid queue is Cb dD   (t)
+                    D b (t)
+                             .
+   In summary, the ask and bid price changes will be:
+                                                       dDa (t)                       dDb (t)
+                                      dsa (t) = −δCa           ,    dsb (t) = δCb
+                                                        Da (t)                        Db (t)
+and the price change will be
+                                          1 a                    δ  dDb (t)     dDa (t) 
+                              dS(t) =       (ds (t) + dsb (t)) =    Cb b     − Ca a        .
+                                          2                      2    D (t)       D (t)
+We do not assume any condition on Ca and Cb . Let us now find the dynamics of Da (t) and Db (t). Clearly,
+                       Z ι                Z ι
+           dDa (t) = d      u(t, x)dx =       du(t, x)dx
+                         0                  0
+              Z ι nh                                        i     Z ι         p            o
+           =         ηuxx (t, x) − ζu(t, x) + F (x, u(t, ·) dt +      cu(t, x) Y (t)dW (t) dx
+              Z0 ι nh                                         i o
+                                                                   0
+                                                                         Z ι            p
+           =         ηuxx (t, x) − ζa u(t, x) + F (x, u(t, ·)) dt dx + c       u(t, x)dx    Y (t)dW (t)
+              Z0 ι nh                                        i o
+                                                                             0
+                                                                               p
+           =         ηuxx (t, x) − ζu(t, x) + F (x, u(t, ·)) dt dx + cDa (t) Y (t)dW (t).
+                  0
+
+Similarly,
+                             Z 0 nh                                          i o             p
+               dDb (t) =              ηuxx (t, x) − ζu(t, x) + F (x, u(t, ·)) dt dx + cDb (t) Y (t)dW (t).
+                              −ι
+                                                               38
+Therefore, we have the price dynamics model as
+           
+                      δ                    δc b       a
+                                                        p
+            dS(t) = [νb (t) − νa (t)]dt + (C − C ) Y (t)dW (t),             S(0) = S0 > 0,
+           
+           
+                      2 Z                  2
+(6.1)                       t                                     Z t
+                       ν̄                                    κ̄ν̄
+                              (t − s)α−1 v1⊤ 1 − Y (s) ds +
+                                                                                p
+                                                                      (t − s)α−1 Y (s)dB1 (s),
+                                                      
+            Y (t) =                                                                                     t ⩾ 0.
+           
+           
+                     Γ(α) 0                                 Γ(α) 0
+where                                     Z ιh
+                                     Ca                                                i
+                            νa (t) =          ηu xx (t, x) − ζu(t, x) + F (x, u(t, ·))  dx,
+                                    Da (t) 0
+                                          Z 0h
+                                     Cb                                                i
+                            νb (t) = b         ηuxx (t, x) − ζu(t, x) + F (x, u(t, ·)) dx.
+                                    D (t) −ι
+Since νa (·) and νb (·) are depending on u(· , ·), the above system is not closed. Therefore, essentially, we need
+to solve (5.1) together with (6.1) to get the price process S(·).
+
+
+7      Numerical Tests
+In this section, we look into our model numerically based on existing literature, then point out potential
+advantages of our model, comparing it to the C-M model and some other existing models, from the perspective
+of real-market data.
+    We divide our model into two parts (without stating the initial and boundary conditions) as below: the
+stochastic partial differential equation (SPDE)
+                        h                                                                         i
+                                                          −
+(7.1)        du(t, x) = ηuxx (t, x) − β sgn(x) [ux (t, x)] − ζu(t, x) + J(x, u(t, x)) + G(x, ℓ(t)) dt
+                                p
+                      + cu(t, x) Y (t)dW (t), t ⩾ 0, x ∈ (−L, L),
+
+and the singular stochastic integral equation (SSIE)
+                            Z t                                     Z t
+                       ν̄                                      κ̄ν̄
+                                (t − s)α−1 v1⊤ 1 − Y (s) ds +
+                                                                                  p
+                                                                        (t − s)α−1 Y (s)dB1 (s).
+                                                        
+(7.2)         Y (t) =
+                      Γ(α) 0                                  Γ(α) 0
+
+    The numerical challenges of solving the SPDE (7.1) and SSIE (7.2) are in the following.
+
+    1. For the SPDE (7.1), the noise is smooth in space and white in time, but multiplicative, and the diffusion
+       term depends on Y (t) that is not smooth in time. In the existing literature for stochastic ODEs (and
+       some stochastic PDEs), stability and convergence of the numerical solutions are established when the
+       diffusion term is globally Lipschitz continuous and satisfies the linear growth condition. We refer the
+       readers to references [43], [33], [53] for the case of stochastic ODEs, and references [26], [34], [27], [21],
+       [50], [7], [39]) for the case of stochastic PDEs. Here the diffusion term fails the assumptions such that
+       stability and convergence are unknown.
+
+    2. The drift term is nonlinear in the SPDE (7.1). As far as we know in existing literature, to establish
+       the stability and convergence of the numerical solutions, the drift term should be globally Lipschitz
+       continuous or one-sided Lipschitz continuous (nonlinear but behaves polynomially together with some
+       other growth conditions). We refer the readers to references [43], [26], [27] for global Lipschitz case
+       and [33], [53], [34], [21], [50], [7], [39] for one-sided Lipschitz case. The drift term fails these assumptions.
+
+    3. For the SPDE (7.1), when the changes of limit order volume density are small and/or the amount of
+       volume density that got canceled at a distance x from the mid-price is large, i.e., β/η is large, the
+       problem could be convection dominated. In this case, standard discretization methods cannot be used,
+                                                           39
+     and special methods should be designed for this case to avoid spurious oscillations in the numerical
+     solutions. This type of problem was investigated by many references, so we do not list all the references
+     here. We just refer the readers to monographs [56], [63] for a detailed description of the numerical
+     techniques.
+
+  4. The SSIE (7.2) is a singular integral equation of the second kind. Some existing numerical methods
+     could be employed, i.e., the Galerkin-Petrov method, the Collocation method, the discrete Galerkin
+     method, etc. The discretized formulation of this SSIE will result in an ill-conditioned linear system
+     such that regularization techniques or preconditioning methods are required to improve the condition
+     number of our discretized formulation. The singularity of the SSIE (7.2) in the kernel has different
+     intensity based on the values of α, and then appropriate strategies should be chosen to improve the
+     accuracy, i.e., regularization, singularity subtraction, Cauchy principal value, appropriate quadrature
+     rules, etc.
+
+  5. The regularity of the solutions of the SPDE (7.1) and the SSIE (7.2) is not strong enough to get any
+                                                                                          1
+     theoretical numerical results. For example, the solution of the SPDE (7.1) is H 2 in space, which is
+     too weak to establish the stability results, high moment results, or the error estimates of the numerical
+     methods, including finite element methods, finite difference methods, discontinuous Galerkin methods,
+     and so on.
+
+  6. The SSIE (7.2) involves the stochasticity. The computational complexity is higher than the determin-
+     istic case. We skip this efficiency discussion for stochastic computation which has been a hot topic for
+     a few years. Not only the efficiency is complex, but also the accuracy is challenging and unknown.
+     There were some references investigating the numerics for the singular integral equations (SIE), but
+     very few results discuss the numerics for the singular stochastic integral equation (SSIE). Based on
+     existing literature [62], [48] (the assumptions on the integrations of the kernels are made in [62]), we
+     summarize the minimal assumptions on the SSIE (7.2) to guarantee the convergence of the numerical
+     methods (possibly no order depending on the intensity of the singularity):
+
+      (a) Drift term is Lipschitz continuous and satisfies linear growth condition
+      (b) The derivative of the drift term is Lipschitz continuous
+      (c) Diffusion term is Lipschitz continuous and satisfies linear growth condition
+      (d) p-moment of the strong solution is bounded
+
+     Our SSIE (7.2) fails the assumptions, so the numerical convergence of our SSIE (7.2) is another open
+     problem.
+
+   Due to the above numerical challenges and some of them are open problems, we leave the numerics for our
+model as open problems to interesting readers in the area of scientific computing and stochastic computation.
+Instead, we do some tests showing the potential advantages of our proposed model, comparing to the C-M
+model in reference [14] and other similar models.
+
+   Test 1. Depth of the Order Book.
+   In this test, the market depth of the order book is considered. The model bid and model ask in the real
+market order book could possibly generate several different patterns. Our model has nonlinear structures in
+the convection term and other nonlinear terms, i.e., the truncation/sign functions indicate the bid orders and
+ask orders. The nonlinear model matches with the real market data and could potentially capture different
+patterns in different scenarios. The following are different patterns of data-bid and data-ask based on the
+                                                     40
+real market data. Various patterns even random ones could be obtained based on different ticker symbols or
+the same ticker symbol during different time periods. Therefore, we consider the snapshot with large model
+bid sizes and ask sizes to avoid random patterns. In Figures 2-4, bid prices decrease from the left to the
+right, and the ask prices increase from the left to the right. Figure 2 is a snapshot of the model bid/ask
+sizes with respect to the bid/ask prices for the ticker symbol ‘SPXS’. Figure 3 shows a pattern over several
+minutes. The model bid and model ask keep the same such that the model bid and model ask closest to
+the stock price dominate. Figure 4 shows another pattern over a longer time. The model bid and model ask
+move a lot such that the graphs look like log-normal distribution. Note that the bid sizes and ask sizes in
+the tails are not zeros since they are just relatively small comparing to the peak sizes.
+
+
+
+
+      Figure 2: A snapshot of the model bid sizes and model ask sizes for the ticker symbol ‘SPXS’.
+
+
+
+
+                                                    41
+Figure 3: The sum of the model bid and model ask over several minutes when stock prices of ‘SPXS’ keep
+the same.
+
+
+
+
+Figure 4: The sum of the model bid and model ask over longer time when stock prices of ‘SPXS’ change.
+
+
+                                                 42
+    Test 2. The Volatility.
+    The rough volatility originates from the empirical observation that log-volatility behaves like a fractional
+Brownian motion, and it is a very important concept in financial mathematics to model the volatility of
+financial assets, especially for short-term fluctuations. Its advantages include better capturing complex
+realistic market dynamics, better pricing and hedging derivatives, robustness to high-frequency noise, power
+for predictivity, and so on.
+    Here we do some tests showing that realized volatility often exhibits characteristics of “roughness” in
+real market data, which illustrates from another perspective that our model could perform better than the
+constant volatility in [14]. For example, Figure 5 uses the close prices to plot the realized volatility of SPY.
+During the 2-hour time period, there were some events in the beginning such that the stock prices were more
+volatile and hence the realized volatility looked very rough. Figure 6 shows the realized volatility of SPY
+based on the HFT data. We can see that the volatility increases much immediately after a time point, and
+before that, the volatility is relatively small but oscillates.
+
+
+
+
+     Figure 5: Minute-level Realized Volatility of SPY from 2024-11-13 08 AM. to 2024-11-13 10 AM.
+
+
+
+
+                                                      43
+            Figure 6: Microsecond-level Realized Volatility of SPY around 2024-11-26 14:00:00.
+
+
+   Besides, the “roughness” of the realized volatility can also be observed based on the real-time data in
+some other aspects. For example, the autocorrelations of increments in realized volatility show a power-law
+decay, the empirical studies carried out by some existing references, and so on.
+
+
+8    Conclusion
+In this paper, we have derived an HFT model in which the market orders are allowed and the scaling limit
+of the multi-dimensional (self-exciting) nearly unstable Hawkes process with power tails has been used to
+describe the HFT order.
+
+    Based on the order book dynamics, we also created a middle price dynamics model in the same market.
+We can see that among all the parameters, α, the parameter that measures how frequently the metaorder
+splitting strategy is used, has the most significant impact. It turns out that the more frequently the strategy
+is used, the larger volatility there will be in the price change.
+
+
+A     Technical Appendix
+
+In this appendix, we calculate the eigenvalues of Φ0 (and Φ⊤
+                                                           0 ), where
+                                                                                         
+                           1         0               β2             (β1 + β2 + β2 β3 − 1)
+                          0         1      (β1 + β2 + β2 β3 − 1)            β2           
+                    Φ0 = 
+                                                                                         
+                                                                                          
+                          β2       β2 β3        (β1 + β2 )                  0            
+                          β2 β3      β2               0                  (β1 + β2 )
+
+
+
+
+                                                      44
+Let the eigenvalue be λ.
+
+                 1−λ             0                β2               β1 + β2 + β2 β3 − 1
+                  0             1−λ      β 1 + β2 + β2 β3 − 1              β2
+  det(Φ0 − λI) =
+                  β2            β2 β3        β1 + β 2 − λ                  0
+                 β2 β3           β2                0                  β1 + β2 − λ
+  = λ4 − (2β1 + 2β2 + 2)λ3 + (β12 + 4β1 − β22 + 2β1 β2 + 4β2 − 2β22 β32 − 2β22 β3 − 2β1 β2 β3 + 2β2 β3 + 1)λ2
+  −(2β12 + 2β1 − 2β23 − 2β1 β22 + 4β1 β2 + 2β2 − 2β23 β32 − 2β1 β22 β32 − 2β22 β32 − 2β23 β3 − 4β1 β22 β3
+  −2β12 β2 β3 + 2β2 β3 )λ
+  +(β12 − 2β1 β23 − β12 β22 + 2β1 β2 + β24 β34 + 2β24 β33 + 2β1 β23 β33 − 2β23 β33 − β24 β32 + 2β1 β23 β32 − 4β23 β32
+  +β12 β22 β32 − 4β1 β22 β32 + β22 β32 − 2β24 β3 − 2β1 β23 β3 − 4β1 β22 β3 + 2β22 β3 − 2β12 β2 β3 + 2β1 β2 β3 )
+                              
+  = λ − (β2 − β2 β3 + 1) λ3 − (2β1 + β2 + β2 β3 + 1)λ2 + (β12 + 2β1 − 2β22 + 2β2 − β22 β32
+  −2β22 β3 + 2β2 β3 )λ − (β12 − 2β1 β22 − β12 β2 + 2β1 β2 − β23 β33 − 3β23 β32 − 2β1 β22 β32 + β22 β32
+                                                           
+  −2β23 β3 − 4β1 β22 β3 + 2β22 β3 − β12 β2 β3 + 2β1 β2 β3 )
+                                                                                                
+  = λ − (β2 − β2 β3 + 1) λ + (β2 + β2 β3 − 1) λ − (β1 + β2 β3 ) λ − (β1 + 2β2 + β2 β3 ) = 0.
+
+Therefore, we get the eigenvalues
+
+          λ1 = β1 + β2 β3 + 2β2 ,       λ2 = −β2 β3 + β2 + 1,        λ3 = β1 + β2 β3 ,      λ4 = −β2 β3 − β2 + 1.
+
+
+   Acknowledgement. The authors would like to thank the anonymous referees for their suggestive
+comments which lead to this improved version.
+
+
+References
+[1] R. Almgren and N. Chriss, Optimal execution of portfolio transactions, J. Risk, 3 (2001), 5–39.
+
+[2] A. Andersen, A Point Process Model for the High-Frequency Dynamics of a Limit Order Book, PhD
+    Dissertation, Columbia University, 2014.
+
+[3] E. Bacry, K. Dayri, and J. F. Muzy, Non-parametric kernel estimation for symmetric hawkes processes.
+    Application to high frequency financial data. European Physics Journal B, 85 (2012), 157–172.
+
+[4] E. Bacry, I. Mastromatteo, and J. F. Muzy, Hawkes process in finance, Market Microstructure and
+    Liquidity, 1 (2015), Article No. 1550005.
+
+[5] E. Bacry, S. Delattre, M. Hoffmann, and J. F. Muzy, Some limit theorems for Hawkes processes and
+    application to financial statistics, Stoch. Proc. Appl., 123 (2013), 2475–2499.
+
+[6] E. Bacry, S. Delattre, M. Hoffmann, and J. F. Muzy, Modelling microstructure noise with mutually
+    exciting point processes, Quant. Finance, 13 (2013), 65–77.
+
+[7] M. Beccari, M. Hutzenthaler, A. Jentzen, R. Kurniawan, F. Lindner, and D. Salimova, Strong and
+    weak divergence of exponential and linear-implicit Euler approximations for stochastic partial differential
+    equations with superlinearly growing nonlinearities, 2019.
+
+
+                                                              45
+[8] E. Bacry, T. Jaisson, and J. Muzy, Estimation of slowly decreasing Hawkes kernels: Application to high
+    frequency order book modelling, Quant. Finance, 16 (2016), 1179–1201.
+
+[9] J. P. Bouchaud, M. Mezard, and M. Potters, Statistical properties of stock order books: empirical results
+    and models, Quant. Finance, 2 (2004), 251–256.
+
+[10] P. Bremaud and L. Massoulie, Stability of nonlinear Hawkes process, Ann. Probab., 24 (1996), 1563–
+    1588.
+
+[11] L. Caestensen, Hawkes Processes and Combinatorial Transcriptional Regulation, PhD Dissertation,
+    University of Copenhagen, 2010.
+
+[12] R. Cont and A. Larrard, Price dynamics in a Markovian limit order market, SIAM J. Financial Math.,
+    4 (2013), 1–25.
+
+[13] R. Cont, A. Kukanov, and S. Stoikov, The price impact of order book events, J. Financial Econometrics,
+    12 (2014), 47–88.
+
+[14] R. Cont and M. S. Müeller, A stochastic PDE model for limit order book dynamics, SIAM J. Financial
+    Math., 12 (2021), 744–787.
+
+[15] G. Da Prato, A. Jentzen, and M. Röckner, A mild Itô formula for SPDEs, Trans. AMS, 372 (2019),
+    3755–3807.
+
+[16] O. El Euch, Quantitative Finance under Rough Volatility, PhD Dissertation, Sorbonne University, 2018.
+
+[17] O. El Euch, M. Fukasawa, and M. Rosenbaum, The microstructural foundations of leverage effect and
+    rough volatility, Finance and Stoch., 22 (2018), 243–280.
+
+[18] K-J. Engel and R. Nagel, One-Parameter Semigroups of linear Evolution Equations, Springer, 2000.
+
+[19] O. El Euch, and M. Rosenbaum, The characteristic function of rough Heston models, Math. Finance,
+    29 (2018), 3–38.
+
+[20] W. Feller, An Introduction to Probability Theory and Its Applications, Vol. II, John Wikey & Sons,
+    New York, 1971.
+
+[21] X. Feng, Y. Li and Y. Zhang, Finite element methods for the stochastic Allen-Cahn equation with
+    gradient-type multiplicative noise, SIAM J. Numer. Anal., 55 (2017), 194–216.
+
+[22] T. Foucault, O. Kadan, and E. Kandel, Limit order book as a market for liquidity, Review Financial
+    Studies, 18 (2005), 1171–1217.
+
+[23] R, Gorenflo, A. A. Kilbas, F. Mainardi, and S. V. Rogosin, Mittag-Leffler Function, Related Topics and
+    Applications, Springer, 2014.
+
+[24] J. Gatheral, T. Jaisson, and M. Rosenbaum, Volatility is rough, Quant. Finance, 18 (2018), 933–949.
+
+[25] G. Gripenberg, S. Londen, and O. Staffans Volterra integral and functional equations, Encyclopedia of
+    Mathematics and Its Applications, vol. 34, Cambridge Univ. Press, Cambridge, 1990.
+
+[26] I. Gyöngy and A. Millet, On discretization schemes for stochastic evolution equations, Potential analysis,
+    23 (2005), 99–134.
+
+                                                      46
+[27] I. Gyöngy, S. Sabanis and D. Šiška, Convergence of tamed Euler schemes for a class of stochastic
+    evolution equations, Stochastics and Partial Differential Equations: Analysis and Computations, 4 (2016),
+    225–245.
+
+[28] H. J. Haubold, A. M. Mathai, and R. K. Saxena, Mittag-Lefller functions and their applications, J.
+    Appl. Math., (2011), 298628.
+
+[29] S. J. Hardiman, N. Bercot, and J. P. Bouchaud, Critical reflexivity in financial markets: a Hawkes
+    process analysis, European Physical J. B, 86 (2014), 1–9.
+
+[30] A. G. Hawkes, Spectra of some self-exciting and mutually exciting point processes, Biometrika, 58 (1971),
+    83–90.
+
+[31] A. G. Hawkes and D. Oakes, A cluster process representation of a self-exciting process, J. Appl. Probab.,
+    11 (1974), 493–503.
+
+[32] S. L. Heston, A closed-form solution for options with stochastic volatility with applications to bond and
+    currency options, Review Financial Studies, 6 (1993), 327–343.
+
+[33] D. Higham, X. Mao, and A. Stuart, Strong convergence of Euler-type methods for nonlinear stochastic
+    differential equations, SIAM J. Numer. Anal., 40 (2002), 1041–1063.
+
+[34] M. Hutzenthaler, A. Jentzen and P. Kloeden, Strong and weak divergence in finite time of Euler’s method
+    for stochastic differential equations with non-globally Lipschitz continuous coefficients, Proceedings of the
+    Royal Society A: Mathematical, Physical and Engineering Sciences, 467 (2010), 1563–1576.
+
+[35] E. A. Jaber, M. Larsson, and S. Pulido, Affine Volterra processes, Ann. Appl. Probab., 29 (2019),
+    3155–3200.
+
+[36] J. Jacod and A. N. Shiryaev, Limit Theorems for Stochastic Processes, Springer-Verlag, Berlin, 1987.
+
+[37] T. Jaisson and M. Rosenbaum, Limit theorems for nearly unstable Hawkes processes. Ann. Appl.
+    Probab., 25 (2015), 600–631.
+
+[38] T. Jaisson and M. Rosenbaum, Rough fractional diffusions as scaling limits of nearly unstable heavy
+    tailed Hawkes processes, Ann. Appl. Probab., 26 (2016), 2860–2882.
+
+[39] A. Jentzen and P. Pušnik, Strong convergence rates for an explicit numerical approximation method
+    for stochastic evolution equations with non-globally Lipschitz continuous nonlinearities, IMA J. Numer.
+    Anal., 40 (2020), 1005–1050.
+
+[40] D. G. Kendall, Stochastic processes and population growth. J. Roy. Statist. Soc., 11 (1949), 230–264.
+
+[41] M. Kirchner, Hawkes and INAR(∞) processes. Stoch. Proc. Appl.. 126 (2016), 249–2525.
+
+[42] A. Kirilenko, A. Kyle, M. Samadi, and T. Tuzun, The flash crash: The impact of high frequency trading
+    on an electronic market, J. Finance, 72 (2014), 967–998.
+
+[43] P. Kloeden and E. Platen, Numerical Methods for Stochastic Differential Equations, Springer, 1991.
+
+[44] T. Kurtz, Random time change and convergecne in distribution under the Meyer-Zheng conditions, Ann.
+    Probab., 19 (1991), 1010–1034.
+
+[45] P. Laub, T. Taimre, and P. Pollet, Hawkes processes, arxiv.org/abs/1507.02822, 2015.
+                                                       47
+[46] P. J. Laub, Y. Lee, and T. Taimre, The Elements of Hawkes Processes, Springer, 2021.
+
+[47] C. A. Lehalle and S. Lareuelle, Market microstructure in practice, World Scientific, 2018.
+
+[48] M. Li, C. Huang, and Y. Hu, Numerical methods for stochastic Volterra integral equations with weakly
+    singular kernels, IMA J. Numer. Anal.,, 42 (2022), 2656–2683.
+
+[49] X. Lu and F. Abergel, High dimensional Hawkes processes for limit order books modelling, empirical
+    analysis and numerical calibration Quant. Finance, 18 (2018), 249–264.
+
+[50] A. Majee and A. Prohl, Optimal Strong rates of convergence for a space-time discretization of the
+    stochastic Allen-Cahn equation with multiplicative noise, Comput. Methods Appl. Math., 18 (2018),
+    297–311.
+
+[51] V. Manahov, High-frequency trading order cancellations and market quality: Is stricter regulation the
+    answer? Int. J. Finance & Economics, 26 (2021), 5385–5407.
+
+[52] B. B. Mandelbrot and J. W. Van Ness, Fractional brownian motions, fractional noises and applications.
+    SIAM Review, 10 (1968), 422–437.
+
+[53] X. Mao, Stochastic differential equations and applications, 2nd Edition, Elsevier, 2007.
+
+[54] A. J. Menkveld, High frequency trading and the new market makers, J. Financial Markets, 16 (2013),
+    712–740.
+
+[55] P. A. Meyer and W. A. Zheng, Tightness criteria for laws of semimartingales. Ann. Inst. H. Poincaré
+    Probab. Statist., 20 (1984), 353–372.
+
+[56] K. W. Morton, Numerical solution of convection-diffusion problems, Chapman & Hall, 1996.
+
+[57] A. Pazy, Semigroup of Linear Operators and Applications to Partial Differential Equations, Springer-
+    Verlag, New York, 1983.
+
+[58] C. Parlour, Price dynamics in limit order markets, Review Financial Studies, 11 (1998), 789–816.
+
+[59] P. Protter, Stochastic Integration and Differential Equaitions, 2nd Edition, Springer, 2005.
+
+[60] P. Protter, Q. Wu, and S. Yang, Order book queue Hawkes-Markovian modeling, arxiv.org/pdf
+    /2107.09629.pdf, 2021.
+
+[61] D. Revus and M. Yor, Continuous Martingales and Brownian Mmotion, Springer, 2013.
+
+[62] A. Richard, X. Tan, and F. Yang, Discrete-time simulation of stochastic Volterra equations, Stochastic
+    Processes and their Applications, 141 (2021), 109–138.
+
+[63] H.-G. Roos, Robust numerical methods for singularly perturbed differential equations, Springer, 2008.
+
+[64] I. Rosu, A dynamic model of the limit order book, Review Financial Studies, 22 (2009), 4601–4641.
+
+[65] E. Said, A. B. H. Ayed, A. Husson, and F. Abergel, Market impact: A systematic study of limit orders,
+    Market Microstructure and Liquidity, 3 (2018), 1850008.
+
+[66] V. Serov, Fourier Series, Fourier Transform and Their Applications to Mathematicao Physics, Springer
+    2017.
+
+                                                     48
+[67] A. Subrahmanyam and H. Zheng, Limit order placement by high-frequency traders, Borsa Istanbul
+    Review, 16 (2016), 185–209.
+
+[68] M. Westcott, A note on the non-homogeneous Poisson cluster process, J. Appl. Probab., 14 (1977),
+    396–398.
+
+
+
+
+                                                 49
+

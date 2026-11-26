@@ -1,0 +1,47 @@
+[
+  {
+    "url": "https://www.ml-quant.com",
+    "name": "Interpretable ML for High-Frequency Execution",
+    "snippet": "4 days ago — arXiv article evaluates the efficiency of four deep learning models in predicting high-frequency returns in equities, 2025 Event-Based Limit ...",
+    "host_name": "www.ml-quant.com",
+    "rank": 0,
+    "date": "Sep 29, 2026",
+    "favicon": ""
+  },
+  {
+    "url": "https://www.alphaxiv.org",
+    "name": "Trading in the Sunshine or in the Shade: Market Impact",
+    "snippet": "The Market Maker's Dilemma: Navigating the Fill Probability vs. Post-Fill Returns Trade-Off 23 Nov 2025 Automated Market Making and Arbitrage Profits in the ... Read more",
+    "host_name": "www.alphaxiv.org",
+    "rank": 1,
+    "date": "",
+    "favicon": ""
+  },
+  {
+    "url": "https://arxiv.org",
+    "name": "Intraday order transition dynamics in high, medium, and",
+    "snippet": "Feb 11, 2025 — This indicates that the probability of immediate addition after deletion of a limit order is more prominent as compared to the probability ... Read more",
+    "host_name": "arxiv.org",
+    "rank": 2,
+    "date": "Feb 11, 2025",
+    "favicon": ""
+  },
+  {
+    "url": "https://hal.science",
+    "name": "KANFormer for Predicting Fill Probabilities via Survival",
+    "snippet": "Dec 5, 2025 — This paper introduces KANFormer , a novel deep-learning-based model for predicting the time-to-fill of limit orders by leveraging both market- ...",
+    "host_name": "hal.science",
+    "rank": 3,
+    "date": "Dec 5, 2025",
+    "favicon": ""
+  },
+  {
+    "url": "https://pmc.ncbi.nlm.nih.gov",
+    "name": "A deep learning framework for remaining useful life prediction",
+    "snippet": "Abstract. During long-term operation, turbofan engine sensors often suffer from partial damage or signal loss caused by complex flight environments, ... Read more",
+    "host_name": "pmc.ncbi.nlm.nih.gov",
+    "rank": 4,
+    "date": "",
+    "favicon": ""
+  }
+]

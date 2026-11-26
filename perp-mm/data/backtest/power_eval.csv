@@ -1,0 +1,12 @@
+policy,mean_equity,std_equity,sharpe,mean_abs_inv,max_dd,mean_fills
+neutral,0.1016,0.1105,0.9195,24.6140,0.0476,15.1
+laya_only_taps,0.0464,0.0783,0.5927,19.2150,0.0604,14.9
+ppo_vanilla,0.1165,0.1050,1.1096,19.7470,0.0317,14.1
+sac,0.0638,0.1153,0.5533,20.8330,0.0649,13.6
+laya_guided_ppo,0.2315,0.2257,1.0257,17.7530,0.0298,19.9
+laya_guided_sac,0.0254,0.0646,0.3938,17.4010,0.0510,13.2
+
+policy,mean_equity,std_equity,sharpe,mean_abs_inv,max_dd,mean_fills
+neutral_rough,0.1027,0.1458,0.7043,24.0190,0.0522,16.9
+ppo_vanilla_rough,0.1796,0.1711,1.0497,18.9810,0.0632,16.9
+sac_rough,0.0492,0.0863,0.5697,18.8160,0.0709,13.7

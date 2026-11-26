@@ -1,0 +1,56 @@
+[
+  {
+    "url": "https://quantmemo.com",
+    "name": "Segmenting Client Flow - Quant Memo",
+    "snippet": "Segmentation based on past markouts is backward-looking and can be gamed: a sophisticated counterparty aware it's classified as \" toxic \" may deliberately mix ... Read more",
+    "host_name": "quantmemo.com",
+    "rank": 0,
+    "date": "",
+    "favicon": ""
+  },
+  {
+    "url": "https://fenbushi.vc",
+    "name": "Ending LP's Losing Game: Exploring the Loss-Versus",
+    "snippet": "Jan 20, 2024 — Eliminate the value leaked (LP's adverse selection cost) by cutting the need for informed/ toxic flow to help with CFMM's price discovery. Read more",
+    "host_name": "fenbushi.vc",
+    "rank": 1,
+    "date": "Jan 20, 2024",
+    "favicon": ""
+  },
+  {
+    "url": "https://app.uniswap.org",
+    "name": "FLAIR: A Metric for Liquidity Provider Competitiveness in",
+    "snippet": "by J Milionis · Cited by 10 — Loss-versus-rebalancing (LVR) quantifies the adverse selection cost (Milionis et al. 2022a), and is a popular metric to evaluate the flow toxicity to an AMM. Read more 16 pages",
+    "host_name": "app.uniswap.org",
+    "rank": 2,
+    "date": "",
+    "favicon": ""
+  },
+  {
+    "url": "https://tabbforum.com",
+    "name": "Inside the Evolution of Institutional Dark Pool Innovation",
+    "snippet": "Oct 31, 2025 — Did the non-fill occur because the venue optimized for potentially toxic flow ? Sophisticated adverse selection (trading against better-informed ... Read more",
+    "host_name": "tabbforum.com",
+    "rank": 3,
+    "date": "Oct 31, 2025",
+    "favicon": ""
+  },
+  {
+    "url": "https://arxiv.org",
+    "name": "Active Liquidity On Chain:Evidence from PropAMMs Across",
+    "snippet": "4 days ago — ... order flow is coming from (e.g., a whitelisted aggregator vs. potentially toxic flow) and the priority fee of the transaction. This hints at ... Read more",
+    "host_name": "arxiv.org",
+    "rank": 4,
+    "date": "Sep 29, 2026",
+    "favicon": ""
+  },
+  {
+    "url": "https://ethresear.ch",
+    "name": "Can a CEX microstructure signal survive",
+    "snippet": "Jul 28, 2026 — During an active upward state, a passive ask may be toxic because it can fill shortly before the market moves higher. During an active downward ... Read more",
+    "host_name": "ethresear.ch",
+    "rank": 5,
+    "date": "Jul 28, 2026",
+    "favicon": ""
+  }
+]

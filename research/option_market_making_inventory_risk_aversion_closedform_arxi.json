@@ -1,0 +1,47 @@
+[
+  {
+    "url": "https://ideas.repec.org",
+    "name": "Multi-asset market making under the quadratic rough Heston",
+    "snippet": "by M Rosenbaum · 2022 · Cited by 5 — The market maker tries to maximize its profit from spread capturing while controlling the portfolio's inventory risk , which can be fully explained by the value ... Read more",
+    "host_name": "ideas.repec.org",
+    "rank": 0,
+    "date": "",
+    "favicon": ""
+  },
+  {
+    "url": "https://papers.ssrn.com",
+    "name": "Strategic OTC market making with reputation feedback",
+    "snippet": "Jul 12, 2026 — Classical stochastic market making models focus on the trade-off between spread capture and inventory risk , with exogenous request intensities ... Read more",
+    "host_name": "papers.ssrn.com",
+    "rank": 1,
+    "date": "Jul 12, 2026",
+    "favicon": ""
+  },
+  {
+    "url": "https://www.researchgate.net",
+    "name": "Optimal Quoting under Adverse Selection and Price Reading",
+    "snippet": "Aug 11, 2026 — In this paper, we tackle two critical dimensions: adverse selection, Because of flow uncertainty and market volatility, they face inventory ...",
+    "host_name": "www.researchgate.net",
+    "rank": 2,
+    "date": "Aug 11, 2026",
+    "favicon": ""
+  },
+  {
+    "url": "https://hal.science",
+    "name": "Competition and Incentives in a Shared Order Book",
+    "snippet": "This contract is obtained in semi closed - form , depending on the market maker's inventory trajectory and market volatility. Numerical results show that the ...",
+    "host_name": "hal.science",
+    "rank": 3,
+    "date": "",
+    "favicon": ""
+  },
+  {
+    "url": "https://epubs.siam.org",
+    "name": "Market Making with Exogenous Competition",
+    "snippet": "These participants also aim to reduce their exposure to asset price fluctuations, known as “ inventory risk .” closed - form solution. we derive an approximate  ...",
+    "host_name": "epubs.siam.org",
+    "rank": 4,
+    "date": "",
+    "favicon": ""
+  }
+]

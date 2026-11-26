@@ -1,0 +1,572 @@
+                                                                                     Quantitative Finance, Vol. 8, No. 3, April 2008, 217–224
+Downloaded By: [Mt Sinai School of Medicine, Levy Library] At: 23:19 28 April 2008
+
+
+
+
+                                                                                              High-frequency trading in a limit order book
+                                                                                                                    MARCO AVELLANEDA and SASHA STOIKOV*
+                                                                                                        Mathematics, New York University, 251 Mercer Street, New York, NY 10012, USA
+
+
+                                                                                                                                (Received 24 April 2006; in final form 3 April 2007)
+
+
+
+
+                                                                                     1. Introduction                                                           inventory risk arising from uncertainty in the asset’s value
+                                                                                                                                                               and (ii) the asymmetric information risk arising from
+                                                                                     The role of a dealer in securities markets is to provide                  informed traders. Useful surveys of their results can
+                                                                                     liquidity on the exchange by quoting bid and ask prices                   be found in Biais et al. (2004), Stoll (2003) and a book by
+                                                                                     at which he is willing to buy and sell a specific quantity of             O’Hara (1997). In this paper, we will focus on the
+                                                                                     assets. Traditionally, this role has been filled by market-               inventory effect. In fact, our model is closely related to a
+                                                                                     maker or specialist firms. In recent years, with the growth               paper by Ho and Stoll (1981), which analyses the optimal
+                                                                                     of electronic exchanges such as Nasdaq’s Inet, anyone                     prices for a monopolistic dealer in a single stock. In their
+                                                                                     willing to submit limit orders in the system can effectively              model, the authors specify a ‘true’ price for the asset,
+                                                                                     play the role of a dealer. Indeed, the availability of high               and derive optimal bid and ask quotes around this price,
+                                                                                     frequency data on the limit order book (see www.inetats.                  to account for the effect of the inventory. This inventory
+                                                                                     com) ensures a fair playing field where various agents can                effect was found to be significant in an empirical study
+                                                                                     post limit orders at the prices they choose. In this paper,               of AMEX Options by Ho and Macris (1984). In another
+                                                                                     we study the optimal submission strategies of bid and ask                 paper by Ho and Stoll (1980), the problem of dealers
+                                                                                     orders in such a limit order book.                                        under competition is analysed and the bid and ask prices
+                                                                                        The pricing strategies of dealers have been studied                    are shown to be related to the reservation (or indifference)
+                                                                                     extensively in the microstructure literature. The two most                prices of the agents. In our framework, we will assume
+                                                                                     often addressed sources of risk facing the dealer are (i) the             that our agent is but one player in the market and
+                                                                                                                                                               the ‘true’ price is given by the market mid-price.
+                                                                                                                                                                  Of crucial importance to us will be the arrival rate of
+                                                                                     *Corresponding author. Email: sashastoikov@gmail.com                      buy and sell orders that will reach our agent. In order
+                                                                                                                                                     Quantitative Finance
+                                                                                                                             ISSN 1469–7688 print/ISSN 1469–7696 online ß 2008 Taylor & Francis
+                                                                                                                                                http://www.informaworld.com
+                                                                                                                                              DOI: 10.1080/14697680701381228
+                                                                                     218                                                          Feature
+Downloaded By: [Mt Sinai School of Medicine, Levy Library] At: 23:19 28 April 2008
+
+
+
+
+                                                                                     to model these arrival rates, we will draw on recent results      stock evolves according to
+                                                                                     in econophysics. One of the important achievements of
+                                                                                                                                                                                dSu ¼ dWu                          ð1Þ
+                                                                                     this literature has been to explain the statistical properties
+                                                                                     of the limit order book (see Bouchaud et al. 2002,                with initial value St ¼ s. Here Wt is a standard one-
+                                                                                     Luckock 2003, Potters and Bouchaud 2003, Smith et al.             dimensional Brownian motion and  is constant.y
+                                                                                     2003). The focus of these studies has been to reproduce           Underlying this continuous-time model is the implicit
+                                                                                     the observed patterns in the markets by introducing ‘zero         assumption that our agent has no opinion on the drift or
+                                                                                     intelligence’ agents, rather than modelling optimal stra-         any autocorrelation structure for the stock.
+                                                                                     tegies of rational agents. One possible exception is the             This mid-price will be used solely to value the agent’s
+                                                                                     work of Luckock (2003), who defines a notion of optimal           assets at the end of the investment period. He may not
+                                                                                     strategies, without resorting to utility functions. Though        trade costlessly at this price, but this source of random-
+                                                                                     our objective is different to that of the econophysics            ness will allow us to measure the risk of his inventory in
+                                                                                     literature, we will draw on their results to infer reasonable     stock. In section 2.4 we will introduce the possibility to
+                                                                                     arrival rates of buy and sell orders. In particular,              trade through limit orders.
+                                                                                     the results that will be most useful to us are the size
+                                                                                     distribution of market orders (Maslow and Mills 2001,
+                                                                                     Weber and Rosenow 2005, Gabaix et al. 2006) and the
+                                                                                                                                                       2.2. The optimizing agent with finite horizon
+                                                                                     temporary price impact of market orders (Bouchaud et al.
+                                                                                     2002, Weber and Rosenow 2005).                                    The agent’s objective is to maximize the expected
+                                                                                        Our approach, therefore, is to combine the utility             exponential utility of his P&L profile at a terminal
+                                                                                     framework of the Ho and Stoll approach with the                   time T. This choice of convex risk measure is particularly
+                                                                                     microstructure of actual limit order books as described           convenient, since it will allow us to define reservation
+                                                                                     in the econophysics literature. The main result is that the       (or indifference) prices which are independent of the
+                                                                                     optimal bid and ask quotes are derived in an intuitive            agent’s wealth.
+                                                                                     two-step procedure. First, the dealer computes a personal           We first model an inactive trader who does not have
+                                                                                     indifference valuation for the stock, given his current           any limit orders in the market and simply holds an
+                                                                                     inventory. Second, he calibrates his bid and ask quotes to        inventory of q stocks until the terminal time T.
+                                                                                     the limit order book, by considering the probability with         This ‘frozen inventory’ strategy will later prove to be
+                                                                                     which his quotes will be executed as a function of their          useful in the case when limit orders are allowed.
+                                                                                     distance from the mid-price. In the balancing act between         The agent’s value function is
+                                                                                     the dealer’s personal risk considerations and the market
+                                                                                     environment lies the essence of our solution.                                 vðx, s, q, tÞ ¼ Et ½expððx þ qST Þ,
+                                                                                        The paper is organized as follows. In section 2, we            where x is the initial wealth in dollars. This value function
+                                                                                     describe the main building blocks for the model: the              can be written as
+                                                                                     dynamics of the mid-market price, the agent’s utility                                                         2 2 2         
+                                                                                     objective and the arrival rate of orders as a function of                                                      q  ðT  tÞ
+                                                                                                                                                       vðx, s, q, tÞ ¼ expðxÞ expðqsÞ exp                      ,
+                                                                                     the distance to the mid-price. In section 3, we solve for                                                            2
+                                                                                     the optimal bid and ask quotes, and relate them to the                                                                       ð3Þ
+                                                                                     reservation price of the agent, given his current inventory.
+                                                                                     We then present an approximate solution, numerically              which shows us directly its dependence on the market
+                                                                                     simulate the performance of our agent’s strategy                  parameters.
+                                                                                     and compare its Profit and Loss (P&L) profile to that                We may now define the reservation bid and ask prices
+                                                                                     of a benchmark strategy.                                          for the agent. The reservation bid price is the price that
+                                                                                                                                                       would make the agent indifferent between his current
+                                                                                                                                                       portfolio and his current portfolio plus one stock.
+                                                                                                                                                       The reservation ask price is defined similarly below.
+                                                                                     2. The model                                                      We stress that this is a subjective valuation from the point
+                                                                                                                                                       of view of the agent and does not reflect a price at which
+                                                                                     2.1. The mid-price of the stock                                   trading should occur.
+                                                                                     For simplicity, we assume that money market pays no               Definition 1. Let v be the value function of the agent.
+                                                                                     interest. The mid-market price, or mid-price, of the              His reservation bid price rb is given implicitly by the
+
+                                                                                     yWe choose this model over the standard geometric Brownian motion to ensure that the utility functionals introduced in the sequel
+                                                                                     remain bounded. In practical applications, we could also use a dimensionless model such as
+                                                                                                                                               dSu
+                                                                                                                                                   ¼ dWu                                                           ð2Þ
+                                                                                                                                               Su
+                                                                                     with initial value St ¼ s. To avoid mathematical infinities, exponential utility functions could be modified to a standard mean/
+                                                                                     variance objective with the same Taylor-series expansion. The essence of the results would remain. More details regarding the model
+                                                                                     (2) with mean/variance utility are given in the appendix.
+                                                                                                                                                     Feature                                                         219
+Downloaded By: [Mt Sinai School of Medicine, Levy Library] At: 23:19 28 April 2008
+
+
+
+
+                                                                                     relation                                                              2.4. Limit orders
+                                                                                                vðx  r b ðs, q, tÞ, s, q þ 1, tÞ ¼ vðx, s, q, tÞ:   ð4Þ   We now turn to an agent who can trade in the stock
+                                                                                                                                                           through limit orders that he sets around the mid-price
+                                                                                        The reservation ask price ra solves                                given by (1). The agent quotes the bid price pb and the ask
+                                                                                                vðx þ ra ðs, q, tÞ, s, q  1, t Þ ¼ vðx, s, q, tÞ:   ð5Þ   price pa, and is committed to respectively buy and sell one
+                                                                                                                                                           share of stock at these prices, should he be ‘hit’ or ‘lifted’
+                                                                                         A simple computation involving equations (3), (4) and             by a market order. These limit orders pb and pa can be
+                                                                                     (5) yields a closed-form expression for the two prices                continuously updated at no cost. The distances
+                                                                                                                                    2 ðT  tÞ                                        b ¼ s  pb
+                                                                                                    r a ðs, q, tÞ ¼ s þ ð1  2qÞ                     ð6Þ
+                                                                                                                                         2
+                                                                                                                                                           and
+                                                                                     and
+                                                                                                                                                                                        a ¼ pa  s
+                                                                                                                                  2 ðT  tÞ
+                                                                                                   r b ðs, q, tÞ ¼ s þ ð1  2qÞ                     ð7Þ   and the current shape of the limit order book determine
+                                                                                                                                       2
+                                                                                                                                                           the priority of execution when large market orders get
+                                                                                     in the setting where no trading is allowed. We will refer to
+                                                                                                                                                           executed.
+                                                                                     the average of these two prices as the reservation or
+                                                                                                                                                              For example, when a large market order to buy Q
+                                                                                     indifference price
+                                                                                                                                                           stocks arrives, the Q limit orders with the lowest ask
+                                                                                                        rðs, q, tÞ ¼ s  q 2 ðT  tÞ,              ð8Þ   prices will automatically execute. This causes a temporary
+                                                                                                                                                           market impact, since transactions occur at a price that is
+                                                                                     given that the agent is holding q stocks. This price is an            higher than the mid-price. If pQ is the price of the highest
+                                                                                     adjustment to the mid-price, which accounts for the                   limit order executed in this trade, we define
+                                                                                     inventory held by the agent. If the agent is long stock
+                                                                                     (q40), the reservation price is below the mid-price,                                             p ¼ pQ  s
+                                                                                     indicating a desire to liquidate the inventory by selling
+                                                                                                                                                           to be the temporary market impact of the trade of size Q.
+                                                                                     stock. On the other hand, if the agent is short stock
+                                                                                                                                                           If our agent’s limit order is within the range of this market
+                                                                                     (q50), the reservation price is above the mid-price, since
+                                                                                                                                                           order, i.e. if a5p, his limit order will be executed.
+                                                                                     the agent is willing to buy stock at a higher price.
+                                                                                                                                                              We assume that market buy orders will ‘lift’ our agent’s
+                                                                                                                                                           sell limit orders at Poisson rate a(a ), a decreasing
+                                                                                                                                                           function of  a. Likewise, orders to sell stock will ‘hit’ the
+                                                                                     2.3. The optimizing agent with infinite horizon                       agent’s buy limit order at Poisson rate b(b ), a decreasing
+                                                                                                                                                           function of  b. Intuitively, the further away from the mid-
+                                                                                     Because of our choice of a terminal time T at which we
+                                                                                                                                                           price the agent positions his quotes, the less often he will
+                                                                                     measure the performance of our agent, the reservation
+                                                                                                                                                           receive buy and sell orders.
+                                                                                     price (8) depends on the time interval (T  t). Intuitively,
+                                                                                                                                                              The wealth and inventory are now stochastic and
+                                                                                     the closer our agent is to time T, the less risky his
+                                                                                                                                                           depend on the arrival of market sell and buy orders.
+                                                                                     inventory in stock is, since it can be liquidated at the mid-
+                                                                                                                                                           Indeed, the wealth in cash jumps every time there is a buy
+                                                                                     price ST. In order to obtain a stationary version of the
+                                                                                                                                                           or sell order
+                                                                                     reservation price, we may consider an infinite horizon
+                                                                                     objective of the form                                                                     dXt ¼ p a dNta  pb dNtb
+                                                                                                      Z 1                                   
+                                                                                          s, qÞ ¼ E
+                                                                                        vðx,                 expð!tÞ expððx þ qSt ÞÞdt :               where Ntb is the amount of stocks bought by the agent and
+                                                                                                             0                                             Nta is the amount of stocks sold. Ntb and Nta are Poisson
+                                                                                     The stationary reservation prices (defined in the same way            processes with intensities b and a. The number of stocks
+                                                                                     as in Definition 1) are given by                                      held at time t is
+                                                                                                                                                                                  qt ¼ Ntb  Nta :
+                                                                                                                1       ð1  2qÞ 2  2
+                                                                                               r a ðs, qÞ ¼ s þ ln 1 þ
+                                                                                                                       2!   2 q 2  2                   The objective of the agent who can set limit orders is
+                                                                                     and                                                                         uðs, x, q, tÞ ¼ max Et ½expððXT þ qT ST ÞÞ:
+                                                                                                                                                                                a , b
+                                                                                                                 1       ð1  2qÞ 2  2
+                                                                                                r b ðs, qÞ ¼ s þ ln 1 þ                    ,              Notice that, unlike the setting described in the previous
+                                                                                                                         2!   2 q 2  2
+                                                                                                                                                           subsection, the agent controls the bid and ask prices and
+                                                                                     where !4ð1=2Þ 2  2 q 2 .                                            therefore indirectly influences the flow of orders he
+                                                                                        The parameter ! may therefore be interpreted as an                 receives.
+                                                                                     upper bound on the inventory position our agent is                      Before turning to the solution of this problem, we
+                                                                                     allowed     to      take.    The   natural   choice    of             consider some realistic functional forms for the intensities
+                                                                                     ! ¼ ð1=2Þ 2  2 ðqmax þ 1Þ2 would ensure that the prices             a(a ) and b(b ) inspired by recent results in the
+                                                                                     defined above are bounded.                                            econophysics literature.
+                                                                                     220                                                         Feature
+Downloaded By: [Mt Sinai School of Medicine, Levy Library] At: 23:19 28 April 2008
+
+
+
+
+                                                                                     2.5. The trading intensity                                           Alternatively, since we are interested in short term
+                                                                                                                                                       liquidity, the market impact function could be derived
+                                                                                     One of the main objectives of the econophysics commu-
+                                                                                                                                                       directly by integrating the density of the limit order book.
+                                                                                     nity has been to describe the laws governing the
+                                                                                                                                                       This procedure is described in Smith et al. (2003) and
+                                                                                     microstructure of financial markets. Here, we will be
+                                                                                                                                                       Weber and Rosenow (2005) and yields what is sometimes
+                                                                                     focusing on the results which address the Poisson
+                                                                                                                                                       called the ‘virtual’ price impact.
+                                                                                     intensity  with which a limit order will be executed as
+                                                                                     a function of its distance  to the mid-price. In order to
+                                                                                     quantify this, we need to know statistics on (i) the overall      3. The solution
+                                                                                     frequency of market orders, (ii) the distribution of their
+                                                                                     size and (iii) the temporary impact of a large market             3.1. Optimal bid and ask quotes
+                                                                                     order. Aggregating these results suggests that  should
+                                                                                     decay as an exponential or a power law function.                  Recall that our agent’s objective is given by the value
+                                                                                        For simplicity, we assume a constant frequency  of            function
+                                                                                     market buy or sell orders. This could be estimated by                 uðs, x, q, tÞ ¼ max Et ½expððXT þ qT ST ÞÞ           ð13Þ
+                                                                                     dividing the total volume traded over a day by the average                             a , b
+                                                                                     size of market orders on that day.                                where the optimal feedback controls a and b will turn
+                                                                                        The distribution of the size of market orders has been         out to be time and state dependent. This type of optimal
+                                                                                     found by several studies to obey a power law. In other            dealer problem was first studied by Ho and Stoll (1981).
+                                                                                     words, the density of market order size is                        One of the key steps in their analysis is to use the dynamic
+                                                                                                                                                       programming principle to show that the function u solves
+                                                                                                            f Q ðxÞ / x1                      ð9Þ
+                                                                                                                                                       the following Hamilton–Jacobi–Bellman equation
+                                                                                     for large x, with  ¼ 1.53 in Gopikrishnan et al. (2000)           8                            
+                                                                                                                                                        >      1
+                                                                                     for US stocks,  ¼ 1.4 in Maslow and Mills (2001)                  >
+                                                                                                                                                        > ut þ  2 uss þ max b ðb Þ uðs, x  s þ b, q þ 1, tÞ
+                                                                                                                                                        >
+                                                                                                                                                        >      2            b
+                                                                                     for shares on the NASDAQ and  ¼ 1.5 in Gabaix et al.              >
+                                                                                                                                                        >
+                                                                                                                                                        >
+                                                                                     (2006) for the Paris Bourse.                                       <  uðs, x, q, tÞ þ max a ða Þuðs, x þ s þ a, q  1, tÞ
+                                                                                                                                                        >
+                                                                                                                                                                                 a
+                                                                                       There is less consensus on the statistics of the market          >
+                                                                                                                                                        >
+                                                                                                                                                        >                    
+                                                                                     impact in the econophysics literature. This is due to a            >
+                                                                                                                                                        >     uðs, x, q, tÞ ¼ 0,
+                                                                                                                                                        >
+                                                                                                                                                        >
+                                                                                     general disagreement over how to define it and how to              >
+                                                                                                                                                        >
+                                                                                                                                                        :
+                                                                                     measure it. Some authors find that the change in price p            uðs, x, q, TÞ ¼ expððx þ qsÞÞ:
+                                                                                     following a market order of size Q is given by
+                                                                                                                                                       The solution to this nonlinear PDE is continuous in
+                                                                                                               p / Q , 
+                                                                                                                                               ð10Þ    the variables s, x and t and depends on the discrete
+                                                                                                                                                       values of the inventory q. Due to our choice of
+                                                                                     where  ¼ 0.5 in Gabaix et al. (2006) and  ¼ 0.76 in             exponential utility, we are able to simplify the problem
+                                                                                     Weber and Rosenow (2005). Potters and Bouchaud                    with the ansatz
+                                                                                     (2003) find a better fit to the function
+                                                                                                                                                            uðs, x, q, tÞ ¼ expðxÞ expð ðs, q, tÞÞ:           ð14Þ
+                                                                                                             p / lnðQÞ:                       ð11Þ
+                                                                                                                                                         Direct substitution yields the following equation for :
+                                                                                        Aggregating this information, we may derive the                     8
+                                                                                                                                                            >
+                                                                                                                                                            > t þ ð1=2Þ 2 ss  ð1=2Þ 2 s2
+                                                                                     Poisson intensity at which our agent’s orders are                      >
+                                                                                                                                                            >
+                                                                                                                                                            >
+                                                                                                                                                            >              b b                             
+                                                                                     executed. This intensity will depend only on the distance              >
+                                                                                                                                                            >                ð Þ
+                                                                                                                                                            >
+                                                                                                                                                            >                              ðs b r b Þ
+                                                                                     of his quotes to the mid-price, i.e. b(b ) for the arrival of        < þ max
+                                                                                                                                                            >
+                                                                                                                                                                      b      
+                                                                                                                                                                                   ½1  e                 
+                                                                                     sell orders and a(a ) for the arrival of buy orders.                                                                          ð15Þ
+                                                                                                                                                            >               a a                               
+                                                                                     For instance, using (9) and (11), we derive                            >
+                                                                                                                                                            >                 ð Þ         ðsþa r a Þ
+                                                                                                                                                            >
+                                                                                                                                                            >    þ max              ½1  e                     ¼ 0;
+                                                                                                                                                            >
+                                                                                                                                                            >                  
+                                                                                                                                                            >
+                                                                                                                                                            >          b
+                                                                                                       ðÞ ¼ Pðp4Þ                                      >
+                                                                                                                                                            >
+                                                                                                                                                            :
+                                                                                                                                                              ðs, q, TÞ ¼ qs:
+                                                                                                            ¼ Pð lnðQÞ4KÞ
+                                                                                                                                                       Applying the definition of reservation bid and ask prices
+                                                                                                           ¼ PðQ4 expðKÞÞ                            (given in section 2.2) to the ansatz (14), we find that rb and
+                                                                                                              Z1                                       ra depend directly on this function . Indeed,
+                                                                                                           ¼      x1 dx
+                                                                                                                  expðKÞ                                          rb ðs; q; tÞ ¼ ðs; q þ 1; tÞ  ðs; q; tÞ       ð16Þ
+
+                                                                                                            ¼ A expðkÞ                       ð12Þ    is the reservation bid price of the stock, when the
+                                                                                                                                                       inventory is q and
+                                                                                     where A ¼ / and k ¼ K. In the case of a power price
+                                                                                                                                                                  r a ðs, q, tÞ ¼ ðs, q, tÞ  ðs, q  1, tÞ       ð17Þ
+                                                                                     impact (10), we obtain an intensity of the form
+                                                                                                                                                       is the reservation ask price, when the inventory is q.
+                                                                                                            ðÞ ¼ B= :                            From the first-order optimality condition in (15),
+                                                                                                                                                         Feature                                                           221
+Downloaded By: [Mt Sinai School of Medicine, Levy Library] At: 23:19 28 April 2008
+
+
+
+
+                                                                                     we obtain the optimal distances b and a. They are given                 Using equations (24) and (23), along with the optimality
+                                                                                     by the implicit relations                                                 conditions (18) and (19), we find that the optimal pricing
+                                                                                                                                                             strategy amounts to quoting a spread of
+                                                                                               b             b 1            b ðb Þ
+                                                                                          s  r ðs; q; tÞ ¼   ln 1  
+                                                                                                                        ð@b =@Þðb Þ
+                                                                                                                                          ð18Þ                                                    2      
+                                                                                                                                                                           a þ b ¼ 22 ðs; tÞ þ ln 1 þ                  ð25Þ
+                                                                                                                                                                                                         k
+                                                                                     and
+                                                                                                                                                             around the reservation price given by
+                                                                                           a                    1
+                                                                                                                a            a ða Þ
+                                                                                           r ðs, q, tÞ  s ¼   ln 1                   :             ð19Þ                          ra þ rb
+                                                                                                                         ð@a =@Þða Þ                               rðs, q, tÞ ¼           ¼ 1 ðs, tÞ þ 2q2 ðs, tÞ:
+                                                                                                                                                                                         2
+                                                                                       In summary, the optimal bid and ask quotes are
+                                                                                                                                                                  The term 1 can be interpreted as the reservation price,
+                                                                                     obtained through an intuitive, two-step procedure.
+                                                                                                                                                               when the inventory is zero. The term 2 may be interpreted
+                                                                                     First, we solve the PDE (15) in order to obtain the
+                                                                                                                                                               as the sensitivity of the market maker’s quotes to changes
+                                                                                     reservation bid and ask prices rb(s, q, t) and ra(s, q, t).
+                                                                                                                                                               in inventory. For instance, since 2 will turn out to be
+                                                                                     Second, we solve the implicit equations (18) and (19) and
+                                                                                                                                                               negative, accumulating a long position q40 will result in
+                                                                                     obtain the optimal distances b(s, q, t) and a(s, q, t)
+                                                                                                                                                               aggressively low quotes.
+                                                                                     between the mid-price and optimal bid and ask quotes.
+                                                                                                                                                                  The bid–ask spread in (25) is independent of the
+                                                                                     This second step can be interpreted as a calibration of our
+                                                                                                                                                               inventory. This follows from our assumption of exponen-
+                                                                                     indifference prices to the current market supply b and
+                                                                                                                                                               tial arrival rates. The spread consists of two components,
+                                                                                     demand a.
+                                                                                                                                                               one that depends on the sensitivity to changes in inventory
+                                                                                                                                                               2 and one that depends on the intensity of arrival of
+                                                                                                                                                               orders, through the parameter k.
+                                                                                     3.2. Asymptotic expansion in q                                               Taking a first-order approximation of the order arrival
+                                                                                     The main computational difficulty lies in solving                         term
+                                                                                     equation (15). The order arrival terms (i.e. the terms                      A       a      b     A
+                                                                                     to be maximized in the expression) are highly nonlinear                        ðek þ ek Þ ¼     2  kða þ b Þ þ    , ð26Þ
+                                                                                                                                                                kþ                  kþ
+                                                                                     and may depend on the inventory. We therefore
+                                                                                     suggest an asymptotic expansion of  in the inventory                     we notice that the linear term does not depend on the
+                                                                                     variable q, and a linear approximation of the order                       inventory q. Therefore, if we substitute (22) and (26) into
+                                                                                     arrival terms. In the case of symmetric, exponential                      (21) and group terms of order q, we obtain
+                                                                                     arrival rates                                                                                8
+                                                                                                                                                                                  < 1 þ 1  2 1 ¼ 0,
+                                                                                                                                                                                     t          ss
+                                                                                                            a ðÞ ¼ b ðÞ ¼ Aek ;                   ð20Þ                              2                           ð27Þ
+                                                                                                                                                                                  : 1
+                                                                                                                                                                                     ðs, T Þ ¼ s;
+                                                                                     the indifference prices ra(s, q, t) and rb(s, q, t) coincide
+                                                                                     with their ‘frozen inventory’ values, as described in                     whose solution is 1(s, t) ¼ s. Grouping terms of order q2
+                                                                                     section 2.2.                                                              yields
+                                                                                       Substituting the optimal values given by equations (18)                              8
+                                                                                     and (19) into (15) and using the exponential arrival rates,                            < 2 þ 1  2 2  1  2 ð1 Þ2 ¼ 0
+                                                                                                                                                                               t          ss           s
+                                                                                     we obtain                                                                                      2          2                     ð28Þ
+                                                                                                                                                                            : 2
+                                                                                                                                                                               ðs, T Þ ¼ 0:
+                                                                                        8
+                                                                                        >       1         1           A        a       b
+                                                                                        < t þ  2 ss   2 s2 þ       ðek þ ek Þ ¼ 0,                  whose solution is 2 ¼ ð1=2Þ 2  ðT  tÞ. Thus, for this
+                                                                                                2         2         kþ
+                                                                                        >                                                                      linear approximation of the order arrival term, we obtain
+                                                                                        :
+                                                                                           ðs, q, T Þ ¼ qs:                                                   the same indifference price
+                                                                                                                                                        ð21Þ                    rðs; tÞ ¼ s  q 2 ðT  tÞ                ð29Þ
+                                                                                     Consider an asymptotic expansion in the inventory
+                                                                                                                                                               as for the ‘frozen inventory’ problem from section 2.2.
+                                                                                     variable
+                                                                                                                                                               We then set a bid/ask spread given by
+                                                                                                                            1
+                                                                                       ðq, s, tÞ ¼ 0 ðs, tÞ þ q1 ðs, tÞ þ q2 2 ðs, tÞ þ    :     ð22Þ                                      2      
+                                                                                                                            2                                             a þ b ¼  2 ðT  tÞ þ ln 1 þ                  ð30Þ
+                                                                                                                                                                                                         k
+                                                                                     The exact relations for the indifference bid and ask prices,
+                                                                                                                                                               around this indifference or reservation price. Note that
+                                                                                     (16) and (17), yield
+                                                                                                                                                               if we had taken a quadratic approximation of the order
+                                                                                                r b ðs, q, tÞ ¼ 1 ðs, tÞ þ ð1 þ 2qÞ2 ðs, tÞ þ      ð23Þ   arrival term, we would still obtain 1 ¼ s, but the
+                                                                                                                                                               sensitivity term 2(s, t) would solve a nonlinear PDE.
+                                                                                     and                                                                          Equations (29) and (30) thus provide us with simple
+                                                                                                                                                               expressions for the bid and ask prices in terms
+                                                                                            r a ðs, q, tÞ ¼ 1 ðs, tÞ þ ð1 þ 2qÞ2 ðs, tÞ þ    :    ð24Þ   of our model parameters. This approximate solution
+                                                                                     222                                                       Feature
+Downloaded By: [Mt Sinai School of Medicine, Levy Library] At: 23:19 28 April 2008
+
+
+
+
+                                                                                     also simplifies the simulations we perform in the next              102
+                                                                                                                                                                                                                                 s
+                                                                                     section.                                                                                                                                    p_a
+                                                                                                                                                                                                                                 p_b
+                                                                                                                                                         101
+
+                                                                                     3.3. Numerical simulations
+                                                                                                                                                         100
+                                                                                     We now test the performance of our strategy, focusing
+                                                                                     primarily on the shape of the P&L profile and the final
+                                                                                                                                                         99
+                                                                                     inventory qT. We will refer to our strategy as the
+                                                                                     ‘inventory’ strategy, and compare it to a benchmark
+                                                                                     strategy that is symmetric around the mid-price, regard-            98
+
+                                                                                     less of the inventory. This strategy, which we refer to as
+                                                                                     the ‘symmetric’ strategy, uses the average spread of the            97
+                                                                                     inventory strategy, but centres it around the mid-price,
+                                                                                     rather than the reservation price.                                  96
+                                                                                                                                                               0   0.1     0.2       0.3    0.4     0.5    0.6     0.7     0.8   0.9    1
+                                                                                        In practice, the choice of time step dt is a subtle one.
+                                                                                                                                                                                                    b
+                                                                                     On the one hand, dt must be small enough so that the
+                                                                                     probability of multiple orders reaching our agent is small.     Figure 1. The mid-price and the optimal bid and ask quotes.
+                                                                                     On the other hand, dt must be larger than the typical tick
+                                                                                     time, otherwise the agent’s quotes will be updated so
+                                                                                                                                                                    Table 1. 1000 simulations with  ¼ 0.1.
+                                                                                     frequently that he will not see any orders (particularly if
+                                                                                     his quotes are outside the market bid/ask spread).                                  Average                          Std                         Std
+                                                                                        As far as our simulation is concerned, we chose the          Strategy            spread            Profit       (Profit)     Final q       (Final q)
+                                                                                     following parameters: s ¼ 100, T ¼ 1,  ¼ 2, dt ¼ 0.005,
+                                                                                                                                                     Inventory            1.49             65.0           6.6            0.08          2.9
+                                                                                     q ¼ 0,  ¼ 0.1, k ¼ 1.5 and A ¼ 140. The simulation is          Symmetric            1.49             68.4           12.7           0.26          8.4
+                                                                                     obtained through the following procedure: at time T,
+                                                                                     the agent’s quotes a and b are computed, given the state
+                                                                                     variables. At time t þ dt, the state variables are updated.
+                                                                                     With probability a(a)dt, the inventory variable                 180               Inventory strategy
+                                                                                     decreases by one and the wealth increases by s þ a.                                Symmetric strategy
+                                                                                                                                                       160
+                                                                                     With probability b(b)dt, the inventory increases by one
+                                                                                     and the wealth decreases by s – b. The     pﬃﬃﬃﬃmid-price is     140
+                                                                                     updated by a random increment  dt. Figure 1                     120
+                                                                                     illustrates the bid and ask quotes for one simulation of
+                                                                                     a stock path.                                                     100
+                                                                                        Notice that, at time t ¼ 0.15, the bid and ask quotes are        80
+                                                                                     relatively high, indicating that the inventory position
+                                                                                                                                                         60
+                                                                                     must be negative (or short stock). Since the bid price is
+                                                                                     aggressively placed near the mid-price, our agent is more           40
+                                                                                     likely to buy stock and the inventory quickly returns to
+                                                                                                                                                         20
+                                                                                     zero by time t ¼ 0.2. As we approach the terminal time,
+                                                                                     our agent’s bid/ask quotes look more like a strategy that            0
+                                                                                                                                                          −50                    0                  50               100               150
+                                                                                     is symmetric around the mid-price. Indeed, when we are
+                                                                                     close to the terminal time, our inventory position is                                            Figure 2.  ¼ 0.1.
+                                                                                     considered less risky, since the mid-price is less likely to
+                                                                                     move drastically.
+                                                                                                                                                                   Table 2. 1000 simulations with  ¼ 0.01.
+                                                                                        We then run 1000 simulations to compare our
+                                                                                     ‘inventory’ strategy to the ‘symmetric’ strategy. This                              Average                          Std                         Std
+                                                                                     strategy uses the average bid/ask spread of the inventory       Strategy            Spread            Profit       (Profit)     Final q       (Final q)
+                                                                                     strategy over the time period, but centres it around
+                                                                                                                                                     Inventory            1.35             68.6           8.7            0.12          5.1
+                                                                                     the mid-price. For example, the performance of the              Symmetric            1.35             68.8           12.8           0.09          8.7
+                                                                                     symmetric strategy that quotes a bid/ask spread of $1.49
+                                                                                     (corresponding to the average spread of the optimal agent
+                                                                                     with  ¼ 0.1) is displayed in table 1. This symmetric
+                                                                                     strategy has a higher return and higher standard                volume of orders than the inventory strategy. However,
+                                                                                     deviation than the inventory strategy. The symmetric            the inventory strategy obtains a P&L profile with a
+                                                                                     strategy obtains a slightly higher return since it is centred   much smaller variance, as illustrated in the histogram
+                                                                                     around the mid-price, and therefore receives a higher           in figure 2.
+                                                                                                                                                                    Feature                                                          223
+Downloaded By: [Mt Sinai School of Medicine, Levy Library] At: 23:19 28 April 2008
+
+
+
+
+                                                                                         180         Inventory strategy                                                 to avoid accumulating an inventory. This strategy pro-
+                                                                                                     Symmetric strategy
+                                                                                                                                                                        duces low standard deviations of profits and final
+                                                                                         160
+                                                                                                                                                                        inventory, but generates more modest profits than the
+                                                                                         140                                                                            corresponding symmetric strategy (see figure 4).
+                                                                                         120
+
+                                                                                         100
+                                                                                                                                                                        References
+                                                                                             80
+                                                                                                                                                                        Biais, B., Glosten, L. and Spatt, C., Market microstructure: a
+                                                                                             60
+                                                                                                                                                                          server of microfoundations, empirical results and policy
+                                                                                             40                                                                           implications. J. Financ. Markets, 2005, 8, 217–264.
+                                                                                                                                                                        Bouchaud, J.-P., Mezard, M. and Potters, M., Statistical
+                                                                                             20                                                                           properties of stock order books: empirical results and
+                                                                                              0                                                                           models. Quant. Finance, 2002, 2, 251–256.
+                                                                                               50             0                   50              100        150        Gabaix, X., Gopikrishnan, P., Plerou, V. and Stanley, H.E.,
+                                                                                                                                                                          Institutional investors and stock market volatility. Quart.
+                                                                                                                  Figure 3.  ¼ 0.01.                                     J. Econ., 2006, 121, 461–504.
+                                                                                                                                                                        Gopikrishnan, P., Plerou, V., Gabaix, X. and Stanley, H.,
+                                                                                                                                                                          Statistical properties of share volume traded in financial
+                                                                                                                                                                          markets. Phys. Rev. E, 2000, 62, R4493–R4496.
+                                                                                                     Table 3. 1000 simulations with  ¼ 1.                              Ho, T. and Macris, R., Dealer bid–ask quotes and transaction
+                                                                                                      Average                            Std                   Std        prices: an empirical study of some AMEX options. J. Finance,
+                                                                                     Strategy         spread             Profit        (Profit)   Final q   (Final q)     1984, 39, 23–45.
+                                                                                                                                                                        Ho, T. and Stoll, H., On dealer markets under competition.
+                                                                                     Inventory           3.02             31.4          5.0         0.02      1.7         J. Finance, 1980, 35, 259–267.
+                                                                                     Symmetric           3.02             44.0          11.0        0.00      5.1       Ho, T. and Stoll, H., Optimal dealer pricing under transactions
+                                                                                                                                                                          and return uncertainty. J. Financ. Econ., 1981, 9, 47–73.
+                                                                                                                                                                        Luckock, H., A steady-state model of the continuous double
+                                                                                                                                                                          auction. Quant. Finance, 2003, 3, 385–404.
+                                                                                                                                                                        Maslow, S. and Mills, M., Price fluctuations from the order
+                                                                                                                                                                          book perspective: empirical facts and a simple model.
+                                                                                       180          Inventory strategy                                                    Phys. A, 2001, 299, 234–246.
+                                                                                                    Symmetric strategy
+                                                                                                                                                                        O’Hara, M., Market Microstructure Theory, 1997 (Blackwell:
+                                                                                       160                                                                                Cambridge).
+                                                                                                                                                                        Potters, M. and Bouchaud, J.-P., More statistical properties of
+                                                                                       140
+                                                                                                                                                                          order books and price impact. Physica A: Stat. Mech. Appl.,
+                                                                                       120                                                                                2003, 324, 133–140.
+                                                                                                                                                                        Smith, E., Farmer, J.D., Gillemot, L. and Krishnamurthy, S.,
+                                                                                       100                                                                                Statistical theory of the continuous double auction. Quant.
+                                                                                                                                                                          Finance, 2003, 3, 481–514.
+                                                                                        80                                                                              Stoll, H.R., Market microstructure. In Handbook of the
+                                                                                                                                                                          Economics of Finance, edited by G.M. Constantinides, et al.,
+                                                                                        60
+                                                                                                                                                                          2003 (North Holland: Amsterdam).
+                                                                                        40                                                                              Weber, P. and Rosenow, B., Order book approach to price
+                                                                                                                                                                          impact. Quant. Finance, 2005, 5, 357–364.
+                                                                                        20
+
+                                                                                         0
+                                                                                             50              0                    50               100          150
+                                                                                                                                                                        Appendix
+                                                                                                                    Figure 4.  ¼ 1.
+                                                                                                                                                                        Herein, we consider the geometric Brownian motion
+
+                                                                                                                                                                                                dSu
+                                                                                        The results of the simulations comparing the                                                                ¼ dWu
+                                                                                     ‘inventory’ strategy for  ¼ 0.01 with the corresponding                                                   Su
+                                                                                     ‘symmetric’ strategy are displayed in table 2. This small                          with initial value St ¼ s, and the mean/variance objective
+                                                                                     value for  represents an investor who is close to risk
+                                                                                                                                                                                                 h                       i
+                                                                                     neutral. The inventory effect is therefore much smaller                                   Vðx; s; q; tÞ ¼ Et ðx þ qST Þ  ðqST  qsÞ2 ;
+                                                                                     and the P&L profiles of the two strategies are very similar,                                                             2
+                                                                                     as illustrated in figure 3. In fact, in the limit as  ! 0 the
+                                                                                                                                                                        where x is the initial wealth in dollars. This value function
+                                                                                     two strategies are identical.
+                                                                                                                                                                        can be written as
+                                                                                        Finally, we display the performance of the two
+                                                                                     strategies for  ¼ 1 in table 3. This choice corresponds                                                              q2 s2   2 ðTtÞ   
+                                                                                     to a very risk averse investor, who will go to great lengths                               Vðx; s; q; tÞ ¼ x þ qs            e          1 :
+                                                                                                                                                                                                             2
+                                                                                     224                                                     Feature
+Downloaded By: [Mt Sinai School of Medicine, Levy Library] At: 23:19 28 April 2008
+
+
+
+
+                                                                                     This yields reservation prices of the form                  and
+                                                                                                                                                                      ð1  2qÞ 2  2 ðTtÞ   
+                                                                                                                ð1  2qÞ 2  2 ðTtÞ                 Rb ðs; q; tÞ ¼ s þ
+                                                                                                                                                                          2
+                                                                                                                                                                               s e          1 :
+                                                                                             Ra ðs; q; tÞ ¼ s þ         s e          1
+                                                                                                                   2                             These results are analogous to the ones obtained in
+                                                                                                                                                 section 2.2.
+

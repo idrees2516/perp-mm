@@ -1,0 +1,47 @@
+[
+  {
+    "url": "https://www.researchgate.net",
+    "name": "Algorithmic market making: the case of equity derivatives",
+    "snippet": "In this article, we tackle the problem of a market maker. Philippe Bergault and Olivier Guéant . Size matters for OTC market makers: Optimal dealer pricing ...",
+    "host_name": "www.researchgate.net",
+    "rank": 0,
+    "date": "",
+    "favicon": ""
+  },
+  {
+    "url": "https://www.risk.net",
+    "name": "Market-making by a foreign exchange dealer",
+    "snippet": "Aug 10, 2022 — Market - making by a foreign exchange dealer . An optimal liquidity model for pricing and hedging decisions is presented. Read more",
+    "host_name": "www.risk.net",
+    "rank": 1,
+    "date": "Aug 10, 2022",
+    "favicon": ""
+  },
+  {
+    "url": "https://www.arxiv.org",
+    "name": "Bandit Market Makers",
+    "snippet": "We propose a flexible framework for profit-seeking market making by combining cost function based automated market makers with bandit learning algorithms. Read more",
+    "host_name": "www.arxiv.org",
+    "rank": 2,
+    "date": "",
+    "favicon": ""
+  },
+  {
+    "url": "https://arxiv.org",
+    "name": "arXiv:1604.04608v2 [q-fin.MF] 26 Jun 2017",
+    "snippet": "by E Bayraktar · 2016 · Cited by 25 — Abstract. We consider the super- hedging price of an American option in a discrete-time market in which stocks are available for dynamic ... Read more",
+    "host_name": "arxiv.org",
+    "rank": 3,
+    "date": "",
+    "favicon": ""
+  },
+  {
+    "url": "https://www.scribd.com",
+    "name": "Algorithmic Market Making for Options | PDF",
+    "snippet": "Philippe Bergault , Olivier Guéant . In this article, we tackle the problem of a market maker in charge of a book of options on a single liquid underlying asset. ...",
+    "host_name": "www.scribd.com",
+    "rank": 4,
+    "date": "",
+    "favicon": ""
+  }
+]

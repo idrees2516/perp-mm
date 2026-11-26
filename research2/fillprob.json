@@ -1,0 +1,56 @@
+[
+  {
+    "url": "https://arxiv.org",
+    "name": "Navigating the Fill Probability vs. Post-Fill Returns Trade-Off",
+    "snippet": "Nov 23, 2025 — The fill probability /subsequent return trade - off means that the trader may inadvertently submit orders to the shorter of the bid and ask queues",
+    "host_name": "arxiv.org",
+    "rank": 0,
+    "date": "Nov 23, 2025",
+    "favicon": ""
+  },
+  {
+    "url": "https://ideas.repec.org",
+    "name": "The Market Maker's Dilemma: Navigating the Fill Probability",
+    "snippet": "by J Albers · 2025 · Cited by 3 — We document a fundamental trade - off : a negative correlation between maker fill likelihood and post - fill returns . revised Nov 2025 .",
+    "host_name": "ideas.repec.org",
+    "rank": 1,
+    "date": "",
+    "favicon": ""
+  },
+  {
+    "url": "https://papers.ssrn.com",
+    "name": "<div> The Market Maker's Dilemma:<span> Navigating",
+    "snippet": "by J Albers · 2024 · Cited by 3 — Posted : 12 Feb 2025 . We document a fundamental trade - off : a negative correlation between maker fill likelihood and post - fill returns .",
+    "host_name": "papers.ssrn.com",
+    "rank": 2,
+    "date": "",
+    "favicon": ""
+  },
+  {
+    "url": "https://www.semanticscholar.org",
+    "name": "Navigating the Fill Probability vs. Post-Fill Returns Trade-Off",
+    "snippet": "Feb 25, 2025 — The Market Maker's Dilemma: Navigating the Fill Probability vs. Post-Fill Returns Trade-Off . Published 25 February 2025 Economics, Business ...",
+    "host_name": "www.semanticscholar.org",
+    "rank": 3,
+    "date": "Feb 25, 2025",
+    "favicon": ""
+  },
+  {
+    "url": "https://oxford-man.ox.ac.uk",
+    "name": "Papers - Oxford Man Institute of Quantitative Finance",
+    "snippet": "Deep Learning for Options Trading : Stock Returns and Portfolio Strategies. Estimating Fill Probabilities with Convolutional-Transformers. Market Makers Designs ...",
+    "host_name": "oxford-man.ox.ac.uk",
+    "rank": 4,
+    "date": "",
+    "favicon": ""
+  },
+  {
+    "url": "https://www.cis.upenn.edu",
+    "name": "Market Making and Mean Reversion",
+    "snippet": "by T Chakraborty · 2011 · Cited by 92 — Market making refers broadly to trading strategies that seek to profit by providing liquidity to other traders, while avoid- ing accumulating a large net ... Read more",
+    "host_name": "www.cis.upenn.edu",
+    "rank": 5,
+    "date": "",
+    "favicon": ""
+  }
+]

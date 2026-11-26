@@ -1,0 +1,9 @@
+[package]
+name = "xconn"
+description = "Real-exchange connectivity: zero-dependency JSON, HTTPS transport (curl), normalized market-data clients for Deribit, Derive, Paradex, Paradigm, OKX, Binance options and Aevo, with production auth signing (HMAC-SHA256) for the private order paths"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lints]
+workspace = true

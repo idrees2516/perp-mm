@@ -1,0 +1,74 @@
+[
+  {
+    "url": "https://rdrr.io",
+    "name": "BNSjumpTest: Barndorff-Nielsen and Shephard (2006)",
+    "snippet": "Dec 8, 2025 — This test examines the presence of jumps in highfrequency price series. It is based on theory of Barndorff - Nielsen and Shephard (2006). The null ... Read more",
+    "host_name": "rdrr.io",
+    "rank": 0,
+    "date": "Dec 8, 2025",
+    "favicon": ""
+  },
+  {
+    "url": "https://www.researchgate.net",
+    "name": "(PDF) Identifying Jumps in Financial Assets: A Comparison",
+    "snippet": "We perform a comprehensive Monte Carlo comparison between nine alternative procedures available in the literature to detect jumps in financial assets using ... Read more",
+    "host_name": "www.researchgate.net",
+    "rank": 1,
+    "date": "",
+    "favicon": ""
+  },
+  {
+    "url": "https://www.scirp.org",
+    "name": "Barndorff-Nielsen, O.E. and Shephard, N. (2004) Power",
+    "snippet": "Our result shows that there is a “power law” in jump intervals, and Fokker-Planck distribution is the more suitable distribution to describe jump intervals than ... Read more",
+    "host_name": "www.scirp.org",
+    "rank": 2,
+    "date": "",
+    "favicon": ""
+  },
+  {
+    "url": "https://repec.deps.unisi.it",
+    "name": "Volatility forecasting",
+    "snippet": "by F Corsi · Cited by 62 — Our test is basically a correction of the z statistics of Barndorff - Nielsen and Shephard (2006) based on threshold multipower variation . This correction removes ... Read more",
+    "host_name": "repec.deps.unisi.it",
+    "rank": 3,
+    "date": "",
+    "favicon": ""
+  },
+  {
+    "url": "https://econpapers.repec.org",
+    "name": "LIMIT THEOREMS FOR BIPOWER VARIATION IN",
+    "snippet": "by O Barndorff-Nielsen · 2006 · Cited by 188 — By Ole Barndorff - Nielsen , Svend Erik Graversen, Jean Jacod and Neil Shephard ; Abstract: In this paper we provide an asymptotic analysis of ...",
+    "host_name": "econpapers.repec.org",
+    "rank": 4,
+    "date": "",
+    "favicon": ""
+  },
+  {
+    "url": "https://papers.ssrn.com",
+    "name": "Consistent Positive Semi-Definite Estimators of the",
+    "snippet": "by OE Barndorff-Nielsen · 2010 · Cited by 843 — We show this new consistent estimator is guaranteed to be positive semi-definite and is robust to measurement noise of certain types and can ... Read more",
+    "host_name": "papers.ssrn.com",
+    "rank": 5,
+    "date": "",
+    "favicon": ""
+  },
+  {
+    "url": "https://www.academia.edu",
+    "name": "Multi-asset Generalised Variance Swaps in Barndorff-",
+    "snippet": "This paper proposes swaps on two important new measures of generalized variance , namely the maximum eigenvalue and trace of the covariance matrix of the ...",
+    "host_name": "www.academia.edu",
+    "rank": 6,
+    "date": "",
+    "favicon": ""
+  },
+  {
+    "url": "https://arxiv.org",
+    "name": "High-Frequency Jump Tests: Which Test Should We Use?",
+    "snippet": "by W Maneesoonthorn · 2017 · Cited by 40 — [10] Barndorff-Nielsen, O.E. and Shephard , N. 2006. Econometrics of Testing for Jumps in Financial. Economics Using Bipower Variation. Journal ... Read more",
+    "host_name": "arxiv.org",
+    "rank": 7,
+    "date": "",
+    "favicon": ""
+  }
+]

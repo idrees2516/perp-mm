@@ -1,0 +1,12 @@
+[package]
+name = "laya"
+description = "Laya System-1 decision core in pure Rust: a non-autoregressive, typed-question decision engine (choice / score / bool heads over one shared state encoding, single forward pass, calibrated probabilities, schema router, online distillation) purpose-built to guide the RL market maker"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+micro = { path = "../micro" }

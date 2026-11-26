@@ -1,0 +1,8 @@
+venue,instrument,bid,ask,spread,note
+hyperliquid,BTC,59950.00,59951.00,1.00,l2Book via POST /info
+bitget,BTCUSDT,59937.90,59938.00,0.10,merge-depth + ticker
+gate,BTC_USDT,59937.90,59938.00,0.10,order_book + funding -0.000080
+coinbase,BTC-USD,59855.01,59855.02,0.01,spot book level2
+kraken,XXBTZUSD,59854.60,59854.70,0.10,v0 public Depth
+bybit,BTCUSDT,,,geofenced-tls-sni (documented v5 shapes unit-tested)
+vertex,btc-perp,,,geofenced (documented shapes unit-tested)

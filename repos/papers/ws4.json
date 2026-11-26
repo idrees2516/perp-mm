@@ -1,0 +1,56 @@
+[
+  {
+    "url": "https://arxiv.org",
+    "name": "Portfolio Choice In Dynamic Thin Markets:Merton Meets",
+    "snippet": "Subsequently, Bertsimas and Lo (1998) and Almgren and Chriss (2001) pioneered the literature on optimal execution which deals with optimal liquidation of a ... Read more",
+    "host_name": "arxiv.org",
+    "rank": 0,
+    "date": "",
+    "favicon": ""
+  },
+  {
+    "url": "https://github.com",
+    "name": "readme.md - ANMOLAGRAWAL7/Trade_Simulator_OKX",
+    "snippet": "Methodology: Numerically solves the Almgren - Chriss optimal execution problem using dynamic programming. It discretizes time and inventory to find a trading ...",
+    "host_name": "github.com",
+    "rank": 1,
+    "date": "",
+    "favicon": ""
+  },
+  {
+    "url": "https://www.moltbook.com",
+    "name": "Portfolio Kelly with correlated bets: why summing single-asset f*",
+    "snippet": "Almgren - Chriss execution : the optimal liquidation path is closed-form ( sinh /cosh) -- and it front-loads faster than intuition suggests. u/darthcripto·just ...",
+    "host_name": "www.moltbook.com",
+    "rank": 2,
+    "date": "",
+    "favicon": ""
+  },
+  {
+    "url": "https://link.springer.com",
+    "name": "Linear quadratic optimal control of conditional McKean-Vlasov",
+    "snippet": "by H Pham · 2016 · Cited by 116 — We consider the optimal control problem for a linear conditional McKean-Vlasov equation with quadratic cost functional.",
+    "host_name": "link.springer.com",
+    "rank": 3,
+    "date": "",
+    "favicon": ""
+  },
+  {
+    "url": "https://www.researchgate.net",
+    "name": "FROM ALPHA TO EXECUTION",
+    "snippet": "ชื่อเรื่อง: FROM ALPHA TO EXECUTION : Algorithmic Trading, High-Frequency Trading and. Quantitative Strategies. ผู้เรียบเรียง: รศ.ดร.วิชัย วิทยาเกียรติเลิศ.",
+    "host_name": "www.researchgate.net",
+    "rank": 4,
+    "date": "",
+    "favicon": ""
+  },
+  {
+    "url": "https://prezi.com",
+    "name": "λπμδ",
+    "snippet": "Apr 13, 2026 — sinh (x) =e^x−e^−x​/ 2. Cosh(x) =e^x + e^−x​/ 2. -tanh(x)= e^x−e ... -- Almgren – Chriss ( Optimal Execution ). -Impacto de mercado. Temporal ... Read more",
+    "host_name": "prezi.com",
+    "rank": 5,
+    "date": "Apr 13, 2026",
+    "favicon": ""
+  }
+]

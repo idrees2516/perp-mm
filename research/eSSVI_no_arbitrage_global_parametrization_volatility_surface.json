@@ -1,0 +1,47 @@
+[
+  {
+    "url": "https://arxiv.org",
+    "name": "No arbitrage global parametrization for the eSSVI volatility",
+    "snippet": "by A Mingone · 2022 · Cited by 17 — Abstract:The article describes a global and arbitrage-free parametrization of the eSSVI surfaces introduced by Hendriks and Martini in 2019. Read more",
+    "host_name": "arxiv.org",
+    "rank": 0,
+    "date": "",
+    "favicon": ""
+  },
+  {
+    "url": "https://www.tandfonline.com",
+    "name": "No arbitrage global parametrization for the eSSVI volatility",
+    "snippet": "by A Mingone · 2022 · Cited by 17 — The Global eSSVI is a model which uses a new global parametrization for a set of consecutive SSVI slices, satisfying the above no - arbitrage conditions.",
+    "host_name": "www.tandfonline.com",
+    "rank": 1,
+    "date": "",
+    "favicon": ""
+  },
+  {
+    "url": "https://ideas.repec.org",
+    "name": "No arbitrage global parametrization for the eSSVI volatility",
+    "snippet": "by A Mingone · 2022 · Cited by 17 — This article describes a global and arbitrage-free parametrization of the eSSVI implied volatility surfaces introduced by Hendriks and Martini",
+    "host_name": "ideas.repec.org",
+    "rank": 2,
+    "date": "",
+    "favicon": ""
+  },
+  {
+    "url": "https://docs.premia.blue",
+    "name": "SSVI | Premia V3",
+    "snippet": "Feb 6, 2024 — Global eSSVI Model : Offers a global and arbitrage-free parametrization. Faster and ensures an arbitrage-free fit of market data.",
+    "host_name": "docs.premia.blue",
+    "rank": 3,
+    "date": "Feb 6, 2024",
+    "favicon": ""
+  },
+  {
+    "url": "https://www.researchgate.net",
+    "name": "No arbitrage global parametrization for the eSSVI volatility",
+    "snippet": "Aug 14, 2026 — The article describes a global and arbitrage-free parametrization of the eSSVI surfaces introduced by Hendriks and Martini in 2019. Read more",
+    "host_name": "www.researchgate.net",
+    "rank": 4,
+    "date": "Aug 14, 2026",
+    "favicon": ""
+  }
+]
