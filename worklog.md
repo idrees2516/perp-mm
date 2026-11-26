@@ -1053,3 +1053,99 @@ the simulated executor's time, the live drill target stays 5s;
 venue MM agreements + entity/KYC remain external items (marked
 "external" in the checklist — they gate sub-0.5bps tiers and live
 capital, not code).
+
+## Session 2026-11-26 (v0.9): all developments pushed to GitHub; remaining readiness parts implemented
+
+User: "upload all of developments to my GitHub first and then do
+implement unimplemented, remaining parts."
+
+1. GITHUB PUSH: repo idrees2516/rl-mm-system (private) — v0.8
+   (3cd7379) + the paper.rs commit (378c523) verified pushed; secret
+   scan of tracked files clean before push.
+2. HONEST DISCOVERY: paper.rs (the phase-1 paper gateway committed
+   last session) WAS NEVER REGISTERED in lib.rs — never compiled.
+   Fixed: registered, then repaired ~20 API mismatches against the
+   real signatures (Credentials{api_key,secret_key}, cancel_all/
+   open_orders (inst_type,inst_id), Acquire::Granted/Denied{..}/Shed,
+   LatencyMonitor rings, AlertManager::new(window,audit), raise()
+   arg order, MarketContext{mid:Option,session_pnl,now_ns}, validate
+   7-arg form, om.fill 6-arg, KillSwitch::snapshot_json, MemSink::
+   default, ExchangeView{open_orders,positions,balances}) AND a real
+   strategy bug: the ladder priced Buys ABOVE mid (post-only would
+   cross — every order rejected). Also PaperSession never fed bars
+   to the sim executor → added PaperExecutor::on_market_bar (default
+   no-op; live venues ignore, fills arrive via poll).
+3. NEW MODULES (the checklist's pending/partial items → implemented):
+  - fillcal.rs (278): fill-probability calibration. shadow.rs now
+    records TouchObs per predicted-track touch (dist_bps, vol/queue,
+    conservative outcome); logistic fit on [1,ln(1+dist),ln(1+vol)]
+    by deterministic GD, Brier vs constant baseline, reliability
+    buckets, per-pair rows. Fail-closed: <200 samples → base rate,
+    0 samples → predict 0. On the real gate tape: 805 touches,
+    base rate 0.140, Brier 0.1207 → 0.0572 (2.1×), CALIBRATED.
+  - session.rs (620): multi-venue session manager. Score =
+    w·(spread,depth,latency,fees) normalized + eligibility (breaker
+    closed, feed fresh, score ≥ floor). Forced failover on
+    ineligibility (dwell never delays safety), graded switch
+    (margin 0.10 + dwell 2min), failback EARNED (6 consecutive
+    leading ticks), desk position = net across venues (failover
+    never changes it). All venues down → quotes_pulled.
+  - capital.rs (470): capital desk. Working floors (can_quote fails
+    closed below), scheduled excess sweeps (dust guard, 50%/interval
+    cap, never below floor), IMMEDIATE floor-breach top-ups (bypass
+    the clock), reserve floor respected, credit-line borrowing
+    bounded by margin room, alert when nothing covers it.
+  - recovery.rs (446): recovery drill (snapshot → OrderManager::
+    recover from WAL alone → verify open orders/positions/seq →
+    re-deliver last fill proving exactly-once across the crash →
+    RTO gate) + StandbyPlan (ordered promotion checklist: lock
+    FIRST, shadow before live, operator sign-off; refuses
+    out-of-order completion). Drill on the session WAL: PASS,
+    RTO 0.2ms vs 30s target; corrupted/gapped journals FAIL with
+    reasons.
+4. PROD-STACK WIRING: fillcal on the shadow observations; session
+   manager driven on the REAL gate + kraken BTC tapes (health from
+   the tapes: Roll's effective spread, per-bar volume depth proxy,
+   fee book) with a gate outage injected — full story: gate active →
+   breaker opens → FAILED OVER to kraken → gate recovers, leads 6
+   ticks → EARNED FAILBACK. Capital desk run (okx floor breach →
+   top-up from reserve; +1h → scheduled sweep out; reserve 122.5k).
+   Recovery drill + standby READY. Readiness checklist: 22/23
+   implemented, 1 external (venue MM agreements/KYC).
+5. PAPER-SESSION ENGINE (crates/prod/examples/paper_session.rs):
+   the engine-loop binary — newest tape → PaperSession (sim, or the
+   real OKX demo venue when env keys set) → kill drill through the
+   real executor → recon venue-vs-local → session.json. On the gate
+   tape: 2,607 quotes, 62 fills, position 0.0047 BTC, PnL −0.45 of
+   which fees −0.47 — the fee-erosion finding again, honestly.
+6. DEPLOYMENT AUTOMATION (perp-mm/deploy/): engine-loop.sh (capture
+   ≥30min windows + paper session + prod stack per cycle, fail-closed
+   — failed cycle keeps the previous snapshot), systemd units
+   (engine w/ watchdog + hardened; web w/ ExecStartPost health poll),
+   docker-compose (engine + web + caddy TLS) + Dockerfiles,
+   healthcheck.sh (exit 0 ok / 1 stale engine / 2 web down),
+   deploy.sh (tests → build → ship → healthcheck ×5 → AUTO-ROLLBACK;
+   data/WAL never rolled back), deploy/README (single-host + compose
+   + cold-standby provisioning + the promotion procedure). Web:
+   /api/health (web uptime, engine snapshot freshness, paper session
+   facts). 
+7. WEB: Production tab v0.9 panel — session manager (venue rows,
+   roles, scores, Roll spreads, positions, event feed), fill
+   calibration (status, Brier chips, reliability bars, P(near,deep)
+   vs P(far,shallow)), capital (accounts, floors, margin, reserve,
+   action plan, can_quote chips), recovery (drill verdict, RTO,
+   per-check rows, standby checklist with progress).
+8. DOCS: runbooks 9–12 (standby promotion, capital floor breach,
+   failover observed, deploy/rollback); ARCHITECTURE.md stage-6
+   section.
+- Verified: cargo test --release 467 passed / 0 failed (was 426:
+  +33 new-module tests, +8 paper tests now actually compiled);
+  eslint clean (1 pre-existing warning); tsc: new files 0 errors
+  (BigInt-literal class pre-existing). prod_stack + paper_session
+  run end-to-end on real tapes.
+- Remaining honestly external: venue MM agreements + entity/KYC
+  (gates sub-0.5bps tiers and live capital, not code); live-firing
+  the OKX demo order path needs demo keys in the environment
+  (OkxDemoExecutor::from_env is fail-closed without them); the
+  standby host itself is provisioned per deploy/README (the drill +
+  checklist + health plumbing is code).

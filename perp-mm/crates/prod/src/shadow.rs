@@ -70,6 +70,28 @@ impl Default for ShadowParams {
     }
 }
 
+/// One observed touch of a live quote — the raw material of
+/// fill-probability calibration ([`crate::fillcal`]). Recorded only
+/// when the predicted track touched (the tape reached the price);
+/// `filled` is the conservative outcome after latency, queue and
+/// bar-close frictions. The population "quote was touched" is exactly
+/// the population a fill-probability model must score.
+#[derive(Clone, Debug)]
+pub struct TouchObs {
+    pub pair: String,
+    /// True = bid side, false = ask side.
+    pub is_bid: bool,
+    /// |quote − bar mid| / mid × 1e4 — the distance the tape had to
+    /// travel (adverse-selection-adjusted; negative distances mean the
+    /// quote was crossed at decision time, clamped to 0).
+    pub dist_bps: f64,
+    /// Volume traded at/beyond the touch ÷ queue depth (capped at 10);
+    /// > 1 means the touch cleared the estimated queue.
+    pub vol_ratio: f64,
+    /// Did the conservative track fill?
+    pub filled: bool,
+}
+
 /// Fill record (one track).
 #[derive(Clone, Copy, Debug, Default)]
 pub struct FillTrack {
@@ -140,6 +162,11 @@ pub struct ShadowBook {
     /// Pending quotes delayed by latency: (pair, quotes, live_at_bar).
     pending: Vec<(String, ShadowQuotes, u64)>,
     bar_index: u64,
+    /// When true, every predicted-track touch also appends a
+    /// [`TouchObs`] (fill-calibration data). Off by default — the
+    /// research loops keep their allocation profile.
+    record_obs: bool,
+    obs: Vec<TouchObs>,
 }
 
 impl ShadowBook {
@@ -149,7 +176,21 @@ impl ShadowBook {
             pairs: std::collections::HashMap::new(),
             pending: Vec::new(),
             bar_index: 0,
+            record_obs: false,
+            obs: Vec::new(),
         }
+    }
+
+    /// Enable per-touch observation recording (fill calibration).
+    pub fn with_recording(mut self) -> ShadowBook {
+        self.record_obs = true;
+        self
+    }
+
+    /// The recorded touch observations (empty unless recording was
+    /// enabled before the bars were fed).
+    pub fn observations(&self) -> &[TouchObs] {
+        &self.obs
     }
 
     /// Process one bar: submit this bar's desired quotes, evaluate
@@ -192,13 +233,17 @@ impl ShadowBook {
         for (p, q) in active {
             let Some(stat) = self.pairs.get_mut(&p) else { continue };
             // ---- predicted track: tape crossing ----
+            let mut bid_touched = false;
+            let mut ask_touched = false;
             if bar.low <= q.bid_price {
+                bid_touched = true;
                 let mid = bar.mid;
                 stat.predicted.fills += 1;
                 stat.predicted.buy_qty += q.bid_size;
                 stat.predicted.gross_edge += (mid - q.bid_price) * q.bid_size;
             }
             if bar.high >= q.ask_price {
+                ask_touched = true;
                 let mid = bar.mid;
                 stat.predicted.fills += 1;
                 stat.predicted.sell_qty += q.ask_size;
@@ -250,6 +295,46 @@ impl ShadowBook {
             if bar.high >= q.ask_price && vol_at_ask > self.params.queue_depth && bar.mid <= q.ask_price {
                 stat.conservative.fees += q.ask_price * q.ask_size * self.params.maker_fee;
                 stat.position -= q.ask_size;
+            }
+
+            // ---- fill-calibration observations ----
+            // Every predicted touch yields one observation whose outcome
+            // is the conservative verdict. vol_ratio: traded volume at
+            // the touch over the queue estimate, capped to keep the
+            // logistic feature finite (a zero-queue config records a
+            // saturated 10× whenever any volume traded).
+            if self.record_obs {
+                let cap = |v: f64| (v / (self.params.queue_depth + 1e-9)).min(10.0);
+                if bid_touched {
+                    let vol_ratio = if self.params.queue_depth <= 0.0 {
+                        if vol_at_bid > 0.0 { 10.0 } else { 0.0 }
+                    } else {
+                        cap(vol_at_bid)
+                    };
+                    let filled = vol_at_bid > self.params.queue_depth && bar.mid >= q.bid_price;
+                    self.obs.push(TouchObs {
+                        pair: p.clone(),
+                        is_bid: true,
+                        dist_bps: ((bar.mid - q.bid_price) / bar.mid * 1e4).max(0.0),
+                        vol_ratio,
+                        filled,
+                    });
+                }
+                if ask_touched {
+                    let vol_ratio = if self.params.queue_depth <= 0.0 {
+                        if vol_at_ask > 0.0 { 10.0 } else { 0.0 }
+                    } else {
+                        cap(vol_at_ask)
+                    };
+                    let filled = vol_at_ask > self.params.queue_depth && bar.mid <= q.ask_price;
+                    self.obs.push(TouchObs {
+                        pair: p.clone(),
+                        is_bid: false,
+                        dist_bps: ((q.ask_price - bar.mid) / bar.mid * 1e4).max(0.0),
+                        vol_ratio,
+                        filled,
+                    });
+                }
             }
         }
 

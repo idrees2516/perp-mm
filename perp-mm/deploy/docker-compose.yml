@@ -1,0 +1,72 @@
+# perp-mm — docker-compose deployment
+#
+#   docker compose up -d
+#
+# Services:
+#   engine — the capture + paper-session + prod-stack loop
+#   web    — the Next.js terminal (standalone build) on :3000
+#   caddy  — TLS reverse proxy (edit Caddyfile for your domain)
+#
+# The engine and web share the ./data volume (state snapshots, WALs,
+# captured tapes). Secrets go in .env.docker (OKX demo keys,
+# trade-only scope) — never committed.
+
+services:
+  engine:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile.engine
+    image: perp-mm/engine:latest
+    restart: unless-stopped
+    env_file:
+      - .env.docker
+    environment:
+      PERP_MM_HOME: /app
+      CAPTURE_EVERY_MIN: "30"
+    volumes:
+      - ../data:/app/data
+      - engine-cargo:/app/.toolchain/cargo/registry
+    logging:
+      driver: json-file
+      options: { max-size: "50m", max-file: "5" }
+
+  web:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile.web
+    image: perp-mm/web:latest
+    restart: unless-stopped
+    depends_on:
+      - engine
+    environment:
+      NODE_ENV: production
+      PERP_MM_DATA: /app/data
+      PORT: "3000"
+    volumes:
+      - ../data:/app/data:ro
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3000/api/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    logging:
+      driver: json-file
+      options: { max-size: "20m", max-file: "5" }
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on:
+      - web
+
+volumes:
+  engine-cargo:
+  caddy-data:
+  caddy-config:

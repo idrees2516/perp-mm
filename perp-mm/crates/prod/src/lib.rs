@@ -53,6 +53,17 @@
 //!                    inventory, fees, rebates, funding
 //!   compliance.rs ── market-conduct monitoring: quote-to-trade
 //!                   ratio, order lifetimes, self-trade prevention
+//!   fillcal.rs ─── fill-probability calibration: the shadow gap
+//!                  turned into a logistic P(fill | touch) model
+//!   session.rs ─── multi-venue session manager: quote the better
+//!                  book, forced failover, graded switch, earned
+//!                  failback, desk-level position
+//!   capital.rs ─── capital sweep + venue credit limits: working
+//!                  floors, reserve discipline, margin ceilings
+//!   recovery.rs ── recovery drills (WAL replay, RTO, exactly-once)
+//!                  + cold-standby promotion checklist
+//!   paper.rs ───── phase-1 paper gateway: the whole stack over a
+//!                  simulated or OKX-demo executor
 //! ```
 //!
 //! ## Fail-closed philosophy
@@ -75,16 +86,21 @@
 
 pub mod alerts;
 pub mod attribution;
+pub mod capital;
 pub mod circuit;
 pub mod compliance;
 pub mod drift;
 pub mod fees;
+pub mod fillcal;
 pub mod kill;
 pub mod orders;
+pub mod paper;
 pub mod policy;
 pub mod pretrade;
 pub mod ratelimit;
 pub mod recon;
+pub mod recovery;
 pub mod secrets;
+pub mod session;
 pub mod shadow;
 pub mod watchdog;

@@ -1,0 +1,49 @@
+# perp-mm engine service — the capture + paper-session + prod-stack
+# loop (deploy/engine-loop.sh). All state lands in
+# PERP_MM_HOME/data/prod_stack/ which the web service serves.
+#
+# Install:
+#   sudo cp perp-mm/deploy/systemd/perp-mm-engine.service /etc/systemd/system/
+#   sudo systemctl daemon-reload && sudo systemctl enable --now perp-mm-engine
+#
+# Secrets (OKX demo keys, trade-only scope) belong in
+# /etc/default/perp-mm (0600) — NEVER in the repo. The engine runs
+# fine without them (sim executor).
+
+[Unit]
+Description=perp-mm engine loop (capture + paper session + prod stack)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=perp
+Group=perp
+WorkingDirectory=/opt/perp-mm
+EnvironmentFile=-/etc/default/perp-mm
+Environment=PERP_MM_HOME=/opt/perp-mm
+Environment=RUSTUP_HOME=/opt/perp-mm/.toolchain/rustup
+Environment=CARGO_HOME=/opt/perp-mm/.toolchain/cargo
+Environment=PATH=/opt/perp-mm/.toolchain/cargo/bin:/usr/local/bin:/usr/bin:/bin
+ExecStart=/opt/perp-mm/deploy/engine-loop.sh
+
+# hardening: the engine only needs the repo dir + tmp
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/opt/perp-mm /tmp
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+
+# the loop itself must not die; a crash restarts it after 5s
+Restart=always
+RestartSec=5
+# watchdog: engine-loop must touch the timestamp every 5 min
+WatchdogSec=300
+NotifyAccess=all
+
+StandardOutput=append:/var/log/perp-mm/engine.log
+StandardError=append:/var/log/perp-mm/engine.err.log
+
+[Install]
+WantedBy=multi-user.target

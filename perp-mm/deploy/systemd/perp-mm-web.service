@@ -1,0 +1,45 @@
+# perp-mm web terminal — the Next.js dashboard (perp-mm/web).
+#
+# Build once on the host (or ship .next/standalone from CI):
+#   cd perp-mm/web && bun install && bun run build
+#
+# Install:
+#   sudo cp perp-mm/deploy/systemd/perp-mm-web.service /etc/systemd/system/
+#   sudo systemctl daemon-reload && sudo systemctl enable --now perp-mm-web
+#
+# Health: the service is Considered healthy only when /api/health
+# answers 200 AND the engine snapshot is fresh — see
+# deploy/healthcheck.sh (used by systemd and by the load balancer).
+
+[Unit]
+Description=perp-mm web terminal (Next.js, port 3000)
+After=network-online.target perp-mm-engine.service
+Wants=network-online.target
+Requires=perp-mm-engine.service
+
+[Service]
+Type=simple
+User=perp
+Group=perp
+WorkingDirectory=/opt/perp-mm/web
+Environment=NODE_ENV=production
+Environment=PERP_MM_DATA=/opt/perp-mm/data
+Environment=PORT=3000
+EnvironmentFile=-/etc/default/perp-mm
+ExecStart=/usr/bin/bun /opt/perp-mm/web/.next/standalone/server.js
+ExecStartPost=/bin/sh -c 'for i in $(seq 1 30); do curl -fsS http://127.0.0.1:3000/api/health >/dev/null && exit 0; sleep 2; done; exit 1'
+
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/opt/perp-mm/web /opt/perp-mm/data
+
+Restart=always
+RestartSec=3
+
+StandardOutput=append:/var/log/perp-mm/web.log
+StandardError=append:/var/log/perp-mm/web.err.log
+
+[Install]
+WantedBy=multi-user.target

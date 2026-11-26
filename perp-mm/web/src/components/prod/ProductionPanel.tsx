@@ -30,7 +30,7 @@
 
 import { useEffect, useState } from "react";
 import { StatChip, Panel } from "@/components/terminal/charts";
-import { ShieldCheck, Siren, Gauge, Radar, KeyRound, FlaskConical, TrendingDown, Eye, Coins, Scale, ScrollText, ListChecks, Zap } from "lucide-react";
+import { ShieldCheck, Siren, Gauge, Radar, KeyRound, FlaskConical, TrendingDown, Eye, Coins, Scale, ScrollText, ListChecks, Zap, Network, Crosshair, Landmark, RotateCcw } from "lucide-react";
 
 const fmt = (v: number | null | undefined, d = 2) =>
   v === null || v === undefined || !isFinite(v as number) ? "—" : (v as number).toFixed(d);
@@ -86,6 +86,45 @@ interface ProdState {
   audit_tail: string[];
   circuit: Array<{ venue: string; state: string }>;
   wal: { lines: number; path: string };
+  fillcal: {
+    status: string;
+    samples: number;
+    fills: number;
+    base_rate: number;
+    brier_naive: number;
+    brier_model: number;
+    weights: number[];
+    buckets: Array<{ lo: number; hi: number; n: number; predicted_mean: number; empirical: number }>;
+    pairs: Array<{ pair: string; samples: number; fills: number; base_rate: number; brier_naive: number; brier_pooled_model: number }>;
+    p_near_deep: number;
+    p_far_shallow: number;
+  };
+  session_mgr: {
+    pair: string;
+    active: string;
+    desk_position: number;
+    venues: Array<{ venue: string; role: string; score: number; roll_spread_bps: number; latency_ms: number; position: number }>;
+    events: Array<Record<string, string | number>>;
+  };
+  capital: {
+    reserve: number;
+    accounts: Array<{ venue: string; balance: number; working_min: number; target: number; margin_used: number; credit_limit: number; margin_available: number; status: string }>;
+    actions: Array<{ kind: string; venue: string; amount?: number; code?: string; detail?: string }>;
+    can_quote_gate_5k: boolean;
+    can_quote_okx_5k: boolean;
+  };
+  recovery: {
+    verdict: string;
+    rto_ms: number;
+    target_rto_ms: number;
+    wal_lines: number;
+    reason: string | null;
+    checks: Array<{ name: string; expected: string; recovered: string; ok: boolean }>;
+    standby_host: string;
+    standby_ready: boolean;
+    standby_progress: number;
+    standby_checklist: Array<{ step: string; done: boolean }>;
+  };
   readiness: Array<{ item: string; layer: string; priority: string; status: string; detail: string }>;
 }
 interface ProdResponse {
@@ -503,6 +542,178 @@ export function ProductionPanel() {
         </div>
       </Panel>
 
+      {/* ============ V0.9: SESSION · FILLCAL · CAPITAL · RECOVERY ============ */}
+      <Panel
+        title="v0.9 — session manager · fill calibration · capital · recovery"
+        right={<span className="font-mono text-[10px] text-neutral-500">multi-venue failover · P(fill|touch) · sweeps · WAL drill</span>}
+      >
+        <div className="grid grid-cols-1 gap-2 lg:grid-cols-2 xl:grid-cols-4">
+          {/* session manager */}
+          <div>
+            <div className="mb-1 flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-wider text-neutral-500">
+              <Network className="h-3 w-3" /> session — quote the better book
+            </div>
+            <div className="rounded border border-neutral-800 bg-neutral-900/50 p-2">
+              <div className="flex items-center justify-between font-mono text-[10px]">
+                <span className="text-neutral-400">{s.session_mgr.pair}</span>
+                <span className={s.session_mgr.active === "none" ? "text-rose-400" : "text-emerald-400"}>
+                  active → {s.session_mgr.active}
+                </span>
+              </div>
+              <table className="mt-1 w-full font-mono text-[10px]">
+                <thead>
+                  <tr className="text-neutral-500">
+                    <th className="text-left">venue</th>
+                    <th className="text-left">role</th>
+                    <th className="text-right">score</th>
+                    <th className="text-right">roll bps</th>
+                    <th className="text-right">pos</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {s.session_mgr.venues.map((v) => (
+                    <tr key={v.venue} className={`border-t border-neutral-800/60 ${v.role === "active" ? "bg-emerald-500/10" : ""}`}>
+                      <td className="py-0.5 text-neutral-200">{v.venue}</td>
+                      <td className={v.role === "active" ? "text-emerald-400" : v.role === "failed" ? "text-rose-400" : "text-neutral-400"}>{v.role}</td>
+                      <td className="text-right text-neutral-300">{fmt(v.score, 3)}</td>
+                      <td className="text-right text-neutral-500">{fmt(v.roll_spread_bps, 1)}</td>
+                      <td className="text-right text-neutral-400">{fmt(v.position, 4)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+              <div className="mt-1 font-mono text-[9px] text-neutral-500">desk position {fmt(s.session_mgr.desk_position, 4)} — net across venues, failover never changes it</div>
+              {s.session_mgr.events.slice(0, 4).map((e, i) => (
+                <div key={i} className="mt-0.5 font-mono text-[9px] text-neutral-400">
+                  · {String(e.t)}
+                  {e.from !== undefined && e.to !== undefined ? ` ${e.from} → ${e.to}` : e.venue !== undefined ? ` ${e.venue}` : ""}
+                  {e.reason !== undefined ? ` (${e.reason})` : e.streak !== undefined ? ` streak ${e.streak}` : ""}
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* fill calibration */}
+          <div>
+            <div className="mb-1 flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-wider text-neutral-500">
+              <Crosshair className="h-3 w-3" /> fill calibration — P(fill | touch)
+            </div>
+            <div className="rounded border border-neutral-800 bg-neutral-900/50 p-2">
+              <div className="flex items-center justify-between font-mono text-[10px]">
+                <span className={s.fillcal.status === "CALIBRATED" ? "text-emerald-400" : s.fillcal.status === "THIN" ? "text-amber-400" : "text-neutral-400"}>
+                  {s.fillcal.status}
+                </span>
+                <span className="text-neutral-500">
+                  {s.fillcal.fills}/{s.fillcal.samples} touches filled ({fmt(s.fillcal.base_rate * 100, 1)}%)
+                </span>
+              </div>
+              <div className="mt-1 flex gap-1">
+                <StatChip label="brier naive" value={fmt(s.fillcal.brier_naive, 4)} tone="neutral" />
+                <StatChip label="brier model" value={fmt(s.fillcal.brier_model, 4)} tone={s.fillcal.brier_model < s.fillcal.brier_naive ? "pos" : "neg"} />
+                <StatChip
+                  label="improvement"
+                  value={s.fillcal.brier_naive > 0 ? `${fmt((1 - s.fillcal.brier_model / s.fillcal.brier_naive) * 100, 0)}%` : "—"}
+                  tone="pos"
+                />
+              </div>
+              <div className="mt-1 font-mono text-[9px] text-neutral-400">
+                P(near 2bps, deep 5×) = <span className="text-emerald-400">{fmt(s.fillcal.p_near_deep * 100, 1)}%</span> · P(far 30bps, shallow) ={" "}
+                <span className="text-rose-400">{fmt(s.fillcal.p_far_shallow * 100, 1)}%</span>
+              </div>
+              <div className="mt-1 space-y-0.5">
+                {s.fillcal.buckets.map((b, i) => (
+                  <div key={i} className="flex items-center gap-1 font-mono text-[9px]">
+                    <span className="w-8 text-right text-neutral-500">{fmt(b.predicted_mean * 100, 0)}%</span>
+                    <div className="h-1.5 flex-1 overflow-hidden rounded bg-neutral-800">
+                      <div className="h-full bg-sky-500/70" style={{ width: `${Math.min(100, b.empirical * 100)}%` }} />
+                    </div>
+                    <span className="w-8 text-neutral-400">{fmt(b.empirical * 100, 0)}%</span>
+                    <span className="w-6 text-right text-neutral-600">n{b.n}</span>
+                  </div>
+                ))}
+              </div>
+              <div className="mt-1 font-mono text-[9px] text-neutral-600">reliability: predicted (left) vs empirical (bar) per bucket</div>
+            </div>
+          </div>
+
+          {/* capital */}
+          <div>
+            <div className="mb-1 flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-wider text-neutral-500">
+              <Landmark className="h-3 w-3" /> capital — floors · sweeps · credit
+            </div>
+            <div className="rounded border border-neutral-800 bg-neutral-900/50 p-2">
+              <table className="w-full font-mono text-[10px]">
+                <thead>
+                  <tr className="text-neutral-500">
+                    <th className="text-left">venue</th>
+                    <th className="text-right">balance</th>
+                    <th className="text-right">floor</th>
+                    <th className="text-right">margin</th>
+                    <th className="text-left">status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {s.capital.accounts.map((a) => (
+                    <tr key={a.venue} className={`border-t border-neutral-800/60 ${a.status !== "ok" ? "bg-rose-500/10" : ""}`}>
+                      <td className="py-0.5 text-neutral-200">{a.venue}</td>
+                      <td className="text-right text-neutral-300">{fmt(a.balance, 0)}</td>
+                      <td className="text-right text-neutral-500">{fmt(a.working_min, 0)}</td>
+                      <td className="text-right text-neutral-400">
+                        {fmt(a.margin_used, 0)}/{fmt(a.credit_limit, 0)}
+                      </td>
+                      <td className={a.status === "ok" ? "text-emerald-400" : "text-rose-400"}>{a.status}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+              <div className="mt-1 font-mono text-[9px] text-neutral-500">desk reserve {fmt(s.capital.reserve, 0)} (floor 25k)</div>
+              {s.capital.actions.map((a, i) => (
+                <div key={i} className="mt-0.5 font-mono text-[9px] text-neutral-400">
+                  · {a.kind} {a.venue} {a.amount !== undefined ? fmt(a.amount, 0) : a.code ?? ""}
+                </div>
+              ))}
+              <div className="mt-1 flex gap-1">
+                <StatChip label="can quote gate 5k" value={s.capital.can_quote_gate_5k ? "yes" : "no"} tone={s.capital.can_quote_gate_5k ? "pos" : "neg"} />
+                <StatChip label="can quote okx 5k" value={s.capital.can_quote_okx_5k ? "yes" : "no"} tone={s.capital.can_quote_okx_5k ? "pos" : "neg"} />
+              </div>
+            </div>
+          </div>
+
+          {/* recovery */}
+          <div>
+            <div className="mb-1 flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-wider text-neutral-500">
+              <RotateCcw className="h-3 w-3" /> recovery — WAL drill · standby
+            </div>
+            <div className="rounded border border-neutral-800 bg-neutral-900/50 p-2">
+              <div className="flex items-center justify-between font-mono text-[10px]">
+                <span className={s.recovery.verdict === "PASS" ? "text-emerald-400" : "text-rose-400"}>drill {s.recovery.verdict}</span>
+                <span className="text-neutral-500">
+                  RTO {fmt(s.recovery.rto_ms, 1)}ms / {fmt(s.recovery.target_rto_ms, 0)}ms · {s.recovery.wal_lines} wal lines
+                </span>
+              </div>
+              {s.recovery.checks.map((c) => (
+                <div key={c.name} className="mt-0.5 flex items-center justify-between font-mono text-[9px]">
+                  <span className="text-neutral-400">{c.name}</span>
+                  <span className={c.ok ? "text-emerald-400" : "text-rose-400"}>{c.ok ? "ok" : c.recovered}</span>
+                </div>
+              ))}
+              <div className="mt-1 border-t border-neutral-800/60 pt-1 font-mono text-[9px] text-neutral-500">
+                standby {s.recovery.standby_host}:{" "}
+                <span className={s.recovery.standby_ready ? "text-emerald-400" : "text-amber-400"}>
+                  {s.recovery.standby_ready ? "READY" : `${fmt(s.recovery.standby_progress * 100, 0)}%`}
+                </span>
+              </div>
+              {s.recovery.standby_checklist.map((c) => (
+                <div key={c.step} className="flex items-center gap-1 font-mono text-[9px]">
+                  <span className={c.done ? "text-emerald-400" : "text-neutral-600"}>{c.done ? "✓" : "·"}</span>
+                  <span className={c.done ? "text-neutral-400" : "text-neutral-600"}>{c.step}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </Panel>
+
       {/* ============ ALERTS + AUDIT + WAL ============ */}
       <Panel title="alerts · audit trail · order journal" right={<span className="font-mono text-[10px] text-neutral-500">{data.wal ? `WAL ${data.wal.lines} events (${data.wal.first} → ${data.wal.last})` : ""}</span>}>
         <div className="grid gap-3 lg:grid-cols-2">
@@ -550,8 +761,8 @@ export function ProductionPanel() {
                 {s.readiness
                   .filter((r) => r.priority === p)
                   .map((r) => (
-                    <div key={r.item} className="flex items-start justify-between gap-2 rounded border border-neutral-800 bg-neutral-900/50 px-2 py-1">
-                      <div className="min-w-0">
+                    <div key={r.item} className="flex min-w-0 items-start justify-between gap-2 rounded border border-neutral-800 bg-neutral-900/50 px-2 py-1">
+                      <div className="min-w-0 flex-1">
                         <div className="truncate font-mono text-[10px] text-neutral-200">{r.item}</div>
                         <div className="truncate font-mono text-[9px] text-neutral-500" title={r.detail}>
                           {r.layer} — {r.detail}

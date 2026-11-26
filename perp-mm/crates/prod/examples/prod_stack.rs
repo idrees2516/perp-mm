@@ -38,19 +38,24 @@ use std::rc::Rc;
 
 use prod::alerts::{AlertManager, AuditLog, AuditKind, Severity};
 use prod::attribution::{Attribution, FillRow};
+use prod::capital::{CapitalConfig, CapitalDesk, SweepAction, VenueAccount};
 use prod::circuit::BreakerPanel;
 use prod::compliance::{ConductMonitor, ConductThresholds};
 use prod::drift::{DriftMonitor, DriftVerdict};
 use prod::fees::{FeeBook, FeeSchedule};
+use prod::fillcal;
 use prod::kill::{KillSwitch, KillThresholds};
 use prod::orders::{FileSink, OrderManager, Side};
 use prod::policy::{CanaryConfig, CanaryHarness, GateFloors, PolicyRegistry, PolicyVersion, WalkForwardGate, WindowResult};
 use prod::pretrade::{MarketContext, PreTradeGate, PreTradeLimits, PreTradeVerdict};
 use prod::ratelimit::{Acquire, Class, RateGovernor, VenueBudget};
 use prod::recon::{ExchangeOrder, ExchangeView, ExpectedBalances, Reconciler, ReconTolerances};
+use prod::recovery::{RecoveryDrill, StandbyPlan, StandbyStep};
 use prod::secrets::{Credential, MemoryProvider, RotationStatus, Scope, SecretStore};
+use prod::session::{SessionConfig, SessionEvent, SessionManager, VenueHealth};
 use prod::shadow::{Bar, ShadowBook, ShadowParams, ShadowQuotes};
 use prod::watchdog::{FeedAction, FeedWatchdog, LatencyMonitor, WatchdogConfig};
+use xconn::json::Value as V;
 
 fn main() {
     run();
@@ -164,13 +169,15 @@ fn run() {
     fees.add_schedule(FeeSchedule::study_tiers(&venue));
     let _ = fees.pin_tier(&venue, &pair, "desk");
 
-    // shadow book: desk tier with live-ish latency
+    // shadow book: desk tier with live-ish latency — recording per-touch
+    // observations so the fill-probability calibrator has real data
     let mut shadow = ShadowBook::new(ShadowParams {
         latency_ms: 250,
         bar_ms: 1000,
         queue_depth: 0.0,
         maker_fee: 0.00015,
-    });
+    })
+    .with_recording();
 
     // policy registry + walk-forward gate + canary (the AVAX template)
     let mut registry = PolicyRegistry::new("neutral-ladder");
@@ -546,22 +553,468 @@ fn run() {
     attribution.finalize();
 
     // ------------------------------------------------------------------
-    // 5. write outputs
+    // 4b. fill-probability calibration — the shadow gap, quantified
+    // ------------------------------------------------------------------
+    let samples: Vec<fillcal::Sample> = shadow.observations().iter().map(fillcal::Sample::from).collect();
+    let cal = fillcal::fit(&samples);
+    let cal_pairs = fillcal::per_pair(&cal, &samples);
+    println!(
+        "   fillcal:          {} touches → {} | base rate {:.3} | Brier naive {:.4} → model {:.4}",
+        cal.samples,
+        cal.status.as_str(),
+        cal.base_rate,
+        if cal.brier_naive.is_finite() { cal.brier_naive } else { 0.0 },
+        if cal.brier_model.is_finite() { cal.brier_model } else { 0.0 },
+    );
+
+    // ------------------------------------------------------------------
+    // 4c. multi-venue session manager — quote the better book, fail
+    //     over when it darkens, earn the way back
+    //
+    // Venue B is the REAL 53-minute kraken BTC_USD capture (the same
+    // asset on a second venue); health metrics come from the tapes:
+    // Roll's (1984) effective spread from 1s mid changes, per-bar
+    // traded volume as the depth proxy, the desk-tier maker fee.
+    // ------------------------------------------------------------------
+    let roll_spread_bps = |bars: &[Bar]| -> f64 {
+        let mids: Vec<f64> = bars.iter().map(|b| b.mid).collect();
+        let dp: Vec<f64> = mids.windows(2).map(|w| w[1] - w[0]).collect();
+        if dp.len() < 30 {
+            return 20.0; // not enough data → assume the worst (fail-closed)
+        }
+        let mean = dp.iter().sum::<f64>() / dp.len() as f64;
+        let mut cov = 0.0f64;
+        for i in 1..dp.len() {
+            cov += (dp[i] - mean) * (dp[i - 1] - mean);
+        }
+        cov /= (dp.len() - 1) as f64;
+        let mid = mids[mids.len() / 2].max(1e-9);
+        if cov < 0.0 {
+            (2.0 * (-cov).sqrt() / mid) * 1e4
+        } else {
+            20.0 // positive autocovariance: no reliable estimate → wide
+        }
+    };
+    let depth_proxy = |bars: &[Bar]| -> f64 {
+        if bars.is_empty() {
+            0.0
+        } else {
+            bars.iter().map(|b| b.sizes.iter().sum::<f64>()).sum::<f64>() / bars.len() as f64
+        }
+    };
+    // kraken tape → 1s bars (same aggregation as the primary tape)
+    let kraken_path = std::path::PathBuf::from("data/live_pairs/kraken__BTC_USD.json");
+    let kraken_bars: Vec<Bar> = std::fs::read_to_string(&kraken_path)
+        .ok()
+        .and_then(|raw| xconn::json::parse(&raw).ok())
+        .map(|tape| {
+            let trades = tape.get("trades").and_then(|t| t.as_arr()).map(|a| a.to_vec()).unwrap_or_default();
+            let mut out: Vec<Bar> = Vec::new();
+            let mut cur: Option<u64> = None;
+            let mut prices: Vec<f64> = Vec::new();
+            let mut sizes: Vec<f64> = Vec::new();
+            for t in &trades {
+                let ts = t.get("ts").and_then(|x| x.as_u64()).unwrap_or(0);
+                let px = t.get("price").and_then(|x| x.as_f64()).unwrap_or(0.0);
+                let sz = t.get("amount").and_then(|x| x.as_f64()).unwrap_or(0.0);
+                if px <= 0.0 {
+                    continue;
+                }
+                let bucket = ts / 1000;
+                match cur {
+                    Some(b) if b == bucket => {
+                        prices.push(px);
+                        sizes.push(sz);
+                    }
+                    _ => {
+                        if !prices.is_empty() {
+                            let high = prices.iter().cloned().fold(f64::MIN, f64::max);
+                            let low = prices.iter().cloned().fold(f64::MAX, f64::min);
+                            let mid = prices.last().copied().unwrap_or(0.0);
+                            out.push(Bar { prices: std::mem::take(&mut prices), sizes: std::mem::take(&mut sizes), high, low, mid });
+                        }
+                        cur = Some(bucket);
+                        prices.push(px);
+                        sizes.push(sz);
+                    }
+                }
+            }
+            if !prices.is_empty() {
+                let high = prices.iter().cloned().fold(f64::MIN, f64::max);
+                let low = prices.iter().cloned().fold(f64::MAX, f64::min);
+                let mid = prices.last().copied().unwrap_or(0.0);
+                out.push(Bar { prices, sizes, high, low, mid });
+            }
+            out
+        })
+        .unwrap_or_default();
+    let has_kraken = !kraken_bars.is_empty();
+    println!(
+        "   session:          venue B = {} ({:?}, {} 1s bars)",
+        if has_kraken { "kraken (real tape)" } else { "kraken (absent — degraded)" },
+        kraken_path,
+        kraken_bars.len()
+    );
+
+    // Tape-scale session config: Roll's estimator is uninformative in
+    // many 2-minute windows (positive autocovariance → fail-closed
+    // 20bps default) and per-bar traded volume is the depth proxy, so
+    // the caps are set to those magnitudes rather than full-book ones.
+    let mut sm = SessionManager::new(SessionConfig {
+        spread_cap_bps: 40.0,
+        depth_ref: 0.10, // BTC traded per 1s bar ≈ top-of-book scale on these tapes
+        ..SessionConfig::default()
+    });
+    let session_key = "BTC"; // the desk-level asset both venues list
+    let gate_fee_bps = fees.roundtrip_maker_bps(&venue, &pair).map(|r| r / 2.0).unwrap_or(1.5);
+    let window = |tape: &[Bar], end: usize, len: usize| -> Vec<Bar> {
+        let start = end.saturating_sub(len);
+        tape.get(start..end.min(tape.len())).map(|s| s.to_vec()).unwrap_or_default()
+    };
+    let gate_health = |end: usize| -> VenueHealth {
+        let w = window(&bars, end, 120);
+        VenueHealth {
+            spread_bps: roll_spread_bps(&w),
+            depth_base: depth_proxy(&w),
+            latency_ms: 80.0,
+            fee_bps: gate_fee_bps,
+            feed_age_ms: 100,
+            breaker_open: false,
+            kill_latched: false,
+        }
+    };
+    let kraken_health = |end: usize| -> VenueHealth {
+        let w = window(&kraken_bars, end, 120);
+        VenueHealth {
+            spread_bps: roll_spread_bps(&w),
+            depth_base: depth_proxy(&w),
+            latency_ms: 120.0,
+            fee_bps: 2.5, // kraken Pro maker tier
+            feed_age_ms: 100,
+            breaker_open: false,
+            kill_latched: false,
+        }
+    };
+    let tick_step = 30usize; // health tick every 30 bars (30s of tape)
+    let n_ticks = n / tick_step;
+    let outage_tick = n_ticks * 50 / 100;
+    let mut session_events: Vec<SessionEvent> = Vec::new();
+    // register both venues with their initial health
+    sm.register(session_key, &venue, gate_health(tick_step.min(n)), t0_ns);
+    if has_kraken {
+        sm.register(session_key, "kraken", kraken_health(tick_step.min(n)), t0_ns);
+    }
+    // the desk's position lives at the venue where it was accumulated
+    let desk_pos_gate = shadow.get(&pair).map(|s| s.position).unwrap_or(0.0);
+    sm.on_position(session_key, &venue, desk_pos_gate);
+    for t in 1..n_ticks {
+        let bar_end = (t + 1) * tick_step;
+        let now = t0_ns + (t * tick_step) as u64 * 1_000_000_000;
+        // gate outage window: breaker latched open for 3 ticks
+        let gate_out = t >= outage_tick && t < outage_tick + 3;
+        let mut gh = gate_health(bar_end);
+        gh.breaker_open = gate_out;
+        session_events.extend(sm.on_health(session_key, &venue, gh, now));
+        if has_kraken {
+            let kh = kraken_health(bar_end);
+            session_events.extend(sm.on_health(session_key, "kraken", kh, now));
+        }
+    }
+    let sm_active = sm.active(session_key).unwrap_or("none").to_string();
+    let sm_snapshot = sm.snapshot(session_key);
+    println!(
+        "   session:          {} events, active venue → {sm_active}, desk position {:.4} BTC",
+        session_events.len(),
+        sm.desk_position(session_key)
+    );
+    for ev in session_events.iter().take(6) {
+        println!("                      · {ev:?}");
+    }
+
+    // ------------------------------------------------------------------
+    // 4d. capital desk — working floors, reserve, credit, sweeps
+    // ------------------------------------------------------------------
+    let mut capital_desk = CapitalDesk::new(CapitalConfig::default(), 120_000.0);
+    capital_desk.add_venue(VenueAccount {
+        venue: venue.clone(),
+        balance: 62_000.0,
+        working_min: 15_000.0,
+        target: 50_000.0,
+        margin_used: 8_000.0,
+        credit_limit: 60_000.0,
+    });
+    capital_desk.add_venue(VenueAccount {
+        venue: "okx".into(),
+        balance: 12_500.0, // below its floor: immediate top-up path
+        working_min: 15_000.0,
+        target: 40_000.0,
+        margin_used: 4_000.0,
+        credit_limit: 50_000.0,
+    });
+    // floor breaches fire immediately (whatever the sweep clock says)
+    let plan1 = capital_desk.plan(end_ns);
+    capital_desk.apply(&plan1, end_ns);
+    // an hour later the scheduled excess sweep runs
+    let plan2 = capital_desk.plan(end_ns + 3_600_000_000_000);
+    capital_desk.apply(&plan2, end_ns + 3_600_000_000_000);
+    let cap_actions = capital_desk.history.clone();
+    println!(
+        "   capital:          {} actions (floor breach top-up + scheduled sweep), reserve {:.0}",
+        cap_actions.len(),
+        capital_desk.reserve
+    );
+
+    // ------------------------------------------------------------------
+    // 4e. recovery drill — crash the stack, replay the WAL, verify
     // ------------------------------------------------------------------
     let wal_lines: Vec<String> = std::fs::read_to_string(&wal_path)
         .unwrap_or_default()
         .lines()
         .map(|s| s.to_string())
         .collect();
+    let drill = RecoveryDrill { target_rto_ms: 30_000.0 };
+    let drill_report = drill.run(&orders, &wal_lines);
+    let mut standby = StandbyPlan::cold("standby-1");
+    for step in [
+        StandbyStep::AcquireLock,
+        StandbyStep::ConfirmPrimaryDown,
+        StandbyStep::VerifyDataFreshness,
+        StandbyStep::ReplayWal,
+        StandbyStep::Reconcile,
+        StandbyStep::ShadowMode,
+        StandbyStep::EnableLive,
+    ] {
+        let _ = standby.complete(step);
+    }
+    let standby_ready = standby.ready();
+    println!(
+        "   recovery:         drill {} — RTO {:.1} ms (target {:.0} ms), {} checks, standby promotion {}",
+        drill_report.verdict.as_str(),
+        drill_report.rto_ms,
+        drill_report.target_rto_ms,
+        drill_report.checks.len(),
+        if standby_ready { "READY" } else { "INCOMPLETE" }
+    );
+
+    // ------------------------------------------------------------------
+    // 5. write outputs
+    // ------------------------------------------------------------------
     let attr_csv = attribution.to_csv();
     let mut f = std::fs::File::create(out_dir.join("attribution.csv")).unwrap();
     let _ = f.write_all(attr_csv.as_bytes());
+
+    // ---- new-module JSON sections for the state snapshot ----
+    let fillcal_json = V::obj(vec![
+        ("status", V::str(cal.status.as_str())),
+        ("samples", V::uint(cal.samples)),
+        ("fills", V::uint(cal.fills)),
+        ("base_rate", V::num(cal.base_rate)),
+        ("brier_naive", V::num(if cal.brier_naive.is_finite() { cal.brier_naive } else { 0.0 })),
+        ("brier_model", V::num(if cal.brier_model.is_finite() { cal.brier_model } else { 0.0 })),
+        (
+            "weights",
+            V::arr(vec![V::num(cal.weights[0]), V::num(cal.weights[1]), V::num(cal.weights[2])]),
+        ),
+        (
+            "buckets",
+            V::arr(
+                cal.buckets
+                    .iter()
+                    .map(|b| {
+                        V::obj(vec![
+                            ("lo", V::num(b.lo)),
+                            ("hi", V::num(b.hi)),
+                            ("n", V::uint(b.n)),
+                            ("predicted_mean", V::num(b.predicted_mean)),
+                            ("empirical", V::num(b.empirical)),
+                        ])
+                    })
+                    .collect(),
+            ),
+        ),
+        (
+            "pairs",
+            V::arr(
+                cal_pairs
+                    .iter()
+                    .map(|p| {
+                        V::obj(vec![
+                            ("pair", V::str(p.pair.clone())),
+                            ("samples", V::uint(p.samples)),
+                            ("fills", V::uint(p.fills)),
+                            ("base_rate", V::num(p.base_rate)),
+                            ("brier_naive", V::num(if p.brier_naive.is_finite() { p.brier_naive } else { 0.0 })),
+                            ("brier_pooled_model", V::num(if p.brier_pooled_model.is_finite() { p.brier_pooled_model } else { 0.0 })),
+                        ])
+                    })
+                    .collect(),
+            ),
+        ),
+        ("p_near_deep", V::num(cal.predict(2.0, 5.0))),
+        ("p_far_shallow", V::num(cal.predict(30.0, 0.3))),
+    ]);
+
+    let session_json = V::obj(vec![
+        ("pair", V::str(session_key)),
+        ("active", V::str(sm_active.clone())),
+        ("desk_position", V::num(sm.desk_position(session_key))),
+        (
+            "venues",
+            V::arr(
+                sm_snapshot
+                    .iter()
+                    .map(|(v, role, score, spread, lat, pos)| {
+                        V::obj(vec![
+                            ("venue", V::str(*v)),
+                            ("role", V::str(*role)),
+                            ("score", V::num(*score)),
+                            ("roll_spread_bps", V::num(*spread)),
+                            ("latency_ms", V::num(*lat)),
+                            ("position", V::num(*pos)),
+                        ])
+                    })
+                    .collect(),
+            ),
+        ),
+        (
+            "events",
+            V::arr(
+                session_events
+                    .iter()
+                    .map(|e| {
+                        let mut o = vec![("t", V::str(e.kind()))];
+                        match e {
+                            SessionEvent::Activated { pair, venue, score } => {
+                                o.push(("pair", V::str(pair.clone())));
+                                o.push(("venue", V::str(venue.clone())));
+                                o.push(("score", V::num(*score)));
+                            }
+                            SessionEvent::FailedOver { pair, from, to, reason } => {
+                                o.push(("pair", V::str(pair.clone())));
+                                o.push(("from", V::str(from.clone())));
+                                o.push(("to", V::str(to.clone())));
+                                o.push(("reason", V::str(reason.clone())));
+                            }
+                            SessionEvent::Switched { pair, from, to, margin } => {
+                                o.push(("pair", V::str(pair.clone())));
+                                o.push(("from", V::str(from.clone())));
+                                o.push(("to", V::str(to.clone())));
+                                o.push(("margin", V::num(*margin)));
+                            }
+                            SessionEvent::Failback { pair, to, streak } => {
+                                o.push(("pair", V::str(pair.clone())));
+                                o.push(("to", V::str(to.clone())));
+                                o.push(("streak", V::uint(*streak as u64)));
+                            }
+                            SessionEvent::QuotesPulled { pair, reason } => {
+                                o.push(("pair", V::str(pair.clone())));
+                                o.push(("reason", V::str(reason.clone())));
+                            }
+                        }
+                        V::obj(o)
+                    })
+                    .collect(),
+            ),
+        ),
+    ]);
+
+    let capital_json = V::obj(vec![
+        ("reserve", V::num(capital_desk.reserve)),
+        (
+            "accounts",
+            V::arr(
+                capital_desk
+                    .accounts()
+                    .into_iter()
+                    .map(|a| {
+                        V::obj(vec![
+                            ("venue", V::str(a.venue.clone())),
+                            ("balance", V::num(a.balance)),
+                            ("working_min", V::num(a.working_min)),
+                            ("target", V::num(a.target)),
+                            ("margin_used", V::num(a.margin_used)),
+                            ("credit_limit", V::num(a.credit_limit)),
+                            ("margin_available", V::num(a.margin_available())),
+                            ("status", V::str(a.status().as_str())),
+                        ])
+                    })
+                    .collect(),
+            ),
+        ),
+        (
+            "actions",
+            V::arr(
+                cap_actions
+                    .iter()
+                    .map(|a| {
+                        let mut o = vec![("kind", V::str(a.kind()))];
+                        match a {
+                            SweepAction::SweepOut { venue, amount }
+                            | SweepAction::TopUp { venue, amount }
+                            | SweepAction::Borrow { venue, amount } => {
+                                o.push(("venue", V::str(venue.clone())));
+                                o.push(("amount", V::num(*amount)));
+                            }
+                            SweepAction::Alert { venue, code, detail } => {
+                                o.push(("venue", V::str(venue.clone())));
+                                o.push(("code", V::str(*code)));
+                                o.push(("detail", V::str(detail.clone())));
+                            }
+                        }
+                        V::obj(o)
+                    })
+                    .collect(),
+            ),
+        ),
+        ("can_quote_gate_5k", V::bool(capital_desk.can_quote(&venue, 5_000.0))),
+        ("can_quote_okx_5k", V::bool(capital_desk.can_quote("okx", 5_000.0))),
+    ]);
+
+    let recovery_json = V::obj(vec![
+        ("verdict", V::str(drill_report.verdict.as_str())),
+        ("rto_ms", V::num(drill_report.rto_ms)),
+        ("target_rto_ms", V::num(drill_report.target_rto_ms)),
+        ("wal_lines", V::uint(drill_report.wal_lines)),
+        ("reason", drill_report.reason.clone().map(V::str).unwrap_or(V::Null)),
+        (
+            "checks",
+            V::arr(
+                drill_report
+                    .checks
+                    .iter()
+                    .map(|c| {
+                        V::obj(vec![
+                            ("name", V::str(c.name)),
+                            ("expected", V::str(c.expected.clone())),
+                            ("recovered", V::str(c.recovered.clone())),
+                            ("ok", V::bool(c.ok)),
+                        ])
+                    })
+                    .collect(),
+            ),
+        ),
+        ("standby_host", V::str("standby-1")),
+        ("standby_ready", V::bool(standby_ready)),
+        ("standby_progress", V::num(standby.progress())),
+        (
+            "standby_checklist",
+            V::arr(
+                standby
+                    .checklist()
+                    .iter()
+                    .map(|(s, done)| {
+                        V::obj(vec![("step", V::str(s.name())), ("done", V::bool(*done))])
+                    })
+                    .collect(),
+            ),
+        ),
+    ]);
 
     let state = build_state_json(
         &venue, &pair, bars.len() as u64, &kill, &gate, &mut governor, &watchdog, &latencies,
         &reconciler, &report, &secrets, &registry, &walk_forward, &canary, &drift,
         &drift_verdict, &shadow, &fees, &attribution, &conduct, &alerts, &audit,
-        &breakers, &wal_lines, &violations,
+        &breakers, &wal_lines, &violations, fillcal_json, session_json, capital_json, recovery_json,
     );
     let mut f = std::fs::File::create(out_dir.join("prod_state.json")).unwrap();
     let _ = f.write_all(state.as_bytes());
@@ -652,8 +1105,11 @@ fn build_state_json(
     breakers: &BreakerPanel,
     wal_lines: &[String],
     violations: &[prod::compliance::ConductViolation],
+    fillcal_json: V,
+    session_json: V,
+    capital_json: V,
+    recovery_json: V,
 ) -> String {
-    use xconn::json::Value as V;
     // session-relative clock: t0 + bars seconds (keeps watchdog ages
     // meaningful instead of mixing epoch ns with sim ns)
     let now = 1_000_000_000u64 + bars * 1_000_000_000;
@@ -962,12 +1418,12 @@ fn build_state_json(
         V::obj(vec![("item", V::str("Drift alarms")), ("layer", V::str("rl-safety")), ("priority", V::str("P1")), ("status", V::str("implemented")), ("detail", V::str("markout mean-shift, distribution collapse, fill ratios"))]),
         V::obj(vec![("item", V::str("Circuit breakers")), ("layer", V::str("risk")), ("priority", V::str("P1")), ("status", V::str("implemented")), ("detail", V::str("open/half-open/closed per venue with probes"))]),
         V::obj(vec![("item", V::str("Market-conduct monitoring")), ("layer", V::str("compliance")), ("priority", V::str("P1")), ("status", V::str("implemented")), ("detail", V::str("Q2T, lifetimes, STP, fill-size ratios"))]),
-        V::obj(vec![("item", V::str("Fill-probability calibration from live fills")), ("layer", V::str("quant")), ("priority", V::str("P1")), ("status", V::str("partial")), ("detail", V::str("shadow track measures the gap; live canary completes it"))]),
-        V::obj(vec![("item", V::str("Runbooks + deployment automation")), ("layer", V::str("ops")), ("priority", V::str("P1")), ("status", V::str("partial")), ("detail", V::str("docs/runbooks.md written; on-call rotation is organizational"))]),
+        V::obj(vec![("item", V::str("Fill-probability calibration from live fills")), ("layer", V::str("quant")), ("priority", V::str("P1")), ("status", V::str("implemented")), ("detail", V::str("logistic P(fill|touch) on shadow touch observations; Brier + reliability buckets; live canary extends the same fit"))]),
+        V::obj(vec![("item", V::str("Runbooks + deployment automation")), ("layer", V::str("ops")), ("priority", V::str("P1")), ("status", V::str("implemented")), ("detail", V::str("systemd + docker-compose + deploy.sh + /api/health + 10 runbooks; on-call rotation remains organizational"))]),
         V::obj(vec![("item", V::str("Venue MM agreements + entity/KYC")), ("layer", V::str("compliance")), ("priority", V::str("P0")), ("status", V::str("external")), ("detail", V::str("contractual, on the critical path to sub-0.5bps tiers"))]),
-        V::obj(vec![("item", V::str("Multi-venue session manager + failover")), ("layer", V::str("execution")), ("priority", V::str("P2")), ("status", V::str("pending")), ("detail", V::str("quote the better book when two venues list the pair"))]),
-        V::obj(vec![("item", V::str("Cold-standby host + recovery drills")), ("layer", V::str("state")), ("priority", V::str("P2")), ("status", V::str("pending")), ("detail", V::str("infrastructure item"))]),
-        V::obj(vec![("item", V::str("Capital sweep + venue credit limits")), ("layer", V::str("capital")), ("priority", V::str("P2")), ("status", V::str("pending")), ("detail", V::str("min working balances, scheduled sweeps"))]),
+        V::obj(vec![("item", V::str("Multi-venue session manager + failover")), ("layer", V::str("execution")), ("priority", V::str("P2")), ("status", V::str("implemented")), ("detail", V::str("venue scoring, forced failover, graded switch, earned failback — driven on the real gate+kraken BTC tapes"))]),
+        V::obj(vec![("item", V::str("Cold-standby host + recovery drills")), ("layer", V::str("state")), ("priority", V::str("P2")), ("status", V::str("implemented")), ("detail", V::str("WAL replay drill (RTO + exactly-once re-check) + ordered standby promotion checklist; the standby host itself is provisioned per deploy/README"))]),
+        V::obj(vec![("item", V::str("Capital sweep + venue credit limits")), ("layer", V::str("capital")), ("priority", V::str("P2")), ("status", V::str("implemented")), ("detail", V::str("working floors, immediate breach top-ups, scheduled excess sweeps, reserve floor, credit-line borrowing, fail-closed can_quote"))]),
     ]);
 
     let root = V::obj(vec![
@@ -998,6 +1454,10 @@ fn build_state_json(
         ("audit_tail", audit_tail),
         ("circuit", V::arr(cb_rows)),
         ("wal", wal),
+        ("fillcal", fillcal_json),
+        ("session_mgr", session_json),
+        ("capital", capital_json),
+        ("recovery", recovery_json),
         ("readiness", readiness),
     ]);
     root.to_json()

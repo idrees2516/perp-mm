@@ -29,9 +29,11 @@
 //! supports it, rate-governed per-order cancels otherwise), not a
 //! simulated instant.
 
+use std::cell::RefCell;
 use std::collections::{HashMap, VecDeque};
+use std::rc::Rc;
 
-use crate::alerts::{AlertManager, AuditKind, Severity};
+use crate::alerts::{AlertManager, AuditLog, Severity};
 use crate::attribution::{Attribution, FillRow};
 use crate::kill::{KillSwitch, KillThresholds};
 use crate::orders::{OrderManager, Side};
@@ -104,6 +106,11 @@ pub struct ExecFill {
 /// client.
 pub trait PaperExecutor {
     fn mode(&self) -> ExecutorMode;
+    /// Feed one aggregated market bar. The simulator evaluates its
+    /// resting orders' queue/touch/bar-close fill conditions here;
+    /// live venues (OKX demo) ignore it — their matching engine does
+    /// this natively and fills arrive via poll_fills.
+    fn on_market_bar(&mut self, _bar: &SimBar) {}
     /// Place a post-only limit order. Returns the venue order id.
     fn place(&mut self, instrument: &str, intent: &QuoteIntent, mid: f64, ts_ns: u64)
         -> Result<ExecAck, ExecError>;
@@ -143,7 +150,6 @@ impl Lcg {
 #[derive(Clone, Debug)]
 struct SimOrder {
     venue_order_id: String,
-    coid: String,
     side: Side,
     price: f64,
     remaining: f64,
@@ -153,7 +159,6 @@ struct SimOrder {
     /// Queue volume ahead of us at placement.
     queue_ahead: f64,
     filled_seq: u64,
-    ack_latency_ns: u64,
     open: bool,
 }
 
@@ -206,6 +211,7 @@ pub struct SimBar {
 }
 
 impl SimBar {
+    #[allow(dead_code)]
     fn from_prices(prices: &[f64], sizes: &[f64]) -> SimBar {
         let high = prices.iter().cloned().fold(f64::MIN, f64::max);
         let low = prices.iter().cloned().fold(f64::MAX, f64::min);
@@ -330,6 +336,10 @@ impl PaperExecutor for SimExecutor {
         ExecutorMode::Sim
     }
 
+    fn on_market_bar(&mut self, bar: &SimBar) {
+        self.on_bar(bar);
+    }
+
     fn place(
         &mut self,
         _instrument: &str,
@@ -360,14 +370,12 @@ impl PaperExecutor for SimExecutor {
             * (1.0 + self.rng.next_f64());
         self.orders.push(SimOrder {
             venue_order_id: venue_order_id.clone(),
-            coid: intent.coid.clone(),
             side: intent.side,
             price: intent.price,
             remaining: intent.size,
             volume_through: 0.0,
             queue_ahead,
             filled_seq: 0,
-            ack_latency_ns: ack_latency * 1_000_000,
             open: true,
         });
         Ok(ExecAck { venue_order_id, latency_ns: ack_latency * 1_000_000 })
@@ -443,12 +451,21 @@ impl OkxDemoExecutor {
             client: xconn::okx::OkxClient::new(std::sync::Arc::new(
                 xconn::http::CurlTransport::default(),
             )),
-            creds: xconn::okx::Credentials { key, secret, passphrase: pass },
+            creds: xconn::okx::Credentials { api_key: key, secret_key: secret, passphrase: pass },
             inst_id: inst_id.to_string(),
             tracked: HashMap::new(),
             fill_seq: 0,
             last_latency_ns: 0,
         })
+    }
+
+    /// OKX instrument type for this instrument (SWAP vs SPOT).
+    fn inst_type(&self) -> &'static str {
+        if self.inst_id.ends_with("-SWAP") {
+            "SWAP"
+        } else {
+            "SPOT"
+        }
     }
 }
 
@@ -516,9 +533,9 @@ impl PaperExecutor for OkxDemoExecutor {
         let t0 = std::time::Instant::now();
         let open = self.open_orders();
         let n = open.len() as u32;
-        // OKX cancel-mkt-orders takes an instrument list
+        // OKX cancel-mkt-orders: (inst_type, inst_id)
         self.client
-            .cancel_all(&self.creds, &[self.inst_id.clone()])
+            .cancel_all(&self.creds, self.inst_type(), &self.inst_id)
             .map_err(|e| match e {
                 xconn::XError::Api(m) if m.contains("429") => ExecError::Throttled,
                 xconn::XError::Api(m) => ExecError::Rejected(m),
@@ -529,7 +546,7 @@ impl PaperExecutor for OkxDemoExecutor {
     }
 
     fn open_orders(&mut self) -> Vec<(String, f64, f64)> {
-        match self.client.open_orders(&self.creds, &self.inst_id) {
+        match self.client.open_orders(&self.creds, self.inst_type(), &self.inst_id) {
             Ok(rows) => rows
                 .iter()
                 .filter_map(|o| {
@@ -545,18 +562,35 @@ impl PaperExecutor for OkxDemoExecutor {
     }
 
     fn poll_fills(&mut self, _ts_ns: u64) -> Vec<ExecFill> {
-        // Poll each tracked order; emit fill deltas (exactly-once on
-        // venue_order_id + fill_seq).
+        // Poll tracked orders through orders-pending; emit accFillSz
+        // deltas (exactly-once on venue_order_id + fill_seq). NOTE:
+        // xconn implements orders-pending, not the fills-history
+        // endpoint — a fill that completes BETWEEN polls and vanishes
+        // from pending is invisible here; the reconciliation loop
+        // (recon.rs) is the backstop that catches the resulting
+        // local-vs-venue drift, which is exactly its job.
         let mut out = Vec::new();
+        let pending = match self.client.open_orders(&self.creds, self.inst_type(), &self.inst_id) {
+            Ok(rows) => rows,
+            Err(_) => return out, // transport down: no fills claimed
+        };
+        let by_id: HashMap<String, &xconn::json::Value> = pending
+            .iter()
+            .filter_map(|o| {
+                let id = o.get("ordId").and_then(|v| v.as_str())?;
+                Some((id.to_string(), o))
+            })
+            .collect();
         let ids: Vec<String> = self.tracked.keys().cloned().collect();
         for id in ids {
-            let Ok(detail) = self.client.get_order(&self.creds, &id, "") else {
+            let Some(detail) = by_id.get(&id) else {
+                // left pending (filled or canceled): stop polling it;
+                // recon will resolve any final-fill drift.
                 continue;
             };
             let fill_sz = detail.get("accFillSz").and_then(|v| v.as_f64()).unwrap_or(0.0);
             let avg_px = detail.get("avgPx").and_then(|v| v.as_f64()).unwrap_or(0.0);
             let fee = detail.get("fee").and_then(|v| v.as_f64()).unwrap_or(0.0);
-            let state = detail.get("state").and_then(|v| v.as_str()).unwrap_or("");
             let (_, prev_sz, _, _) = self.tracked[&id];
             if fill_sz > prev_sz && avg_px > 0.0 {
                 let delta = fill_sz - prev_sz;
@@ -566,7 +600,7 @@ impl PaperExecutor for OkxDemoExecutor {
                     fill_seq: self.fill_seq,
                     price: avg_px,
                     size: delta,
-                    fee: -fee.max(0.0), // OKX fee is negative in the response
+                    fee: fee.abs(),
                     ts_ns: std::time::SystemTime::now()
                         .duration_since(std::time::UNIX_EPOCH)
                         .map(|d| d.as_nanos() as u64)
@@ -576,13 +610,6 @@ impl PaperExecutor for OkxDemoExecutor {
                 t.1 = fill_sz;
                 t.2 = avg_px;
                 t.3 = fee;
-            }
-            if state == "filled" || state == "canceled" {
-                // keep the entry (recon needs terminal state) but stop
-                // polling it next round
-                if state == "canceled" && fill_sz == 0.0 {
-                    self.tracked.remove(&id);
-                }
             }
         }
         out
@@ -677,6 +704,7 @@ pub struct PaperSession {
     pub kill: KillSwitch,
     pub attribution: Attribution,
     pub alerts: AlertManager,
+    pub audit: Rc<RefCell<AuditLog>>,
     pub latency: LatencyMonitor,
     sigma: SigmaEstimator,
     executor: Box<dyn PaperExecutor>,
@@ -732,14 +760,16 @@ impl PaperSession {
         let kt = cfg.kill.clone();
         let pt = cfg.pretrade.clone();
         let pair = cfg.pair.clone();
+        let audit = Rc::new(RefCell::new(AuditLog::new(1024)));
         PaperSession {
-            om: OrderManager::new(Box::new(crate::orders::MemSink::new())),
+            om: OrderManager::new(Box::new(crate::orders::MemSink::default())),
             gate: PreTradeGate::new(pt),
             governor: RateGovernor::new(&[(venue.clone(), rate)], now_ns),
             watchdog: FeedWatchdog::new(wc),
             kill: KillSwitch::new(kt),
-            attribution: Attribution::new(&"paper-session".to_string()),
-            alerts: AlertManager::new(),
+            attribution: Attribution::new("paper-session"),
+            alerts: AlertManager::new(60_000_000_000, audit.clone()),
+            audit,
             latency: LatencyMonitor::new(256),
             sigma: SigmaEstimator::new(120),
             executor,
@@ -763,6 +793,11 @@ impl PaperSession {
     ) {
         self.stats.bars += 1;
         self.stats.last_mid = bar.mid;
+
+        // the venue sees the bar first: sim executors evaluate their
+        // resting orders' fill conditions (touch + queue + close);
+        // live venues ignore it and fills arrive via poll
+        self.executor.on_market_bar(bar);
 
         // feed watchdog: a fresh book tick
         for action in self.watchdog.check(now_ns) {
@@ -813,18 +848,19 @@ impl PaperSession {
                 // adverse selection); widen when sigma says so
                 let vol_floor = if sigma_bps > 0.0 { 2.0 * sigma_bps } else { 0.0 };
                 let dist_bps = dist_bps.max(vol_floor * 0.75);
-                let price = mid * (1.0 + sign * dist_bps * 1e-4);
+                // sign: Buy = +1 → price BELOW mid; Sell = −1 → ABOVE
+                let price = mid * (1.0 - sign * dist_bps * 1e-4);
                 let size = (size_quote / price).max(1e-6);
 
-                // pre-trade gate (fail-closed)
+                // pre-trade gate (fail-closed): the full context is
+                // the gate's to inspect — mid, session PnL, and the
+                // live order book through the manager
                 let ctx = MarketContext {
-                    mid,
-                    position: self.stats.position,
-                    open_notional_buy: 0.0,
-                    open_notional_sell: 0.0,
+                    mid: if mid > 0.0 { Some(mid) } else { None },
                     session_pnl: self.stats.realized_pnl + self.stats.unrealized_pnl,
+                    now_ns,
                 };
-                match self.gate.validate(&side, price, size, &ctx) {
+                match self.gate.validate(&self.cfg.venue, &self.cfg.pair, side, price, size, &ctx, &self.om) {
                     PreTradeVerdict::Accept => {}
                     PreTradeVerdict::Reject(_) => {
                         self.stats.pretrade_rejects += 1;
@@ -834,8 +870,8 @@ impl PaperSession {
 
                 // rate governor: orders are shed before cancels
                 match self.governor.try_acquire(&self.cfg.venue, Class::Order, now_ns) {
-                    Acquire::Allowed => {}
-                    Acquire::Denied | Acquire::Throttled => {
+                    Acquire::Granted => {}
+                    Acquire::Denied { .. } | Acquire::Shed { .. } => {
                         self.stats.governor_denials += 1;
                         continue;
                     }
@@ -850,7 +886,7 @@ impl PaperSession {
                 let intent = QuoteIntent { coid: coid.clone(), side, price, size };
                 match self.executor.place(&self.cfg.pair, &intent, mid, now_ns) {
                     Ok(ack) => {
-                        self.latency.record_place(ack.latency_ns);
+                        self.latency.quote_to_ack.record(ack.latency_ns);
                         let _ = self.om.ack(&coid, &ack.venue_order_id, now_ns + ack.latency_ns);
                         self.live_quotes
                             .insert(coid.clone(), (ack.venue_order_id.clone(), price, size, self.stats.bars));
@@ -870,10 +906,10 @@ impl PaperSession {
                         self.stats.transport_errors += 1;
                         let _ = self.om.reject(&coid, &e, now_ns);
                         self.alerts.raise(
-                            Severity::Warn,
-                            "paper",
-                            &format!("transport error: {e}"),
                             now_ns,
+                            "paper/transport",
+                            Severity::Warn,
+                            &format!("transport error: {e}"),
                         );
                     }
                 }
@@ -888,7 +924,7 @@ impl PaperSession {
         // cancel-all first (one round trip); fall back per-order
         match self.executor.cancel_all(now_ns) {
             Ok((latency_ns, n)) => {
-                self.latency.record_cancel(latency_ns);
+                self.latency.quote_to_ack.record(latency_ns);
                 let ids: Vec<String> = self
                     .live_quotes
                     .values()
@@ -911,11 +947,11 @@ impl PaperSession {
                     .collect();
                 for (coid, vid) in items {
                     match self.governor.try_acquire(&self.cfg.venue, Class::Cancel, now_ns) {
-                        Acquire::Allowed => {}
+                        Acquire::Granted => {}
                         _ => break, // out of cancel budget — stay calm
                     }
                     if let Ok(latency_ns) = self.executor.cancel(&vid, now_ns) {
-                        self.latency.record_cancel(latency_ns);
+                        self.latency.quote_to_ack.record(latency_ns);
                         let _ = self.om.cancel_ack(&coid, now_ns + latency_ns);
                         self.live_quotes.remove(&coid);
                         self.stats.quotes_canceled += 1;
@@ -937,9 +973,10 @@ impl PaperSession {
             };
             let Some(order) = self.om.get(&coid).cloned() else { continue };
             let side_sign = order.side.sign();
+            let fill_id = format!("{}#{}", f.venue_order_id, f.fill_seq);
             if self
                 .om
-                .fill(&coid, f.price, f.size, f.fee, now_ns)
+                .fill(&coid, &fill_id, f.size, f.price, f.fee, now_ns)
                 .is_err()
             {
                 continue;
@@ -1002,7 +1039,8 @@ impl PaperSession {
     }
 
     /// The timed trigger-to-flat kill drill, measured through the real
-    /// executor round-trips. Criterion: 5 seconds.
+    /// executor round-trips. Criterion: 5 seconds. Returns the
+    /// measured duration in **milliseconds** and the pass verdict.
     pub fn run_kill_drill(&mut self, now_ns: u64) -> (u64, bool) {
         self.kill.begin_drill(now_ns);
         // ensure quotes exist to kill
@@ -1028,23 +1066,35 @@ impl PaperSession {
         }
         self.stats.quotes_canceled += 0; // drill cancels tracked above
         let passed = self.kill.end_drill(flat_ns, 5_000);
-        (flat_ns - t0, passed)
+        ((flat_ns - t0) / 1_000_000, passed)
     }
 
-    /// Exchange view for the reconciler.
+    /// Exchange view for the reconciler: venue order ids joined with
+    /// the local book of record for instrument/side, position from
+    /// the session's bookkeeping.
     pub fn exchange_view(&mut self) -> crate::recon::ExchangeView {
-        let orders = self
-            .executor
-            .open_orders()
+        let venue_open = self.executor.open_orders();
+        let orders = venue_open
             .into_iter()
-            .map(|(id, px, remaining)| crate::recon::ExchangeOrder {
-                venue_order_id: id,
-                price: px,
-                size: remaining,
-                state: if remaining > 0.0 { "open".into() } else { "filled".into() },
+            .filter_map(|(id, px, remaining)| {
+                let coid = self.venue_to_coid.get(&id).cloned().unwrap_or_default();
+                let (instrument, side) = match self.om.get(&coid) {
+                    Some(o) => (o.instrument.clone(), o.side),
+                    None => (self.cfg.pair.clone(), crate::orders::Side::Buy),
+                };
+                Some(crate::recon::ExchangeOrder {
+                    venue_order_id: id,
+                    coid,
+                    instrument,
+                    side,
+                    price: px,
+                    remaining,
+                })
             })
             .collect();
-        crate::recon::ExchangeView { orders }
+        let mut positions = std::collections::HashMap::new();
+        positions.insert(self.cfg.pair.clone(), self.stats.position);
+        crate::recon::ExchangeView { open_orders: orders, positions, balances: std::collections::HashMap::new() }
     }
 
     pub fn stats(&self) -> &SessionStats {
@@ -1060,6 +1110,17 @@ impl PaperSession {
         use xconn::json::Value as V;
         let s = &self.stats;
         let vwap = if self.stats.vwap > 0.0 { V::num(self.stats.vwap) } else { V::num(0.0) };
+        let kill = xconn::json::parse(&self.kill.snapshot_json()).unwrap_or(V::Null);
+        let t = self.attribution.totals();
+        let attribution = V::obj(vec![
+            ("spread", V::num(t.spread_capture)),
+            ("inventory", V::num(t.inventory_pnl)),
+            ("fees", V::num(t.fees)),
+            ("rebates", V::num(t.rebates)),
+            ("funding", V::num(t.funding)),
+            ("net", V::num(t.net_total())),
+        ]);
+        let latency = xconn::json::parse(&self.latency.snapshot_json()).unwrap_or(V::Null);
         V::obj(vec![
             ("mode", V::str(self.mode().as_str())),
             ("venue", V::str(&self.cfg.venue)),
@@ -1081,9 +1142,9 @@ impl PaperSession {
             ("fees_paid", V::num(s.fees_paid)),
             ("sigma_bps", V::num(self.sigma.sigma_bps())),
             ("open_quotes", V::uint(self.live_quotes.len() as u64)),
-            ("kill", crate::kill_json(&self.kill)),
-            ("attribution", self.attribution.snapshot_value()),
-            ("latency", self.latency.snapshot_value()),
+            ("kill", kill),
+            ("attribution", attribution),
+            ("latency", latency),
         ])
         .to_json()
     }
@@ -1197,7 +1258,7 @@ mod tests {
         for i in 0..12 {
             s.on_bar(&bar(100.0 + i as f64 * 0.001, 99.9, 100.1, 10.0, 1.0), 1_000_000_000 + i as u64 * 1_000_000_000, &mut noop);
         }
-        assert!(s.stats().quotes_placed > 0);
+        assert!(s.stats().quotes_placed > 0, "stats: {:?}", s.stats());
         assert!(s.snapshot_json(0).contains("\"mode\":\"sim\""));
     }
 

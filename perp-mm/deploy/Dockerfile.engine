@@ -1,0 +1,26 @@
+# perp-mm engine image — builder stage compiles the workspace,
+# runtime stage runs the engine loop with only what it needs.
+FROM rust:1.83-slim AS builder
+WORKDIR /build
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    pkg-config libssl-dev ca-certificates curl python3 && rm -rf /var/lib/apt/lists/*
+COPY Cargo.toml Cargo.lock ./
+COPY crates ./crates
+COPY scripts ./scripts
+RUN cargo build --release -p prod --example paper_session -p prod --example prod_stack
+
+FROM debian:bookworm-slim
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    ca-certificates curl python3 && rm -rf /var/lib/apt/lists/* \
+    && useradd -m -u 10001 perp
+WORKDIR /app
+COPY --from=builder /build/target/release/examples/paper_session /usr/local/bin/
+COPY --from=builder /build/target/release/examples/prod_stack /usr/local/bin/
+COPY --from=builder /build/scripts /app/scripts
+COPY deploy/engine-loop.sh /app/deploy/engine-loop.sh
+# the runtime image has no cargo: point the loop at the prebuilt binaries
+ENV PERP_MM_HOME=/app
+RUN sed -i 's|cargo run --release -q -p prod --example paper_session|paper_session|; s|cargo run --release -q -p prod --example prod_stack|prod_stack|' /app/deploy/engine-loop.sh \
+    && chmod +x /app/deploy/engine-loop.sh
+USER perp
+CMD ["/app/deploy/engine-loop.sh"]

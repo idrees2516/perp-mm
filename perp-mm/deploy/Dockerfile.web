@@ -1,0 +1,24 @@
+# perp-mm web image — standalone Next.js build served by bun.
+FROM oven/bun:1 AS deps
+WORKDIR /build
+COPY web/package.json web/bun.lock ./
+RUN bun install --frozen-lockfile
+
+FROM oven/bun:1 AS builder
+WORKDIR /build
+COPY --from=deps /build/node_modules ./node_modules
+COPY web/ .
+RUN bun run build
+
+FROM debian:bookworm-slim
+RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates curl \
+    && rm -rf /var/lib/apt/lists/* && useradd -m -u 10001 perp
+COPY --from=oven/bun:1 /usr/local/bin/bun /usr/local/bin/bun
+WORKDIR /app
+COPY --from=builder /build/.next/standalone ./
+COPY --from=builder /build/.next/static ./.next/static
+COPY --from=builder /build/public ./public
+USER perp
+ENV NODE_ENV=production PORT=3000 PERP_MM_DATA=/app/data
+EXPOSE 3000
+CMD ["bun", "server.js"]

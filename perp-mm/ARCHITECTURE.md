@@ -330,3 +330,69 @@ Fail-closed philosophy throughout: a missing mid rejects, a stale
 feed pulls quotes, a withdrawal-scoped key refuses to boot, a
 rate-limit denial sheds orders before cancels, and the system never
 re-arms risk after an automatic trip without a human.
+
+## The v0.9 layers (stage 6, `crates/prod`)
+
+Four modules close the remaining P1/P2 readiness gaps, plus the
+deployment automation that turns "runbooks written" into "deploys
+executed":
+
+```text
+  fillcal.rs ──── fill-probability calibration: the shadow engine
+  │               records one observation per predicted-track touch
+  │               (distance to mid in bps, volume-at-touch ÷ queue,
+  │               conservative outcome); a logistic model on
+  │               [1, ln(1+dist), ln(1+vol)] is fit by deterministic
+  │               gradient descent. Brier vs the constant baseline +
+  │               reliability buckets. Fail-closed: < 200 samples →
+  │               base rate, 0 samples → predict 0.
+  session.rs ──── multi-venue session manager: per-pair venue scores
+  │               (spread/depth/latency/fees, each normalized, floor
+  │               gated), quote the better book; forced failover the
+  │               instant the active venue is ineligible (breaker,
+  │               staleness, score collapse — safety exits ignore
+  │               dwell); graded switches (margin + dwell, anti-flap);
+  │               failback EARNED by N consecutive leading ticks. The
+  │               desk position is the net across venues — failover
+  │               never changes it.
+  capital.rs ──── capital desk: per-venue working floors (quoting
+  │               stops below — fail-closed can_quote), scheduled
+  │               excess sweeps to the reserve (dust guard, fraction
+  │               cap, floor respected), IMMEDIATE top-ups on floor
+  │               breach, credit-line borrowing bounded by margin
+  │               room, alert when nothing can cover it.
+  recovery.rs ─── recovery drills + standby promotion: snapshot the
+  │               live order manager, destroy nothing but recover
+  │               from the WAL alone, verify open orders / positions /
+  │               sequence continuity, re-deliver the last fill to
+  │               prove exactly-once across the crash boundary, gate
+  │               on the measured RTO. StandbyPlan = the ordered
+  │               promotion checklist (lock first; shadow before
+  │               live) that refuses out-of-order completion.
+  paper.rs ────── (now compiled + driven) the phase-1 paper gateway:
+  │               PaperSession over SimExecutor (queue-friction
+  │               fills — the bar feed reaches the venue) or
+  │               OkxDemoExecutor (real signed demo orders). The
+  │               `paper_session` example is the engine-loop binary:
+  │               newest tape → full stack → kill drill → recon →
+  │               session.json for /api/health.
+```
+
+**Driven on real data** (`prod_stack` example): venue B for the
+session manager is the real 53-minute kraken BTC_USD capture; health
+metrics come from the tapes (Roll's effective spread on 1s mid
+changes, per-bar volume as the depth proxy) and the fee book. The
+session demonstrates the full story: gate active → gate breaker opens
+→ forced failover to kraken → gate recovers and leads for 6
+consecutive ticks → earned failback. The calibration consumes the
+shadow run's 805 real touches (base rate 14%, Brier 0.121 → 0.057).
+
+**Deployment** (`deploy/`): systemd units (engine loop + web, both
+hardened, engine watchdog), docker-compose (engine + web + caddy),
+`deploy.sh` (tests → build → ship → healthcheck ×5 → automatic
+rollback; state never rolled back), `healthcheck.sh` (exit 0/1/2 =
+ok / stale engine / web down), and `/api/health` (web uptime, engine
+snapshot freshness, paper session facts). The engine loop captures
+rolling tapes, runs the paper session and the prod stack every cycle,
+fail-closed: a failed cycle keeps the previous snapshot — staleness
+is a health signal, never overwritten.
