@@ -64,9 +64,15 @@ export async function GET() {
   }
   const wal = readText("prod_stack/wal.jsonl");
   const attributionCsv = readText("prod_stack/attribution.csv");
+  // v0.10 — the fee-tier pins (sweep verdicts → per-pair maker tiers)
+  // and the fee-aware paper-session facts (tier_pin + fee_gate).
+  const tierPins = readJson("prod_stack/tier_pins.json");
+  const paperSession = readJson("prod_stack/session.json");
   return NextResponse.json({
     ready: true,
     state,
+    tierPins,
+    paperSession,
     wal: {
       lines: wal ? wal.trim().split("\n").length : 0,
       bytes: fileSize("prod_stack/wal.jsonl"),

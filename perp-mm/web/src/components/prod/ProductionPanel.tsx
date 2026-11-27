@@ -132,6 +132,45 @@ interface ProdResponse {
   reason?: string;
   state?: ProdState;
   wal?: { lines: number; bytes: number | null; first: string | null; last: string | null };
+  tierPins?: TierPinsDoc | null;
+  paperSession?: PaperSessionDoc | null;
+}
+
+// v0.10 — the fee-tier pins the engine loop applies (tier_pins.json)
+interface TierPinEntry {
+  venue: string;
+  pair: string;
+  edge_bps: number;
+  breakeven_fee_bps: number;
+  required_maker_bps: number;
+  pin: string;
+  pin_maker_bps: number;
+  action: "QUOTE" | "PIN" | "WITHDRAW" | string;
+  quotable_at_desk: boolean;
+  reason: string;
+}
+interface TierPinsDoc {
+  generated_ns: number;
+  source: string;
+  edge_margin: number;
+  desk_maker_bps: number;
+  tiers: Array<{ key: string; maker_bps: number }>;
+  pairs: Record<string, TierPinEntry>;
+  summary: { pairs: number; quote_at_desk: number; pin_lower_tier: number; withdraw: number };
+}
+// v0.10 — the fee-aware paper-session facts (session.json)
+interface PaperSessionDoc {
+  venue: string;
+  pair: string;
+  mode: string;
+  quotes_placed: number;
+  fills: number;
+  realized_pnl: number;
+  unrealized_pnl: number;
+  fees_paid: number;
+  fee_gate?: { tier: string; maker_fee_bps: number; min_edge_mult: number; min_edge_bps: number; skipped_levels: number };
+  tier_pin?: { action: string; pin: string; maker_fee_bps: number; observe_only: boolean; reason: string };
+  attribution?: { spread: number; inventory: number; fees: number; rebates: number; funding: number; net: number };
 }
 
 const statusChip = (status: string) =>
@@ -776,6 +815,128 @@ export function ProductionPanel() {
           ))}
         </div>
       </Panel>
+
+      {/* ============ V0.10: FEE-TIER PINS (the engine loop application) ============ */}
+      {(() => {
+        const tp = data.tierPins;
+        const ps = data.paperSession;
+        if (!tp) {
+          return (
+            <Panel title="v0.10 — fee-tier pins · engine loop" right={<span className="font-mono text-[10px] text-neutral-500">sweep verdicts → per-pair maker tiers</span>}>
+              <div className="font-mono text-[10px] text-amber-300">
+                no tier_pins.json — run `cargo run --release -p prod --example tier_pins` (paper session falls back to desk tier + fee gate, fail-closed)
+              </div>
+            </Panel>
+          );
+        }
+        const entries = Object.values(tp.pairs ?? {});
+        const quotePairs = entries.filter((e) => e.action === "QUOTE");
+        const pinPairs = entries.filter((e) => e.action === "PIN");
+        const withdrawPairs = entries.filter((e) => e.action === "WITHDRAW");
+        const actionChip = (a: string) =>
+          a === "QUOTE"
+            ? "bg-emerald-500/15 text-emerald-300 border-emerald-500/30"
+            : a === "PIN"
+              ? "bg-sky-500/15 text-sky-300 border-sky-500/30"
+              : "bg-neutral-700/40 text-neutral-400 border-neutral-600/40";
+        return (
+          <Panel
+            title="v0.10 — fee-tier pins · engine loop"
+            right={<span className="font-mono text-[10px] text-neutral-500">
+              {tp.summary?.pairs ?? entries.length} pairs · margin ×{fmt(tp.edge_margin, 2)} · desk {fmt(tp.desk_maker_bps, 1)} bps
+            </span>}
+          >
+            <div className="grid grid-cols-1 gap-2 lg:grid-cols-3">
+              {/* summary + current paper session pin */}
+              <div>
+                <div className="mb-1 flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-wider text-neutral-500">
+                  <Scale className="h-3 w-3" /> verdict split (this sweep)
+                </div>
+                <div className="rounded border border-neutral-800 bg-neutral-900/50 p-2">
+                  <div className="grid grid-cols-3 gap-1">
+                    <div className="rounded border border-emerald-500/30 bg-emerald-500/10 px-1.5 py-1 text-center">
+                      <div className="font-mono text-sm text-emerald-300">{tp.summary?.quote_at_desk ?? quotePairs.length}</div>
+                      <div className="font-mono text-[9px] text-neutral-400">QUOTE (desk tier ok)</div>
+                    </div>
+                    <div className="rounded border border-sky-500/30 bg-sky-500/10 px-1.5 py-1 text-center">
+                      <div className="font-mono text-sm text-sky-300">{tp.summary?.pin_lower_tier ?? pinPairs.length}</div>
+                      <div className="font-mono text-[9px] text-neutral-400">PIN (needs lower tier)</div>
+                    </div>
+                    <div className="rounded border border-neutral-600/40 bg-neutral-800/60 px-1.5 py-1 text-center">
+                      <div className="font-mono text-sm text-neutral-400">{tp.summary?.withdraw ?? withdrawPairs.length}</div>
+                      <div className="font-mono text-[9px] text-neutral-400">WITHDRAW (no tier clears)</div>
+                    </div>
+                  </div>
+                  {ps?.tier_pin && (
+                    <div className="mt-2 rounded border border-neutral-800 bg-neutral-900/60 p-1.5">
+                      <div className="font-mono text-[9px] uppercase tracking-wider text-neutral-500">paper session (engine loop)</div>
+                      <div className="mt-0.5 flex items-center gap-1.5 font-mono text-[10px]">
+                        <span className="text-neutral-200">{ps.venue} {ps.pair}</span>
+                        <span className={`rounded border px-1.5 py-0.5 ${actionChip(ps.tier_pin.action)}`}>{ps.tier_pin.action} → {ps.tier_pin.pin}</span>
+                        {ps.tier_pin.observe_only && <span className="rounded border border-rose-500/30 bg-rose-500/10 px-1.5 py-0.5 text-rose-300">OBSERVE-ONLY</span>}
+                      </div>
+                      <div className="mt-0.5 font-mono text-[9px] text-neutral-500" title={ps.tier_pin.reason}>{ps.tier_pin.reason}</div>
+                      {ps.fee_gate && (
+                        <div className="mt-1 font-mono text-[9px] text-neutral-500">
+                          fee gate: tier {ps.fee_gate.tier} · maker {fmt(ps.fee_gate.maker_fee_bps, 2)} bps · min edge {fmt(ps.fee_gate.min_edge_bps, 2)} bps (×{fmt(ps.fee_gate.min_edge_mult, 2)}) · refused {ps.fee_gate.skipped_levels} levels
+                        </div>
+                      )}
+                      {ps.attribution && (
+                        <div className="mt-1 font-mono text-[9px] text-neutral-500">
+                          pnl {fmt((ps.realized_pnl ?? 0) + (ps.unrealized_pnl ?? 0), 2)} (fees -{fmt(ps.fees_paid, 2)}) · spread {fmt(ps.attribution.spread, 2)} · inv {fmt(ps.attribution.inventory, 2)} · fees {fmt(ps.attribution.fees, 2)} → net {fmt(ps.attribution.net, 2)}
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </div>
+              </div>
+              {/* QUOTE pairs */}
+              <div>
+                <div className="mb-1 flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-wider text-neutral-500">
+                  <Zap className="h-3 w-3" /> quotable at the desk tier ({quotePairs.length})
+                </div>
+                <div className="max-h-44 overflow-y-auto rounded border border-neutral-800 bg-neutral-900/50 p-2">
+                  {quotePairs.length === 0 && <div className="font-mono text-[10px] text-neutral-600">none this sweep — every pair needs a lower tier or withdrawal</div>}
+                  {quotePairs
+                    .sort((a, b) => b.edge_bps - a.edge_bps)
+                    .map((e) => (
+                      <div key={`${e.venue}__${e.pair}`} className="flex items-center justify-between font-mono text-[10px]">
+                        <span className="text-neutral-300">{e.venue} {e.pair}</span>
+                        <span>
+                          <span className="text-emerald-400">edge {fmt(e.edge_bps, 2)}</span>
+                          <span className="text-neutral-600"> · be {fmt(e.breakeven_fee_bps, 2)}</span>
+                        </span>
+                      </div>
+                    ))}
+                </div>
+              </div>
+              {/* PIN pairs (top by edge) */}
+              <div>
+                <div className="mb-1 flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-wider text-neutral-500">
+                  <KeyRound className="h-3 w-3" /> pin a lower tier ({pinPairs.length})
+                </div>
+                <div className="max-h-44 overflow-y-auto rounded border border-neutral-800 bg-neutral-900/50 p-2">
+                  {pinPairs.length === 0 && <div className="font-mono text-[10px] text-neutral-600">none this sweep</div>}
+                  {pinPairs
+                    .sort((a, b) => b.edge_bps - a.edge_bps)
+                    .map((e) => (
+                      <div key={`${e.venue}__${e.pair}`} className="flex items-center justify-between font-mono text-[10px]">
+                        <span className="text-neutral-300">{e.venue} {e.pair}</span>
+                        <span>
+                          <span className="text-sky-400">{e.pin} ({fmt(e.pin_maker_bps, 2)})</span>
+                          <span className="text-neutral-600"> · needs ≤{fmt(e.required_maker_bps, 2)}</span>
+                        </span>
+                      </div>
+                    ))}
+                  <div className="mt-1 font-mono text-[9px] text-neutral-600">
+                    vip1/2/3 = volume milestones · zero/rebate = venue MM agreement (external)
+                  </div>
+                </div>
+              </div>
+            </div>
+          </Panel>
+        );
+      })()}
     </div>
   );
 }

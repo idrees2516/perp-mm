@@ -1,3 +1,3 @@
 pair,fills,notional,spread_capture,inventory_pnl,fees,rebates,funding,net,realized,residual
-gate BTC_USDT,3,1810.01,0.10,17.09,0.27,0.00,0.00,16.92,16.92,0.0000
-TOTAL,3,1810.01,0.10,17.09,0.27,0.00,0.00,16.92,16.92,0.0000
+gate BTC_USDT,1,616.22,0.07,-1.56,0.09,0.00,0.00,-1.59,-1.59,0.0000
+TOTAL,1,616.22,0.07,-1.56,0.09,0.00,0.00,-1.59,-1.59,0.0000

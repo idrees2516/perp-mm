@@ -1149,3 +1149,95 @@ implement unimplemented, remaining parts."
   (OkxDemoExecutor::from_env is fail-closed without them); the
   standby host itself is provisioned per deploy/README (the drill +
   checklist + health plumbing is code).
+
+## Session 2026-11-27 (v0.10): everything pushed to the ORIGINAL perp-mm repo; fee-tier downgrade applied to the engine loop; honest PnL decomposition; fresh 36-min capture + full regrade
+
+User asks (this session):
+1. "Upload this to GitHub of previous original repo perp-mm and all
+   previously uncommitted code, not new repo"
+2. (carried) "implement unimplemented, remaining parts"
+
+Delivered:
+1. GITHUB UPLOAD TO perp-mm (the ORIGINAL repo, NOT a new one):
+   - all 359 previously-uncommitted files committed as v0.10 (42db786)
+     — engine updates, 46 data tapes, RL closed-loop, UI, reports;
+   - merged the original perp-mm history (2187db3, d70ecd7, 0065f4f —
+     risk-engine v2 / protocol lanes / RFQ lane / SFPM margin) with
+     -s ours so BOTH histories are preserved and the final tree is
+     the current workspace (the old root-level layout lives on in
+     the original commits);
+   - pushed to idrees2516/perp-mm main (5cb9b08), verified via API;
+     PAT removed from the git remote afterward.
+2. GAP ANALYSIS (honest): v0.9 left the code 22/23 readiness items
+   implemented; the REAL unimplemented piece was that the fee-tier
+   study's verdicts never reached the ENGINE LOOP — paper.rs quoted
+   a fixed d0=1.0 ladder against a hardcoded 1.5 bps desk fee with
+   no fee awareness at all.
+3. FEE-TIER DOWNGRADE APPLIED TO THE ENGINE LOOP:
+   - paper.rs FeeGateConfig + gate in place_ladder: a level is only
+     quoted when its distance clears max(mult,1)×maker_fee_bps of
+     the PINNED tier (default 1.25× desk 1.5 = 1.875 bps); refused
+     levels counted (fee_gate_skips); fail-closed (no config = desk
+     tier; NaN/sub-1 multipliers clamp; rebates never force width);
+   - NEW example tier_pins: reads the latest pairs sweep and writes
+     data/prod_stack/tier_pins.json — per (venue,pair): edge,
+     breakeven fee, required maker fee (be/1.25), the pinned tier,
+     action QUOTE (desk tier clears) / PIN (needs vip1-3/zero/rebate)
+     / WITHDRAW (no tier clears — observe only); fail-closed: no
+     sweep → no pins file → desk tier + gate;
+   - paper_session.rs: parses venue+pair from the tape filename
+     (was hardcoded BTC_USDT), loads the pin, sets SimConfig fee +
+     the gate; WITHDRAW pairs run OBSERVE-ONLY (bars still flow
+     through kill/watchdog/attribution; zero quotes); session.json
+     now carries tier_pin + fee_gate blocks; writes attribution.csv;
+   - engine-loop.sh: tier_pins step between capture and the paper
+     session; deploy/README documents the 4-step cycle.
+4. HONEST PnL DECOMPOSITION (the "why are we losing" answer, fixed
+   for real): the old code computed the markout AT the fill instant
+   — the "inventory" leg duplicated the entry-edge spread leg and
+   the identity never held. Now fills are PARKED and marked at the
+   NEXT bar's mid (forward markout = genuine post-fill adverse
+   selection), plus close_mark marks the open inventory at the last
+   mid. Test asserts the identity spread+inv−fees ≈ realized holds
+   and the legs are distinct.
+5. FRESH CAPTURE + FULL REGRADE (the "keep it running" part):
+   - capture base + 4 roll chunks + finalize: 36.2-min rolling
+     window, 46 tapes (gate BTC 7.4k trades, kraken BTC 4.6k,
+     bitget BTC 10.8k, okx new listings 13.9k; side conventions
+     empirically re-verified — kraken SOL+LTC flipped maker-side);
+   - pairs_profitability regraded on ALL 46 fresh tapes (stale
+     checkpoint deleted first — the old run had silently reused the
+     Nov-24 rows for pairs with unchanged names): 24/46 best-RL
+     positive; top: okx XMSTU sac +11.3k USD, okx XNVDL sac +2.5k,
+     coinbase DOT guided +1.8k; median breakeven fee −0.01 bps;
+   - ladder_sensitivity re-run: 43-pair × 6-tier × 8-d0 sweep —
+     whole-book best-d0 PnL +17.5k USD at the desk tier rising to
+     +24.3k at the rebate tier; fee-dominated majors still "widen
+     instead" at 1.5 bps (consistent with v0.6);
+   - fresh tier pins: 8 QUOTE / 19 PIN / 19 WITHDRAW;
+   - fee-aware paper session on the newest QUOTE pair (okx XNVDL,
+     edge +190 bps): 2,492 bars, 7,236 quotes, 65 fills, PnL +20.21
+     with fees only −0.47 — the decomposition now tells the true
+     story: spread −9.84 (adverse entries), inventory +56.90
+     (favorable carry), fees −0.47, net +46.59, residual 0.0000.
+     WITHDRAW pairs (e.g. kraken DOGE) correctly run observe-only.
+6. WEB (perp-mm/web): /api/production serves tier_pins.json +
+   session.json; ProductionPanel new "v0.10 — fee-tier pins · engine
+   loop" section: verdict split cards, the live paper-session pin
+   card (action, fee gate facts, PnL decomposition), quotable-at-desk
+   list, pin-a-lower-tier list with the external-vs-milestone note.
+   Verified in-browser (agent-browser + VLM): section renders with
+   real data, no errors/NaN.
+- Verified: cargo test --release 471 passed / 0 failed (was 467:
+  +3 fee-gate, +1 forward-markout); eslint clean (1 pre-existing
+  warning); tsc: 0 new errors (28 pre-existing BigInt-literal only).
+  Artifacts: download/live_pairs_profit.csv, ladder_sensitivity.csv,
+  tier_pins.json, session.json, attribution.csv,
+  ui_v10_tier_pins.png.
+- Honest notes: the sweep checkpoint must be cleared (or FORCE=1
+  with dedup) whenever tapes are re-captured — stale rows otherwise
+  replay silently (found and fixed this session); the tier pins are
+  regime-specific per window (re-run after each capture, the engine
+  loop does this automatically); sub-0.5 bps pins and live capital
+  still require the venue MM agreements/KYC (external, unchanged);
+  the OKX demo path still needs demo keys in the environment.

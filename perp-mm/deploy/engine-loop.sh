@@ -38,6 +38,15 @@ while true; do
       || log "capture failed — engine continues on the existing tapes (health shows tape age)"
   fi
 
+  # ---- 1b. fee-tier pins from the latest pairs sweep --------------
+  # (sweep verdicts → per-pair maker tier pins; the paper session
+  #  quotes only pairs whose edge clears the pinned tier's fee)
+  if cargo run --release -q -p prod --example tier_pins >/dev/null 2>&1; then
+    log "cycle $CYCLE: tier pins refreshed"
+  else
+    log "cycle $CYCLE: tier_pins FAILED — paper session falls back to desk tier + fee gate (fail-closed)"
+  fi
+
   # ---- 2. paper-session engine (sim, or OKX demo when keys set) --
   if cargo run --release -q -p prod --example paper_session >/tmp/paper_session.log 2>&1; then
     log "cycle $CYCLE: paper session ok — $(grep 'cycle done' /tmp/paper_session.log | tail -1)"

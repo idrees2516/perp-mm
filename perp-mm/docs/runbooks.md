@@ -278,6 +278,36 @@ a rollback (data survives code). See `deploy/README.md` for the
 systemd / docker-compose shapes, the health budget (10 min snapshot
 staleness), and the standby provisioning.
 
+## RB-13 · Fee-tier pin change (pair quotes at the wrong tier)
+
+**Symptoms**: Production tab v0.10 panel shows a pair as PIN (needs a
+lower tier) or WITHDRAW (no tier clears) while the engine keeps
+quoting it — or a QUOTE pair whose edge collapsed after a regime
+change (the pin is one 30-min window old).
+
+**The system already did**: the engine loop refreshes
+`data/prod_stack/tier_pins.json` from the latest pairs sweep every
+cycle; the paper session applies the tape pair's pin (fee gate at the
+pinned tier; WITHDRAW = observe-only, zero quotes). Fail-closed: a
+missing sweep leaves the previous pins in place and the fee gate on.
+
+**You do**:
+1. Confirm the sweep is fresh: the v0.10 panel header shows the pair
+   count and the pins file mtime (`data/prod_stack/tier_pins.json`).
+   Stale (>1 capture interval): `scripts/capture_live_pairs.py` then
+   re-run the sweep; note the sweep CHECKPOINT reuses old rows for
+   unchanged pair names — delete
+   `data/backtest/live_pairs_partial.tsv` before a full regrade.
+2. A pair you WANT to quote shows PIN: the desk tier (1.5 bps maker)
+   does not clear its edge. Options: accumulate volume to the vip
+   milestone, or open the venue MM-agreement conversation (BD row
+   above) for the zero/rebate tiers. Never widen the ladder to fake
+   the edge — the gate refuses sub-fee levels by design.
+3. A pair shows WITHDRAW: no tier in the six-tier table clears it.
+   Leave it observe-only; the sweep re-evaluates every capture.
+4. After any tier change lands on the venue, re-run the sweep so the
+   pins re-derive from real held-out economics.
+
 ---
 
 ## Escalation contacts (fill in per desk)

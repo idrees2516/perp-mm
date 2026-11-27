@@ -638,6 +638,53 @@ impl Default for LadderConfig {
     }
 }
 
+/// Fee-aware quoting gate — the fee-erosion fix.
+///
+/// A resting ladder quote at distance `d` bps captures `2·d` bps on a
+/// roundtrip but pays the maker fee on BOTH legs: the roundtrip cost is
+/// `2 × maker_fee_bps`. Quoting below breakeven is a guaranteed slow
+/// bleed — exactly what the v0.7 study found on the fee-dominated
+/// majors (0/8 improved by tightening at the 1.5 bps desk tier).
+///
+/// The gate refuses a level when its distance does not clear
+/// `min_edge_mult × roundtrip_fee / 2` (the per-side edge must beat
+/// the per-side fee with a margin). Fail-closed semantics:
+/// * `maker_fee_bps` unknown → assume the desk tier (1.5 bps).
+/// * `min_edge_mult <= 1.0` → clamped to 1.0 (never quote at a loss
+///   against fees alone, whatever the config says).
+#[derive(Clone, Copy, Debug)]
+pub struct FeeGateConfig {
+    /// Maker fee per side at the PINNED tier (bps, >= 0; a rebate
+    /// tier may make this 0 or negative — negative widens nothing).
+    pub maker_fee_bps: f64,
+    /// Required edge multiple over the per-side fee (default 1.25:
+    /// quote only when edge >= 1.25 × fee — 25% margin over the
+    /// fee breakeven, the same margin the sweep's flip tier uses).
+    pub min_edge_mult: f64,
+    /// Tier key the fee came from (diagnostics only, e.g. "vip2").
+    pub tier: &'static str,
+}
+
+impl Default for FeeGateConfig {
+    fn default() -> Self {
+        FeeGateConfig { maker_fee_bps: 1.5, min_edge_mult: 1.25, tier: "desk" }
+    }
+}
+
+impl FeeGateConfig {
+    /// The minimum per-side distance (bps) a ladder level needs to be
+    /// quotable: `max(min_edge_mult, 1.0) × maker_fee_bps`, floored at
+    /// 0 (a rebate tier never *forces* width).
+    pub fn min_edge_bps(&self) -> f64 {
+        let m = if self.min_edge_mult.is_finite() && self.min_edge_mult >= 1.0 {
+            self.min_edge_mult
+        } else {
+            1.0
+        };
+        (m * self.maker_fee_bps).max(0.0)
+    }
+}
+
 /// Rolling short-horizon sigma (bps per bar) estimator.
 #[derive(Clone, Debug)]
 pub struct SigmaEstimator {
@@ -675,6 +722,17 @@ impl SigmaEstimator {
     }
 }
 
+/// A fill parked until the next bar marks it (forward markout).
+struct PendingFill {
+    side: f64,
+    qty_base: f64,
+    price: f64,
+    /// Mid at the fill bar.
+    fill_mid: f64,
+    fee: f64,
+    ts_ns: u64,
+}
+
 /// Everything the session persists per cycle for the web panel.
 #[derive(Clone, Debug, Default)]
 pub struct SessionStats {
@@ -692,6 +750,9 @@ pub struct SessionStats {
     pub vwap: f64,
     pub last_mid: f64,
     pub fees_paid: f64,
+    /// Quotes the fee gate refused (edge below the roundtrip maker
+    /// fee at the pinned tier) — the fee-erosion fix made visible.
+    pub fee_gate_skips: u64,
 }
 
 /// The composed paper-trading session.
@@ -710,6 +771,11 @@ pub struct PaperSession {
     executor: Box<dyn PaperExecutor>,
     /// coid → (venue_order_id, price, size, placed_bar)
     live_quotes: HashMap<String, (String, f64, f64, u64)>,
+    /// Fills waiting for their FORWARD markout bar: observed into the
+    /// attribution when the NEXT bar's mid arrives (1-bar horizon —
+    /// measuring the mid move AFTER the fill, the adverse-selection
+    /// the entry-edge spread number cannot see).
+    pending_fills: Vec<PendingFill>,
     /// venue_order_id → coid (fill routing)
     venue_to_coid: HashMap<String, String>,
     seen_fill_keys: std::collections::HashSet<(String, u64)>,
@@ -730,6 +796,11 @@ pub struct PaperSessionConfig {
     pub watchdog: WatchdogConfig,
     pub max_position: f64,
     pub sim: SimConfig,
+    /// Fee-aware quoting gate: a ladder level is only quoted when its
+    /// distance clears the roundtrip maker fee at the pinned tier
+    /// (see [`FeeGateConfig`]). Fail-closed: `None` behaves as the
+    /// desk tier (1.5 bps maker) with the default margin.
+    pub fee_gate: Option<FeeGateConfig>,
 }
 
 impl Default for PaperSessionConfig {
@@ -744,6 +815,7 @@ impl Default for PaperSessionConfig {
             watchdog: WatchdogConfig::default(),
             max_position: 0.02,
             sim: SimConfig::default(),
+            fee_gate: None,
         }
     }
 }
@@ -774,6 +846,7 @@ impl PaperSession {
             sigma: SigmaEstimator::new(120),
             executor,
             live_quotes: HashMap::new(),
+            pending_fills: Vec::new(),
             venue_to_coid: HashMap::new(),
             seen_fill_keys: std::collections::HashSet::new(),
             last_quote_mid: 0.0,
@@ -814,6 +887,7 @@ impl PaperSession {
         self.kill.observe_pnl(total_pnl, now_ns);
 
         // fills first (state before requoting)
+        self.mark_pending(bar.mid);
         self.drain_fills(bar.mid, now_ns);
 
         if self.kill.is_tripped() {
@@ -837,6 +911,14 @@ impl PaperSession {
 
     fn place_ladder(&mut self, mid: f64, sigma_bps: f64, now_ns: u64) {
         let l = &self.cfg.ladder;
+        // fee gate: the per-side edge must clear the pinned tier's
+        // maker fee with margin — quoting below it is the fee-erosion
+        // bleed the sweep diagnosed (fail-closed: no config = desk tier)
+        let fee_min_edge_bps = self
+            .cfg
+            .fee_gate
+            .unwrap_or_default()
+            .min_edge_bps();
         for level in 0..l.levels {
             for (side, sign) in [(Side::Buy, 1.0), (Side::Sell, -1.0)] {
                 // position-aware sizing: lean away from inventory
@@ -848,6 +930,14 @@ impl PaperSession {
                 // adverse selection); widen when sigma says so
                 let vol_floor = if sigma_bps > 0.0 { 2.0 * sigma_bps } else { 0.0 };
                 let dist_bps = dist_bps.max(vol_floor * 0.75);
+                // FEE GATE: below the fee-breakeven edge this level is
+                // refused (not widened — widening to fake profitability
+                // starves the level of fills; the pair needs a lower
+                // tier, which is the sweep's PIN/WITHDRAW verdict)
+                if dist_bps + 1e-9 < fee_min_edge_bps {
+                    self.stats.fee_gate_skips += 1;
+                    continue;
+                }
                 // sign: Buy = +1 → price BELOW mid; Sell = −1 → ABOVE
                 let price = mid * (1.0 - sign * dist_bps * 1e-4);
                 let size = (size_quote / price).max(1e-6);
@@ -961,6 +1051,48 @@ impl PaperSession {
         }
     }
 
+    /// Flush the parked fills into the attribution marked at `mid`:
+    /// the forward markout is the mid move from the fill bar to the
+    /// marking bar, signed by side — the honest inventory/adverse-
+    /// selection leg of the PnL decomposition.
+    fn mark_pending(&mut self, mark_mid: f64) {
+        let pending = std::mem::take(&mut self.pending_fills);
+        for p in pending {
+            let markout_bps = if p.fill_mid > 0.0 && mark_mid > 0.0 {
+                (mark_mid / p.fill_mid - 1.0) * 1e4 * p.side
+            } else {
+                0.0
+            };
+            self.attribution.observe_fill(&FillRow {
+                pair: self.cfg.pair.clone(),
+                side: p.side,
+                qty_base: p.qty_base,
+                price: p.price,
+                mid: p.fill_mid,
+                fee: p.fee,
+                markout_bps,
+                ts_ns: p.ts_ns,
+            });
+        }
+    }
+
+    /// Test hook: are fills parked awaiting their forward markout?
+    #[cfg(test)]
+    pub fn pending_fills_is_empty(&self) -> bool {
+        self.pending_fills.is_empty()
+    }
+
+    /// End-of-session mark: any still-parked fills (no next bar ever
+    /// arrived) are marked at the last seen mid — conservative, never
+    /// left invisible.
+    pub fn finalize_attribution(&mut self) {
+        let last_mid = self.stats.last_mid;
+        self.mark_pending(last_mid);
+        if self.stats.position.abs() > 1e-12 {
+            self.attribution.close_mark(&self.cfg.pair, last_mid);
+        }
+    }
+
     fn drain_fills(&mut self, mid: f64, now_ns: u64) {
         let fills = self.executor.poll_fills(now_ns);
         for f in fills {
@@ -1006,16 +1138,16 @@ impl PaperSession {
             self.stats.fills += 1;
             self.stats.fees_paid += f.fee.max(0.0);
 
-            // markout at fill: mid move against us over one bar
-            let markout_bps = (mid / f.price - 1.0) * 1e4 * side_sign;
-            self.attribution.observe_fill(&FillRow {
-                pair: self.cfg.pair.clone(),
+            // park for the FORWARD markout: observed into the
+            // attribution when the next bar's mid arrives, so
+            // inventory_pnl measures the post-fill mid move (adverse
+            // selection) instead of duplicating the entry edge
+            self.pending_fills.push(PendingFill {
                 side: side_sign,
                 qty_base: f.size,
                 price: f.price,
-                mid,
+                fill_mid: mid,
                 fee: f.fee,
-                markout_bps,
                 ts_ns: now_ns,
             });
             // remove from live quotes when fully filled
@@ -1121,6 +1253,22 @@ impl PaperSession {
             ("net", V::num(t.net_total())),
         ]);
         let latency = xconn::json::parse(&self.latency.snapshot_json()).unwrap_or(V::Null);
+        let fee_gate = match self.cfg.fee_gate {
+            Some(g) => V::obj(vec![
+                ("tier", V::str(g.tier)),
+                ("maker_fee_bps", V::num(g.maker_fee_bps)),
+                ("min_edge_mult", V::num(g.min_edge_mult)),
+                ("min_edge_bps", V::num(g.min_edge_bps())),
+                ("skipped_levels", V::uint(s.fee_gate_skips)),
+            ]),
+            None => V::obj(vec![
+                ("tier", V::str("desk")),
+                ("maker_fee_bps", V::num(1.5)),
+                ("min_edge_mult", V::num(1.25)),
+                ("min_edge_bps", V::num(1.875)),
+                ("skipped_levels", V::uint(s.fee_gate_skips)),
+            ]),
+        };
         V::obj(vec![
             ("mode", V::str(self.mode().as_str())),
             ("venue", V::str(&self.cfg.venue)),
@@ -1144,6 +1292,7 @@ impl PaperSession {
             ("open_quotes", V::uint(self.live_quotes.len() as u64)),
             ("kill", kill),
             ("attribution", attribution),
+            ("fee_gate", fee_gate),
             ("latency", latency),
         ])
         .to_json()
@@ -1239,6 +1388,121 @@ mod tests {
             s.observe(mid);
         }
         assert!(s.sigma_bps() > 0.0);
+    }
+
+    #[test]
+    fn attribution_uses_forward_markout_not_entry_edge() {
+        // A resting bid is swept when the market gaps down: the fill
+        // is parked, then marked at the NEXT bar's mid. The honest
+        // decomposition: spread = fill price vs fill-bar mid (the
+        // sweep gap), inventory = the post-fill mid move (forward
+        // markout), and the identity spread + inventory − fees ≈
+        // realized PnL HOLDS (the old code duplicated the entry edge
+        // into the inventory leg and broke the identity).
+        let cfg = PaperSessionConfig {
+            venue: "sim".into(),
+            pair: "BTC_USDT".into(),
+            ladder: LadderConfig { d0_bps: 1.0, step_bps: 1.0, levels: 1, ..LadderConfig::default() },
+            fee_gate: Some(FeeGateConfig { maker_fee_bps: 0.0, min_edge_mult: 1.0, tier: "zero" }),
+            ..PaperSessionConfig::default()
+        };
+        let mut s = PaperSession::new(
+            cfg,
+            Box::new(SimExecutor::new(SimConfig { queue_mult: 0.0, bar_close_confirm: false, ..SimConfig::default() })),
+            1_000_000_000,
+        );
+        let mut noop = |_s: &PaperSession, _e: &str| {};
+        // bar 1: quotes placed around 100
+        s.on_bar(&bar(100.0, 99.5, 100.5, 1000.0, 10.0), 1_000_000_000, &mut noop);
+        // bar 2: price sweeps through the bid (fill at ~99.99) and
+        // closes at 97 — the fill is PARKED with fill_mid = 97
+        s.on_bar(&bar(97.0, 96.0, 99.5, 5000.0, 50.0), 2_000_000_000, &mut noop);
+        assert_eq!(s.stats.fills, 1, "expected the bid fill");
+        assert!(!s.pending_fills_is_empty(), "fill parked for forward markout");
+        // bar 3: mid 95 — the parked fill is marked HERE (forward move)
+        s.on_bar(&bar(95.0, 94.5, 95.5, 1000.0, 10.0), 3_000_000_000, &mut noop);
+        s.finalize_attribution();
+        let t = s.attribution.totals();
+        // spread leg: bought at 99.99 vs the fill bar's mid 97 → the
+        // adverse sweep gap, NEGATIVE (a maker swept by a gap)
+        assert!(t.spread_capture < 0.0, "spread = sweep gap vs fill-bar mid: {t:?}");
+        // inventory leg: the forward move 97 → 95 against the long —
+        // distinct from spread (old bug: identical duplicate)
+        assert!(t.inventory_pnl < 0.0, "inventory = forward markout (adverse): {t:?}");
+        assert!(
+            (t.spread_capture - t.inventory_pnl).abs() > 1e-9,
+            "spread and inventory must be distinct legs: {t:?}"
+        );
+        // the identity holds: attributed net ≈ attribution's realized
+        assert!(
+            (t.net_total() - t.realized_pnl).abs() < 1e-6,
+            "identity broken: net {} vs realized {}",
+            t.net_total(),
+            t.realized_pnl
+        );
+    }
+
+    #[test]
+    fn fee_gate_math_is_fail_closed() {
+        // default: desk tier 1.5 bps × 1.25 margin = 1.875 bps min edge
+        let g = FeeGateConfig::default();
+        assert!((g.min_edge_bps() - 1.875).abs() < 1e-12);
+        // a pinned vip2 tier (0.5 bps) lowers the bar
+        let g = FeeGateConfig { maker_fee_bps: 0.5, ..FeeGateConfig::default() };
+        assert!((g.min_edge_bps() - 0.625).abs() < 1e-12);
+        // rebate tier: the gate never forces width
+        let g = FeeGateConfig { maker_fee_bps: -0.5, ..FeeGateConfig::default() };
+        assert_eq!(g.min_edge_bps(), 0.0);
+        // a misconfigured multiplier below 1 clamps to 1 (never quote
+        // into a fee loss), a NaN one too
+        let g = FeeGateConfig { min_edge_mult: 0.3, ..FeeGateConfig::default() };
+        assert!((g.min_edge_bps() - 1.5).abs() < 1e-12);
+        let g = FeeGateConfig { min_edge_mult: f64::NAN, ..FeeGateConfig::default() };
+        assert!((g.min_edge_bps() - 1.5).abs() < 1e-12);
+    }
+
+    #[test]
+    fn fee_gate_refuses_sub_fee_levels() {
+        // d0 0.5 bps ladder vs a 1.5 bps desk tier: every level is
+        // below the fee breakeven → zero quotes placed, skips counted
+        let cfg = PaperSessionConfig {
+            venue: "sim".into(),
+            pair: "BTC_USDT".into(),
+            ladder: LadderConfig { d0_bps: 0.5, step_bps: 0.5, levels: 2, ..LadderConfig::default() },
+            fee_gate: Some(FeeGateConfig::default()),
+            ..PaperSessionConfig::default()
+        };
+        let mut s = PaperSession::new(cfg, Box::new(SimExecutor::new(SimConfig::default())), 1_000_000_000);
+        let mut noop = |_s: &PaperSession, _e: &str| {};
+        for i in 0..12 {
+            s.on_bar(&bar(100.0, 99.9, 100.1, 10.0, 1.0), 1_000_000_000 + i as u64 * 1_000_000_000, &mut noop);
+        }
+        assert_eq!(s.stats().quotes_placed, 0);
+        assert!(s.stats().fee_gate_skips > 0, "skips: {:?}", s.stats());
+        // the snapshot reports the gate facts
+        let j = s.snapshot_json(0);
+        assert!(j.contains("\"fee_gate\"") && j.contains("\"tier\":\"desk\""));
+    }
+
+    #[test]
+    fn fee_gate_lets_profitable_levels_through() {
+        // same tight ladder but the desk holds the vip2 tier
+        // (0.5 bps maker): 0.5·1.25 = 0.625 — d0 0.5 still refuses,
+        // step 1.0+ clears → quotes flow
+        let cfg = PaperSessionConfig {
+            venue: "sim".into(),
+            pair: "BTC_USDT".into(),
+            ladder: LadderConfig { d0_bps: 0.5, step_bps: 1.0, levels: 3, ..LadderConfig::default() },
+            fee_gate: Some(FeeGateConfig { maker_fee_bps: 0.5, tier: "vip2", ..FeeGateConfig::default() }),
+            ..PaperSessionConfig::default()
+        };
+        let mut s = PaperSession::new(cfg, Box::new(SimExecutor::new(SimConfig::default())), 1_000_000_000);
+        let mut noop = |_s: &PaperSession, _e: &str| {};
+        for i in 0..12 {
+            s.on_bar(&bar(100.0, 99.9, 100.1, 10.0, 1.0), 1_000_000_000 + i as u64 * 1_000_000_000, &mut noop);
+        }
+        assert!(s.stats().quotes_placed > 0);
+        assert!(s.stats().fee_gate_skips > 0); // level 0 still refused
     }
 
     fn session() -> PaperSession {

@@ -201,6 +201,115 @@ Production tab refresh.
 
 ---
 
+## RB-9 · Standby promotion (primary host lost)
+
+The procedure is code, not a wiki page: `prod::recovery::StandbyPlan`
+enforces the order (a step cannot complete before its predecessors).
+The steps, in order, with the human checks:
+
+1. `acquire_promotion_lock` — take the lease. Split-brain costs more
+   than the outage; lock FIRST, even before being sure the primary
+   is down.
+2. `confirm_primary_down` — heartbeat silent ≥ 30 s AND `/api/health`
+   failing from two vantage points (LB + your laptop).
+3. `verify_data_freshness` — the rsynced WAL copy lag ≤ 60 s. An
+   older copy means trading on stale state: STOP, page the desk lead.
+4. `replay_wal` — `OrderManager::recover` over the journal. The
+   monthly `prod_stack` drill reports the RTO and every check (open
+   orders, positions, sequence continuity, exactly-once on a
+   duplicate fill re-delivery).
+5. `reconcile_venues` — run recon against the venues BEFORE quoting;
+   the venue is the truth, the journal is our claim.
+6. `shadow_mode` — feeds up, quotes shadowed. Watch the drift monitor.
+7. `enable_live` — operator sign-off. The sign-off is the point where
+   a human decides the desk should be quoting again.
+
+Drill monthly: `cargo run --release -p prod --example prod_stack` —
+the recovery drill result is in the summary and `prod_state.json`
+(verdict, RTO vs the 30 s target, per-check PASS/FAIL, standby
+checklist state). A drill that cannot run reports FAIL — never a
+silent pass.
+
+## RB-10 · Capital floor breach (venue below working minimum)
+
+The capital desk plans the response automatically; this runbook is
+what the operator does when the plan contains an `alert`:
+
+1. Check `/api/production` → capital section: which venue, how far
+   below floor, what the reserve and credit rooms are.
+2. If the desk reserve can cover it (`top_up` action planned): execute
+   the transfer, confirm `on_balance` reflects it, done.
+3. If credit was drawn (`borrow` action): margin_used rose — check the
+   venue's margin ratio and reduce quoting notional until the draw is
+   repaid at the next scheduled sweep.
+4. If the action is `alert` (no reserve room, no credit room): the
+   venue's quoting is already stopped (`can_quote` fails closed).
+   Decide: wire capital in, or retire the venue for the session (the
+   session manager fails over to the standby venue for the pair).
+5. Never override `can_quote` — it is the floor that keeps a starved
+   venue from becoming a stuck-position venue.
+
+## RB-11 · Multi-venue failover observed
+
+The session manager emits `failed_over` / `failback` / `switched` /
+`quotes_pulled` events (Production tab → v0.9 panel, and the audit
+trail):
+
+- `failed_over` with `breaker_open` or `feed_stale`: the venue went
+  dark; quoting moved to the best eligible standby. Nothing to do —
+  verify the venue status page, watch the new venue's inventory.
+- `quotes_pulled`: EVERY venue ineligible for the pair. Positions
+  remain (they live at their venues); decide manually whether to
+  unwind through taker orders — that is a desk decision, not an
+  automatic one.
+- `failback`: the failed venue led the incumbent for 6 consecutive
+  health ticks by the margin. Automatic. If you disagree, pin the
+  pair to the incumbent venue in the session config.
+- The desk position NEVER changes on failover — it is the net across
+  venues; the risk layer gates on that number, not a per-venue one.
+
+## RB-12 · Deploy (and rollback)
+
+`deploy/deploy.sh` runs: workspace tests → web build → snapshot the
+current release → ship → restart → health check (5 attempts) →
+automatic rollback on failure. Manual rollback:
+`deploy/deploy.sh "" rollback` — state and WALs are never touched by
+a rollback (data survives code). See `deploy/README.md` for the
+systemd / docker-compose shapes, the health budget (10 min snapshot
+staleness), and the standby provisioning.
+
+## RB-13 · Fee-tier pin change (pair quotes at the wrong tier)
+
+**Symptoms**: Production tab v0.10 panel shows a pair as PIN (needs a
+lower tier) or WITHDRAW (no tier clears) while the engine keeps
+quoting it — or a QUOTE pair whose edge collapsed after a regime
+change (the pin is one 30-min window old).
+
+**The system already did**: the engine loop refreshes
+`data/prod_stack/tier_pins.json` from the latest pairs sweep every
+cycle; the paper session applies the tape pair's pin (fee gate at the
+pinned tier; WITHDRAW = observe-only, zero quotes). Fail-closed: a
+missing sweep leaves the previous pins in place and the fee gate on.
+
+**You do**:
+1. Confirm the sweep is fresh: the v0.10 panel header shows the pair
+   count and the pins file mtime (`data/prod_stack/tier_pins.json`).
+   Stale (>1 capture interval): `scripts/capture_live_pairs.py` then
+   re-run the sweep; note the sweep CHECKPOINT reuses old rows for
+   unchanged pair names — delete
+   `data/backtest/live_pairs_partial.tsv` before a full regrade.
+2. A pair you WANT to quote shows PIN: the desk tier (1.5 bps maker)
+   does not clear its edge. Options: accumulate volume to the vip
+   milestone, or open the venue MM-agreement conversation (BD row
+   above) for the zero/rebate tiers. Never widen the ladder to fake
+   the edge — the gate refuses sub-fee levels by design.
+3. A pair shows WITHDRAW: no tier in the six-tier table clears it.
+   Leave it observe-only; the sweep re-evaluates every capture.
+4. After any tier change lands on the venue, re-run the sweep so the
+   pins re-derive from real held-out economics.
+
+---
+
 ## Escalation contacts (fill in per desk)
 
 | Role | When | Contact |

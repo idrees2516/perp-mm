@@ -46,9 +46,17 @@ same stack, paper fills from the queue-friction model.
 
 1. refresh rolling tape captures when the 30-minute interval elapsed
    (`scripts/capture_live_pairs.py`, ≥30-minute windows),
-2. run the paper-session engine (writes `data/prod_stack/session.json`),
-3. run the prod-stack session (writes `data/prod_stack/prod_state.json`,
-   `wal.jsonl`, `attribution.csv`).
+2. refresh the fee-tier pins from the latest pairs sweep
+   (`tier_pins` example → `data/prod_stack/tier_pins.json`: per pair
+   QUOTE / PIN lower tier / WITHDRAW — the fee-tier downgrade applied
+   to the loop; fail-closed: no sweep → desk tier + fee gate),
+3. run the fee-aware paper-session engine — it reads the tape pair's
+   pin: QUOTE/PIN sets the sim's maker fee + the fee gate (a level is
+   only quoted when its distance clears 1.25 × the pinned tier's
+   per-side maker fee); WITHDRAW pairs run observe-only (no quotes)
+   (writes `data/prod_stack/session.json`, `attribution.csv`),
+4. run the prod-stack session (writes `data/prod_stack/prod_state.json`,
+   `wal.jsonl`).
 
 Fail-closed: a failed step keeps the previous snapshot — staleness is
 a health signal, surfaced by `/api/health`, never overwritten with
