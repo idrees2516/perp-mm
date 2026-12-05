@@ -4,9 +4,9 @@
 //! (`data/backtest/live_pairs_profit.csv`, written by
 //! `pairs_profitability`) and turns each pair's fee verdict into a
 //! runtime pin: which maker tier the pair must trade at to be worth
-//! quoting, whether the desk tier already clears it, and — for pairs
-//! that never clear at any tier — a WITHDRAW verdict the paper
-//! session honors by not quoting at all.
+//! quoting, whether the venue's default tier already clears it, and —
+//! for pairs that never clear at any tier — a WITHDRAW verdict the
+//! paper session honors by not quoting at all.
 //!
 //! Output: `data/prod_stack/tier_pins.json`
 //!
@@ -14,7 +14,10 @@
 //! {
 //!   "generated_ns": 1760000000000000000,
 //!   "source": "data/backtest/live_pairs_profit.csv",
-//!   "desk_maker_bps": 1.5,
+//!   "venues": {
+//!     "lighter": { "default_tier": "standard", "default_maker_bps": 0.0 },
+//!     "hyperliquid": { "default_tier": "wood", "default_maker_bps": 1.5 }
+//!   },
 //!   "pairs": {
 //!     "gate__ADA_USDT": {
 //!       "venue": "gate", "pair": "ADA_USDT",
@@ -24,16 +27,29 @@
 //!       "pin": "vip2",                // highest tier <= required
 //!       "pin_maker_bps": 0.5,
 //!       "action": "PIN",              // QUOTE | PIN | WITHDRAW
-//!       "quotable_at_desk": false,
+//!       "quotable_at_default": false,
 //!       "reason": "edge 4.05 bps needs <=2.02 bps maker; pin vip2 (0.5)"
 //!     }, ...
 //!   },
-//!   "summary": { "pairs": 46, "quote_at_desk": 3, "pin_lower": 33, "withdraw": 10 }
+//!   "summary": { "pairs": 46, "quote": 3, "pin_lower": 33, "withdraw": 10 }
 //! }
 //! ```
 //!
-//! Tier table (the study's six tiers, maker bps):
-//! desk 1.5 · vip1 1.0 · vip2 0.5 · vip3 0.25 · zero 0.0 · rebate −0.5
+//! **Venue-aware tier tables (v0.12)** — the desk fee is not one
+//! number anymore; each venue gets its REAL ladder:
+//!
+//! * CEX venues (gate/okx/bitget/kraken/coinbase/…): the study's six
+//!   tiers — desk 1.5 · vip1 1.0 · vip2 0.5 · vip3 0.25 · zero 0.0 ·
+//!   rebate −0.5 (sub-0.5 bps tiers are venue MM agreements).
+//! * **lighter**: ONE public tier — `standard` 0.0 bps maker/0 taker
+//!   for Standard Accounts (verified live against mainnet
+//!   orderBooks). The zero fee is the venue's default, not an
+//!   agreement — every positive-edge lighter pair is QUOTE today.
+//! * **hyperliquid**: the real volume ladder (verified 2026-12-05) —
+//!   wood 1.5 (default) · bronze 1.2 ($5M 14d vol) · silver 0.8
+//!   ($25M) · gold 0.4 ($100M) · platinum 0.0 ($500M) · mm_rebate1
+//!   −0.1 / mm_rebate3 −0.3 (maker program, 0.5%/3% of 14d maker
+//!   volume share). HYPE staking cuts both legs up to 40% on top.
 //!
 //! Verdict logic per pair (all from the sweep's real held-out rows):
 //! * `edge_bps`     — the supervision head's net edge (bps).
@@ -41,28 +57,29 @@
 //! * `required`     — breakeven / 1.25 (the 25% margin the FeeGate
 //!                     uses; a tier that only just breaks even is not
 //!                     a tier worth quoting).
-//! * QUOTE          — the DESK tier (1.5) already <= required: quote
-//!                     now, no agreement needed.
+//! * QUOTE          — the venue's DEFAULT tier already <= required:
+//!                     quote now, nothing to obtain.
 //! * PIN            — some lower tier <= required exists: the pair is
-//!                     profitable ONLY at that tier (vip levels are
-//!                     volume milestones; sub-0.5 bps tiers need the
-//!                     venue MM agreement — external, tracked here).
-//! * WITHDRAW       — no tier in the table clears it (required <
-//!                     rebate tier, or edge <= 0 everywhere): the
-//!                     fee gate would refuse every level; the engine
+//!                     profitable ONLY at that tier (see the tier's
+//!                     `how` — volume milestone or agreement).
+//! * WITHDRAW       — no tier in the venue's table clears it: the fee
+//!                     gate would refuse every level; the engine
 //!                     honors this by observing, never quoting.
 //!
 //! Fail-closed: a missing/corrupt sweep writes NO pins file (the
-//! paper session then quotes at the desk tier with the gate on — the
-//! conservative default), and a pair missing from the sweep is
-//! reported `action:"UNKNOWN"` so it is never silently quoted.
+//! paper session then quotes at the venue default tier with the gate
+//! on — the conservative default), and a pair missing from the sweep
+//! is reported `action:"UNKNOWN"` so it is never silently quoted.
 //!
 //! Run: `cargo run --release -p prod --example tier_pins [-- <sweep.csv> <out.json>]`
 
 use std::collections::BTreeMap;
 
-/// The study's six maker tiers: (key, maker bps, how you get it).
-const TIERS: &[(&str, f64, &str)] = &[
+/// One maker tier: (key, maker bps, how you get it).
+type Tier = (&'static str, f64, &'static str);
+
+/// The CEX table — the study's six maker tiers.
+const CEX_TIERS: &[Tier] = &[
     ("desk", 1.5, "default retail/desk tier"),
     ("vip1", 1.0, "volume milestone"),
     ("vip2", 0.5, "volume milestone"),
@@ -70,6 +87,34 @@ const TIERS: &[(&str, f64, &str)] = &[
     ("zero", 0.0, "MM agreement"),
     ("rebate", -0.5, "MM agreement (net rebate)"),
 ];
+
+/// Lighter: the zero fee IS the public default (Standard Account) —
+/// verified live against mainnet orderBooks 2026-12-05.
+const LIGHTER_TIERS: &[Tier] = &[
+    ("standard", 0.0, "public Standard Account — zero maker/taker on regular orders (verified live)"),
+    ("premium", 0.4, "opt-in Premium/Advanced account (worse for a maker — reference only)"),
+];
+
+/// Hyperliquid: the real volume + maker-program ladder (verified
+/// 2026-12-05, hyperliquid.gitbook.io/trading/fees).
+const HYPERLIQUID_TIERS: &[Tier] = &[
+    ("wood", 1.5, "default tier (zero 14d volume)"),
+    ("bronze", 1.2, ">$5M 14d weighted volume"),
+    ("silver", 0.8, ">$25M 14d weighted volume"),
+    ("gold", 0.4, ">$100M 14d weighted volume"),
+    ("platinum", 0.0, ">$500M 14d weighted volume"),
+    ("mm_rebate1", -0.1, "maker program: >0.5% of 14d maker volume"),
+    ("mm_rebate3", -0.3, "maker program: >3.0% of 14d maker volume"),
+];
+
+/// The tier table that applies to a venue (venue-aware since v0.12).
+fn tiers_for(venue: &str) -> &[Tier] {
+    match venue {
+        "lighter" => LIGHTER_TIERS,
+        "hyperliquid" => HYPERLIQUID_TIERS,
+        _ => CEX_TIERS,
+    }
+}
 
 /// The margin the FeeGate demands over fee breakeven (must match
 /// `FeeGateConfig::default().min_edge_mult`).
@@ -90,9 +135,9 @@ fn main() {
     let raw = match std::fs::read_to_string(&sweep_path) {
         Ok(r) => r,
         Err(e) => {
-            // fail-closed: no sweep → no pins (session stays on desk tier)
+            // fail-closed: no sweep → no pins (session stays on venue defaults)
             eprintln!("tier_pins: cannot read sweep {sweep_path}: {e}");
-            eprintln!("tier_pins: NOT writing pins — the paper session will use the desk tier + fee gate");
+            eprintln!("tier_pins: NOT writing pins — the paper session will use venue default tiers + fee gate");
             std::process::exit(1);
         }
     };
@@ -132,39 +177,38 @@ fn main() {
 
     for (venue, pair, edge, be) in &rows {
         use xconn::json::Value as V;
+        let tiers = tiers_for(venue);
+        let (default_key, default_bps) = (tiers[0].0, tiers[0].1);
+
         // required maker fee = breakeven / margin (a tier that only
         // just breaks even is not worth quoting); negative breakeven
         // means the pair loses even at a rebate tier
         let required = be / EDGE_MARGIN;
-        let desk_bps = TIERS[0].1;
 
         // the highest (most expensive) tier whose maker rate clears `required`
-        let pin = TIERS
+        let pin = tiers
             .iter()
             .find(|(_, bps, _)| *bps <= required + 1e-9)
             .map(|(k, bps, _)| (*k, *bps));
 
         let (action, pin_key, pin_bps, reason) = match pin {
-            Some((k, bps)) if bps <= desk_bps + 1e-9 && desk_bps <= required + 1e-9 => {
+            Some((k, bps)) if default_bps <= required + 1e-9 => {
                 n_quote += 1;
-                ("QUOTE", "desk", desk_bps,
-                 format!("edge {edge:.2} bps clears the desk tier (1.5 bps maker, required <= {required:.2}) — quote now"))
+                ("QUOTE", default_key, default_bps,
+                 format!("edge {edge:.2} bps clears the venue default tier {default_key} ({default_bps} bps maker, required <= {required:.2}) — quote now"))
             }
             Some((k, bps)) => {
                 n_pin += 1;
-                let how = TIERS.iter().find(|(tk, _, _)| *tk == k).map(|(_, _, h)| *h).unwrap_or("");
+                let how = tiers.iter().find(|(tk, _, _)| *tk == k).map(|(_, _, h)| *h).unwrap_or("");
                 ("PIN", k, bps,
                  format!("edge {edge:.2} bps needs maker <= {required:.2} bps; pin {k} ({bps} bps — {how})"))
             }
             None => {
                 n_withdraw += 1;
                 ("WITHDRAW", "none", f64::NAN,
-                 format!("edge {edge:.2} bps, breakeven {be:.2} bps — no tier in the table clears it; observe only"))
+                 format!("edge {edge:.2} bps, breakeven {be:.2} bps — no tier in {venue}'s table clears it; observe only"))
             }
         };
-        // note: the QUOTE arm above catches desk-clearing pairs; the
-        // match's second arm only reaches PIN when the desk tier does
-        // NOT clear, in which case k != "desk" by construction
 
         pairs.insert(
             format!("{venue}__{pair}"),
@@ -177,7 +221,7 @@ fn main() {
                 ("pin", V::str(pin_key)),
                 ("pin_maker_bps", if pin_bps.is_finite() { V::num(pin_bps) } else { V::num(0.0) }),
                 ("action", V::str(action)),
-                ("quotable_at_desk", V::bool(action == "QUOTE")),
+                ("quotable_at_default", V::bool(action == "QUOTE")),
                 ("reason", V::str(&reason)),
             ]),
         );
@@ -185,18 +229,44 @@ fn main() {
 
     use xconn::json::Value as V;
     let pairs_obj = V::Obj(pairs.into_iter().collect());
+    let venues_obj = V::obj(vec![
+        ("lighter", V::obj(vec![
+            ("default_tier", V::str("standard")),
+            ("default_maker_bps", V::num(0.0)),
+            ("note", V::str("zero-fee Standard Account — public default, no agreement (verified live)")),
+        ])),
+        ("hyperliquid", V::obj(vec![
+            ("default_tier", V::str("wood")),
+            ("default_maker_bps", V::num(1.5)),
+            ("note", V::str("volume ladder to platinum 0.0 bps at $500M 14d + maker program rebates; HYPE staking −5..40% on top")),
+        ])),
+        ("cex", V::obj(vec![
+            ("default_tier", V::str("desk")),
+            ("default_maker_bps", V::num(1.5)),
+            ("note", V::str("study six-tier table — sub-0.5 bps tiers need venue MM agreements")),
+        ])),
+    ]);
+    let tiers_arr = V::obj(vec![
+        ("lighter", V::arr(LIGHTER_TIERS.iter().map(|(k, bps, _)| V::obj(vec![
+            ("key", V::str(*k)), ("maker_bps", V::num(*bps)),
+        ])).collect())),
+        ("hyperliquid", V::arr(HYPERLIQUID_TIERS.iter().map(|(k, bps, _)| V::obj(vec![
+            ("key", V::str(*k)), ("maker_bps", V::num(*bps)),
+        ])).collect())),
+        ("cex", V::arr(CEX_TIERS.iter().map(|(k, bps, _)| V::obj(vec![
+            ("key", V::str(*k)), ("maker_bps", V::num(*bps)),
+        ])).collect())),
+    ]);
     let doc = V::obj(vec![
         ("generated_ns", V::uint(now_ns)),
         ("source", V::str(&sweep_path)),
         ("edge_margin", V::num(EDGE_MARGIN)),
-        ("desk_maker_bps", V::num(TIERS[0].1)),
-        ("tiers", V::arr(TIERS.iter().map(|(k, bps, _)| V::obj(vec![
-            ("key", V::str(*k)), ("maker_bps", V::num(*bps)),
-        ])).collect())),
+        ("venues", venues_obj),
+        ("tiers", tiers_arr),
         ("pairs", pairs_obj),
         ("summary", V::obj(vec![
             ("pairs", V::uint(rows.len() as u64)),
-            ("quote_at_desk", V::uint(n_quote as u64)),
+            ("quote_at_default", V::uint(n_quote as u64)),
             ("pin_lower_tier", V::uint(n_pin as u64)),
             ("withdraw", V::uint(n_withdraw as u64)),
         ])),
@@ -208,8 +278,9 @@ fn main() {
     std::fs::write(&out_path, doc.to_json()).expect("write tier_pins.json");
 
     println!("tier_pins: {} pairs from {sweep_path}", rows.len());
-    println!("   QUOTE at desk tier : {n_quote}");
-    println!("   PIN lower tier     : {n_pin}");
-    println!("   WITHDRAW           : {n_withdraw}");
+    println!("   QUOTE at venue default : {n_quote}");
+    println!("   PIN lower tier         : {n_pin}");
+    println!("   WITHDRAW               : {n_withdraw}");
+    println!("   venue tables           : lighter (default 0.0 bps) · hyperliquid (wood 1.5 → platinum 0.0 → rebates) · cex (desk 1.5)");
     println!("   output: {out_path}");
 }

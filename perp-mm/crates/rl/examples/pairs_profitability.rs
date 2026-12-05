@@ -73,7 +73,10 @@ use rl::sac::{SacConfig, SacTrainer};
 use rl::taps::{samples_from_tape, train_on_taps, Bar, HindsightCfg, TapDataset, TapDatasetReport, TapTrainCfg};
 
 fn data_dir() -> String {
-    std::env::var("PERP_MM_DATA").unwrap_or_else(|_| "/home/z/my-project/perp-mm/data".into())
+    // PERP_MM_DATA override (non-repo layouts) — default is the
+    // workspace-root `data/` dir (the engine loop and all prod
+    // examples run from the repo root; cargo examples inherit cwd)
+    std::env::var("PERP_MM_DATA").unwrap_or_else(|_| "data".into())
 }
 
 /// Desk lot notional (0.01 BTC at the $62k reference — parity with the
@@ -103,6 +106,11 @@ struct Tape {
     venue: String,
     pair: String,
     kind: String,
+    /// The tape file's `captured_at_ms` — drives the checkpoint
+    /// refresh (a re-captured tape with the same venue__pair name is
+    /// a NEW window and must regrade; only unchanged tapes replay
+    /// their cached result).
+    captured_at_ms: u64,
     ticks: Vec<(u64, f64, f64, i32)>,
 }
 
@@ -136,8 +144,9 @@ fn load_tapes(dir: &str) -> Vec<Tape> {
         let venue = v.get("venue").and_then(|x| x.as_str()).unwrap_or("?").to_string();
         let pair = v.get("pair").and_then(|x| x.as_str()).unwrap_or(name).to_string();
         let kind = v.get("kind").and_then(|x| x.as_str()).unwrap_or("spot").to_string();
+        let captured_at_ms = v.get("captured_at_ms").and_then(|x| x.as_u64()).unwrap_or(0);
         if !ticks.is_empty() {
-            out.push(Tape { venue, pair, kind, ticks });
+            out.push(Tape { venue, pair, kind, captured_at_ms, ticks });
         }
     }
     out.sort_by(|a, b| b.ticks.len().cmp(&a.ticks.len()));
@@ -182,6 +191,10 @@ struct PairResult {
     // gate
     verdict: String,
     reason: String,
+    /// The tape window this result graded (captured_at_ms) — the
+    /// checkpoint replays a cached row ONLY when the tape is byte-
+    /// unchanged (same window); a re-capture regrades.
+    captured_at_ms: u64,
 }
 
 /// The verdict the pair would earn at maker fee `f` — same rules as
@@ -308,6 +321,7 @@ fn run_pair(t: &Tape, ledger_dir: &str, tier: f64) -> PairResult {
         venue: t.venue.clone(),
         pair: t.pair.clone(),
         kind: t.kind.clone(),
+        captured_at_ms: t.captured_at_ms,
         pnl_at_tiers: RETIER_BPS.iter().map(|&f| (f, 0.0)).collect(),
         ..Default::default()
     };
@@ -516,13 +530,13 @@ fn run_pair(t: &Tape, ledger_dir: &str, tier: f64) -> PairResult {
 /// still load — `r_from_tsv` defaults them).
 fn r_tsv(r: &PairResult) -> String {
     format!(
-        "{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}",
+        "{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}",
         r.venue, r.pair, r.kind, r.bars, r.rows, r.slow, r.head_net_bps, r.head_pnl, r.rule_pnl,
         r.oracle_pnl, r.keep_pnl, r.breakeven_bps, r.neutral_pnl, r.headpol_pnl, r.ppo_pnl,
         r.guided_pnl, r.sac_pnl, r.best_rl, r.best_rl_pnl, r.sharpe_hr, r.max_dd, r.fills_eval,
         r.fees_usd, r.raw_notional_usd,
         r.pnl_at_tiers.iter().map(|(f, p)| format!("{f}:{p:.2}")).collect::<Vec<_>>().join(";"),
-        r.flip_fee_tier, r.verdict, r.reason
+        r.flip_fee_tier, r.verdict, r.reason, r.captured_at_ms
     )
 }
 
@@ -577,6 +591,9 @@ fn r_from_tsv(line: &str) -> Option<PairResult> {
         flip_fee_tier: f.get(25).and_then(|x| x.parse::<f64>().ok()).unwrap_or(f64::NAN),
         verdict: if f.len() < 27 { s(23) } else { s(26) },
         reason: if f.len() < 27 { s(24) } else { s(27) },
+        // v0.12: the graded window — 0 on old checkpoints (regrades
+        // once), then stable while the tape file is unchanged
+        captured_at_ms: u(28),
     })
 }
 
@@ -596,7 +613,7 @@ fn load_checkpoint(path: &str) -> Vec<PairResult> {
 }
 
 fn save_checkpoint(path: &str, results: &[PairResult]) {
-    let mut s = String::from("venue\tpair\tkind\tbars\trows\tslow\thead_net_bps\thead_pnl\trule_pnl\toracle_pnl\tkeep_pnl\tbreakeven_bps\tneutral_pnl\thead_policy_pnl\tppo_pnl\tguided_pnl\tsac_pnl\tbest_rl\tbest_rl_pnl\tsharpe_hr\tmax_dd\tfills\tfees_usd\traw_notional_usd\tpnl_at_tiers\tflip_fee_tier\tverdict\treason\n");
+    let mut s = String::from("venue\tpair\tkind\tbars\trows\tslow\thead_net_bps\thead_pnl\trule_pnl\toracle_pnl\tkeep_pnl\tbreakeven_bps\tneutral_pnl\thead_policy_pnl\tppo_pnl\tguided_pnl\tsac_pnl\tbest_rl\tbest_rl_pnl\tsharpe_hr\tmax_dd\tfills\tfees_usd\traw_notional_usd\tpnl_at_tiers\tflip_fee_tier\tverdict\treason\tcaptured_at_ms\n");
     for r in results {
         s.push_str(&r_tsv(r));
         s.push('\n');
@@ -646,15 +663,25 @@ fn main() {
         if !filter.is_empty() && !filter.contains(&format!("{}__{}", t.venue, t.pair)) {
             continue;
         }
-        // already graded (checkpoint) — skip unless FORCE
+        // already graded THIS EXACT WINDOW (checkpoint) — skip unless
+        // FORCE or the tape was re-captured since (window changed)
         if !force {
             if let Some(existing) = results.iter().find(|r| r.venue == t.venue && r.pair == t.pair) {
+                if existing.captured_at_ms == t.captured_at_ms {
+                    println!(
+                        "  [{:>2}/{}] {:<9} {:<14} cached — {} (head {:+.1} bps, {} {:+.1})",
+                        i + 1, tapes.len(), t.venue, t.pair, existing.verdict, existing.head_net_bps, existing.best_rl, existing.best_rl_pnl
+                    );
+                    continue;
+                }
                 println!(
-                    "  [{:>2}/{}] {:<9} {:<14} cached — {} (head {:+.1} bps, {} {:+.1})",
-                    i + 1, tapes.len(), t.venue, t.pair, existing.verdict, existing.head_net_bps, existing.best_rl, existing.best_rl_pnl
+                    "  [{:>2}/{}] {:<9} {:<14} re-captured (window {} -> {}) — regrading",
+                    i + 1, tapes.len(), t.venue, t.pair, existing.captured_at_ms, t.captured_at_ms
                 );
-                continue;
+                results.retain(|r| !(r.venue == t.venue && r.pair == t.pair));
             }
+        } else {
+            results.retain(|r| !(r.venue == t.venue && r.pair == t.pair));
         }
         let tp = Instant::now();
         let r = run_pair(t, &ledger_dir, tier);

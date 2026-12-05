@@ -46,6 +46,23 @@ fn static_tier(key: &str) -> &'static str {
         "vip3" => "vip3",
         "zero" => "zero",
         "rebate" => "rebate",
+        // venue-native ladders (v0.12): lighter + hyperliquid keys
+        // map onto the nearest study tier so the fee gate still reads
+        // a sane maker rate — the pin_maker_bps value is what the
+        // session actually trades at (the static map is only the
+        // FeeBook tier label)
+        "standard" => "zero",     // lighter Standard Account: 0/0
+        "premium" => "vip3",      // lighter opt-in premium accounts
+        "wood" => "desk",         // hyperliquid 1.5 bps = the desk tier
+        "bronze" => "vip1",       // 1.2 bps
+        "silver" => "vip1",       // 0.8 bps
+        "gold" => "vip2",         // 0.4 bps
+        "platinum" => "zero",     // 0.0 bps
+        "diamond" => "zero",
+        "base_rate" => "zero",
+        "mm_rebate1" => "rebate", // −0.1 bps
+        "mm_rebate2" => "rebate",
+        "mm_rebate3" => "rebate", // −0.3 bps
         _ => "desk",
     }
 }

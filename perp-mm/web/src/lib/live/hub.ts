@@ -11,6 +11,7 @@ import { pollOkx } from "./okx";
 import { pollBinance } from "./binance";
 import { pollParadex } from "./paradex";
 import { pollHyperliquid } from "./hyperliquid";
+import { pollLighter } from "./lighter";
 import { pollBitget } from "./bitget";
 import { pollGate } from "./gate";
 
@@ -30,6 +31,7 @@ const INTERVALS: Record<string, number> = {
   binance: 3000,
   paradex: 5000,
   hyperliquid: 2500,
+  lighter: 4000,
   bitget: 3000,
   gate: 3000,
 };
@@ -119,6 +121,8 @@ class LiveHub {
       }
       case "hyperliquid":
         return pollHyperliquid(prev, this.base);
+      case "lighter":
+        return pollLighter(prev, this.base);
       case "bitget":
         return pollBitget(prev, this.base);
       case "gate":
@@ -158,7 +162,7 @@ function medianNum(xs: number[]): number {
 
 // hub version guard: a dev hot-reload with a CHANGED venue roster must
 // rebuild the hub (a stale singleton would keep polling the old venues)
-const HUB_VERSION = "v2+hyperliquid-bitget-gate";
+const HUB_VERSION = "v3+hyperliquid-lighter-bitget-gate";
 const G = globalThis as unknown as { __perpmmLiveHub?: LiveHub; __perpmmLiveHubV?: string };
 export function getHub(): LiveHub {
   if (!G.__perpmmLiveHub || G.__perpmmLiveHubV !== HUB_VERSION) {

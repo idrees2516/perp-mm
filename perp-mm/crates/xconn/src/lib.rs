@@ -19,7 +19,11 @@
 //!   │   ├── Binance  options eapi REST (public + HMAC scaffolding)
 //!   │   ├── Aevo     REST (public markets/books, RFQ + EIP-712 doc)
 //!   │   ├── Bybit    REST v5 (public books/tickers; BAPI HMAC doc)
-//!   │   ├── Hyperliquid POST /info (l2Book, allMids, meta — live)
+//!   │   ├── Hyperliquid POST /info (l2Book, allMids, meta,
+//!   │   │             metaAndAssetCtxs, candleSnapshot — live)
+//!   │   ├── Lighter   REST v1 zk-rollup perp+spot DEX
+//!   │   │             (orderBooks, orderBookDetails, orderBookOrders,
+//!   │   │              recentTrades — live-verified, zero-fee venue)
 //!   │   ├── Bitget   v2 mix market (merge-depth, ticker — live)
 //!   │   ├── Gate     v4 futures USDT (order_book, tickers — live)
 //!   │   ├── Coinbase Exchange spot CLOB (book, ticker — live)
@@ -53,6 +57,7 @@ pub mod binance;
 pub mod aevo;
 pub mod bybit;
 pub mod hyperliquid;
+pub mod lighter;
 pub mod bitget;
 pub mod gate;
 pub mod coinbase;
@@ -166,7 +171,16 @@ pub fn venues() -> Vec<VenueInfo> {
             live_verified: true,
             auth: "POST /info; /exchange EIP-712",
             fees: (0.00015, 0.00045),
-            note: "l2Book + allMids + perp meta verified live (2026-11-21)",
+            note: "l2Book + allMids + meta + metaAndAssetCtxs + candles verified live; maker ladder 1.5 bps (wood) → 0.0 (platinum $500M 14d vol) → rebates −0.1..−0.3 bps (MM program)",
+        },
+        VenueInfo {
+            id: "lighter",
+            name: "Lighter",
+            family: "perp + spot zk-rollup DEX (L2)",
+            live_verified: true,
+            auth: "REST v1 + in-app API key (HMAC)",
+            fees: (0.0, 0.0),
+            note: "Standard Account: 0 maker / 0 taker on regular orders (the fee-erosion escape hatch); 235 active perps — all zero-fee (mainnet orderBooks verified live 2026-12-05; UA-sensitive WAF: browser-like User-Agent required)",
         },
         VenueInfo {
             id: "bitget",

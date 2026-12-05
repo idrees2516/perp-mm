@@ -101,6 +101,13 @@ impl CurlTransport {
         for attempt in 0..=self.retries {
             let mut cmd = Command::new("curl");
             cmd.arg("-sS").arg("--max-time").arg(&timeout);
+            // A browser-like UA by default: the Lighter mainnet WAF
+            // refuses the bare default curl UA with 403 (verified live
+            // 2026-12-05 — browser-like UA passes, curl/8.x is blocked);
+            // harmless everywhere else. Caller-supplied UA wins.
+            if !headers.iter().any(|(k, _)| k.eq_ignore_ascii_case("User-Agent")) {
+                cmd.arg("-H").arg("User-Agent: Mozilla/5.0 (perp-mm xconn)");
+            }
             for (k, v) in headers {
                 cmd.arg("-H").arg(format!("{k}: {v}"));
             }

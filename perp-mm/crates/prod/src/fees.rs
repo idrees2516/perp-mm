@@ -54,6 +54,57 @@ impl FeeSchedule {
         }
     }
 
+    /// **Lighter** — the zero-fee zk-rollup DEX (verified live
+    /// 2026-12-05 against mainnet orderBooks: maker "0.0000" /
+    /// taker "0.0000" for Standard Accounts). The single public tier
+    /// is the venue's ACTUAL fee — no volume milestone, no MM
+    /// agreement needed — so any pair whose edge clears zero is
+    /// quotable today. (Opt-in Premium/Advanced accounts pay maker
+    /// 4.0 / taker 28.0 bps with LIT-staking discounts — strictly
+    /// worse for a resting-quote maker, modeled as the `premium`
+    /// tier for reference only.)
+    pub fn lighter() -> FeeSchedule {
+        FeeSchedule {
+            venue: "lighter".into(),
+            tiers: vec![
+                ("standard".into(), 0.0, 0.0),
+                ("premium".into(), 0.00004, 0.00028),
+            ],
+            default_tier: "standard".into(),
+            funding_8h: 0.0,
+            rebate_in_kind: false,
+        }
+    }
+
+    /// **Hyperliquid** — the L1 perp DEX's real ladder (verified
+    /// 2026-12-05 from hyperliquid.gitbook.io/trading/fees): maker
+    /// 1.5 bps at wood (zero 14d volume) falling with volume to
+    /// maker 0.0 at platinum, plus the maker program paying rebates
+    /// (−0.1…−0.3 bps at 0.5–3% of 14d maker volume share). HYPE
+    /// staking cuts both legs another 5–40% (not modeled per-tier —
+    /// applied on top at runtime when the stake is known).
+    pub fn hyperliquid() -> FeeSchedule {
+        FeeSchedule {
+            venue: "hyperliquid".into(),
+            tiers: vec![
+                // key, maker, taker — ascending volume milestones
+                ("wood".into(), 0.00015, 0.00045),      // 0 volume
+                ("bronze".into(), 0.00012, 0.00040),    // >$5M 14d
+                ("silver".into(), 0.00008, 0.00035),    // >$25M 14d
+                ("gold".into(), 0.00004, 0.00030),      // >$100M 14d
+                ("platinum".into(), 0.0, 0.00028),      // >$500M 14d
+                ("diamond".into(), 0.0, 0.00026),        // >$2B 14d
+                ("base_rate".into(), 0.0, 0.00024),     // >$7B 14d
+                ("mm_rebate1".into(), -0.00001, 0.00045), // maker program: >0.5% of 14d maker volume
+                ("mm_rebate2".into(), -0.00002, 0.00045), // >1.5%
+                ("mm_rebate3".into(), -0.00003, 0.00045), // >3.0%
+            ],
+            default_tier: "wood".into(),
+            funding_8h: 0.0001, // hourly funding ≈ 0.01%/8h baseline; live per-coin via metaAndAssetCtxs
+            rebate_in_kind: false,
+        }
+    }
+
     pub fn rate(&self, tier: &str) -> Option<(f64, f64)> {
         self.tiers
             .iter()

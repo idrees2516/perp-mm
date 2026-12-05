@@ -1,12 +1,18 @@
 #!/usr/bin/env python3
 """capture_live_pairs.py — fresh LIVE trade tapes for the pairs-profitability study.
 
-Sources (all public REST, no auth):
+Sources (all public REST/WS, no auth):
   * Coinbase Exchange (deep history, ~12k trades/pair)  — 12 blue chips
   * Deribit            (paged back ~10k trades)        — ETH-PERP + fresh BTC-PERP
   * OKX                (new-listing detection + history backfill)
   * Gate               (rolling LIVE window, forward last_id paging)
   * Bitget, Kraken     (rolling LIVE windows; Kraken snapshot-seeded)
+  * Hyperliquid        (WS `trades` feed — real taker-side prints, tid-deduped;
+                        reconnect + resubscribe safe)
+  * Lighter            (mainnet recentTrades polling, trade_id-deduped,
+                        is_maker_ask ⇒ taker direction; the mainnet host
+                        WAF-blocks datacenter IPs (403) — auto-detected and
+                        skipped per chunk, retried next chunk)
 
 Output (normalized, per tape):
   data/live_pairs/<venue>__<PAIR>.json
@@ -25,6 +31,12 @@ timeout) with all accumulator state on disk:
   python3 capture_live_pairs.py roll <min>    # ONE rolling chunk (repeat until >= ROLL_TARGET_MIN)
   python3 capture_live_pairs.py finalize      # write the rolling tapes + manifest
 
+On a long-running host (the engine loop / systemd) the one-shot driver
+is the right entrypoint — it chunks internally against the same state:
+
+  python3 capture_live_pairs.py auto [budget_min]   # base-if-needed + roll until window >= 30 min
+                                                    # (or budget spent), finalize when target met
+
 State: data/live_pairs/state.json (deleted by finalize).
 """
 
@@ -37,7 +49,15 @@ import urllib.request
 import urllib.parse
 import urllib.error
 
-DATA = "/home/z/my-project/perp-mm/data/live_pairs"
+try:
+    import websocket as _hl_ws  # websocket-client, for the Hyperliquid trades feed
+except ImportError:  # optional dependency — HL capture skips, the rest works
+    _hl_ws = None
+
+DATA = os.environ.get(
+    "PERP_MM_LIVE_PAIRS",
+    os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data", "live_pairs"),
+)
 STATE = f"{DATA}/state.json"
 # >= 30 min rolling LIVE window: long enough for the thin venue tapes
 # (Gate/Kraken) to clear the pairs-study execution-grade bar (>= ~1,500
@@ -55,6 +75,14 @@ KRAKEN = [
     ("BCHUSD", "BCH"), ("DOTUSD", "DOT"), ("DOGEUSD", "DOGE"),
 ]
 BITGET_ROLL = ["BTCUSDT", "ETHUSDT", "SOLUSDT"]
+
+# ---- v0.12: the perp DEX pair (Lighter + Hyperliquid) -----------------
+# Both are perp venues quoted in USDC; both feed the SAME profitability
+# study + tier-pin loop as the CEX tapes (zero-fee / low-fee MM targets).
+HYPERLIQUID = ["BTC", "ETH", "SOL", "DOGE", "XRP"]
+HL_WS_URL = "wss://api.hyperliquid.xyz/ws"
+LIGHTER = ["BTC", "ETH", "SOL", "DOGE", "XRP"]
+LIGHTER_HOST = os.environ.get("LIGHTER_HOST", "https://mainnet.zklighter.elliot.ai")
 
 UA = {"User-Agent": "Mozilla/5.0 (research-tape-capture)"}
 
@@ -128,6 +156,145 @@ def side_flip_diagnostic(trades, venue, declared):
     flip = corr < -0.04
     print(f"    side diag[{venue}]: corr={corr:+.3f} over {n} -> {'FLIP (venue=maker-side)' if flip else 'keep (taker-side)'} [{declared}]")
     return flip
+
+
+# ---------------------------------------------------------------- Hyperliquid WS
+# The public `wss://api.hyperliquid.xyz/ws` trades feed: real prints with
+# `side` ("B" = buy-taker / "A" = sell-taker), `px`, `sz`, `time` (ms) and
+# `tid` for dedupe. The server pings; we answer {"method":"pong"}.
+# Connection is kept open across a whole roll chunk and re-established
+# (with resubscribe) on any failure — tid-dedupe makes reconnects safe.
+_HL_CONN = None
+
+
+def _hl_connect():
+    global _HL_CONN
+    if _hl_ws is None:
+        return None
+    try:
+        ws = _hl_ws.create_connection(HL_WS_URL, timeout=10)
+        for coin in HYPERLIQUID:
+            ws.send(json.dumps({"method": "subscribe", "subscription": {"type": "trades", "coin": coin}}))
+        _HL_CONN = ws
+        return ws
+    except Exception as e:  # noqa: BLE001
+        print(f"    !! hyperliquid ws connect failed: {e}")
+        _HL_CONN = None
+        return None
+
+
+def hl_pump(st, seconds=0.6):
+    """Drain pending WS messages for `seconds`; record new prints."""
+    global _HL_CONN
+    if _hl_ws is None:
+        return
+    if _HL_CONN is None and _hl_connect() is None:
+        return
+    deadline = time.time() + seconds
+    seen = {c: set(st["hl_tids"].get(c, [])) for c in HYPERLIQUID}
+    n_new = 0
+    while time.time() < deadline:
+        _HL_CONN.settimeout(max(0.05, deadline - time.time()))
+        try:
+            msg = _HL_CONN.recv()
+        except _hl_ws.WebSocketTimeoutException:
+            break
+        except Exception:  # dropped connection — reconnect next cycle
+            _HL_CONN = None
+            break
+        try:
+            d = json.loads(msg)
+        except ValueError:
+            continue
+        if d.get("channel") == "ping":
+            try:
+                _HL_CONN.send("{\"method\":\"pong\"}")
+            except Exception:
+                _HL_CONN = None
+            continue
+        if d.get("channel") != "trades":
+            continue
+        for t in d.get("data", []):
+            coin, tid = t.get("coin"), t.get("tid")
+            if coin not in seen:
+                continue
+            if tid in seen[coin]:
+                continue
+            seen[coin].add(tid)
+            st["hl_tids"].setdefault(coin, [])
+            st["hl_tids"][coin].append(tid)
+            st["hl_acc"].setdefault(coin, []).append({
+                "ts": int(t["time"]),
+                "price": float(t["px"]),
+                "amount": float(t["sz"]),
+                "dir": 1 if t.get("side") == "B" else -1,
+            })
+            n_new += 1
+        # keep the seen-id lists bounded (last 20k prints per coin)
+        for c in HYPERLIQUID:
+            st["hl_tids"][c] = list(seen[c])[-20000:]
+
+
+def hl_close():
+    global _HL_CONN
+    if _HL_CONN is not None:
+        try:
+            _HL_CONN.close()
+        except Exception:
+            pass
+        _HL_CONN = None
+
+
+# ---------------------------------------------------------------- Lighter
+# Mainnet zk-rollup perp DEX: recentTrades (last <= 100 prints) polled
+# every cycle, deduped on trade_id. `is_maker_ask` = true means the
+# resting order was the ask, so the taker BOUGHT (dir +1).
+# The mainnet host WAF-blocks datacenter IPs (403): after 3 consecutive
+# failures the venue is skipped for the rest of the chunk (retried next
+# chunk — a residential/other-region host like the deployed box works).
+
+def poll_lighter(st):
+    if st.get("lt_blocked"):
+        return
+    host = LIGHTER_HOST.rstrip("/")
+    mids = st.get("lt_mids", {})
+    if not mids:
+        v, _ = http_json(f"{host}/api/v1/orderBooks", retries=1)
+        if not v or "order_books" not in (v or {}):
+            st["lt_fail"] = st.get("lt_fail", 0) + 1
+            if st["lt_fail"] >= 3 and not mids:
+                st["lt_blocked"] = True
+                print("    !! lighter mainnet unreachable (403/WAF or network) — skipped this chunk")
+            return
+        for ob in v.get("order_books", []):
+            if ob.get("market_type") == "perp" and ob.get("symbol") in LIGHTER and ob.get("status") == "active":
+                mids[ob["symbol"]] = ob["market_id"]
+        st["lt_mids"] = mids
+        if not mids:
+            st["lt_blocked"] = True
+            print("    !! lighter: no active perp markets for the configured symbols")
+            return
+    for sym, mid in mids.items():
+        v, _ = http_json(f"{host}/api/v1/recentTrades?market_id={mid}&limit=100", retries=1)
+        rows = (v or {}).get("trades", [])
+        if rows is None:
+            continue
+        ids = set(st["lt_ids"].get(sym, []))
+        for t in rows:
+            tid = t.get("trade_id")
+            if tid in ids or t.get("type") != "trade":
+                continue
+            ids.add(tid)
+            try:
+                st["lt_acc"].setdefault(sym, []).append({
+                    "ts": int(t["timestamp"]),
+                    "price": float(t["price"]),
+                    "amount": float(t["size"]),
+                    "dir": 1 if t.get("is_maker_ask") else -1,
+                })
+            except (KeyError, TypeError, ValueError):
+                continue
+        st["lt_ids"][sym] = list(ids)[-20000:]
 
 
 # ---------------------------------------------------------------- Coinbase
@@ -311,6 +478,14 @@ def new_state():
         "okx_acc": {},        # iid -> trades (backfill + live)
         "bg_acc": {s: [] for s in BITGET_ROLL},
         "kr_acc": {},         # tag -> trades (seed + live)
+        # v0.12: perp DEX venues
+        "hl_acc": {c: [] for c in HYPERLIQUID},   # coin -> trades
+        "hl_tids": {c: [] for c in HYPERLIQUID},  # coin -> seen trade ids
+        "lt_acc": {},         # lighter symbol -> trades
+        "lt_ids": {},         # lighter symbol -> seen trade_ids
+        "lt_mids": {},        # lighter symbol -> market_id (resolved live)
+        "lt_fail": 0,
+        "lt_blocked": False,  # mainnet WAF-blocked this host — skip, retry next chunk
         "seen": {             # dedupe sets, JSON-serialized as lists
             "gate_ids": {p: [] for p in GATE_ROLL},
             "okx_ids": {},
@@ -320,10 +495,19 @@ def new_state():
     }
 
 
+def ensure_new_venues(st):
+    """Old-state compat: add the v0.12 keys when loading a state file
+    written before Lighter/Hyperliquid joined the rolling window."""
+    fresh = new_state()
+    for k in ("hl_acc", "hl_tids", "lt_acc", "lt_ids", "lt_mids", "lt_fail", "lt_blocked"):
+        st.setdefault(k, json.loads(json.dumps(fresh[k])))
+    return st
+
+
 def load_state():
     if os.path.exists(STATE):
         with open(STATE) as f:
-            return json.load(f)
+            return ensure_new_venues(json.load(f))
     return None
 
 
@@ -458,15 +642,21 @@ def cmd_roll(minutes):
         poll_okx(st)
         poll_bitget(st)
         poll_kraken(st)
+        poll_lighter(st)
+        hl_pump(st, seconds=0.8)
         cycle += 1
         done = int(time.time() - t0)
         if done - last_report >= 60 or time.time() - t0 >= minutes * 60 - 1:
             last_report = float(done)
             counts = " ".join(f"{p.split('_')[0]}:{len(st['gate_acc'][p])}" for p in GATE_ROLL[:4])
-            kr_counts = " ".join(f"{t}:{len(st['kr_acc'][t])}" for _, t in KRAKEN[:4])
+            kr_counts = " ".join(f"{t}:{len(st['kr_acc'].get(t, []))}" for _, t in KRAKEN[:4])
+            hl_counts = " ".join(f"{c}:{len(st['hl_acc'].get(c, []))}" for c in HYPERLIQUID[:3])
+            lt_counts = " ".join(f"{s}:{len(st['lt_acc'].get(s, []))}" for s in LIGHTER[:3])
             print(f"  cycle {cycle} t+{done:4d}s gate[{counts}] kraken[{kr_counts}] "
-                  f"okx-new[{sum(len(a) for a in st['okx_acc'].values())}] bitget[{sum(len(a) for a in st['bg_acc'].values())}]")
+                  f"okx-new[{sum(len(a) for a in st['okx_acc'].values())}] bitget[{sum(len(a) for a in st['bg_acc'].values())}] "
+                  f"hl[{hl_counts}] lighter[{lt_counts}{'' if st.get('lt_blocked') else '+'}]")
         time.sleep(2.0)
+    hl_close()
     st["roll_seconds"] = (time.time() * 1000 - st["roll_start_ms"]) / 1000.0
     save_state(st)
     print(f"chunk done — window total {st['roll_seconds']/60:.1f} min, state saved ({os.path.getsize(STATE)/1e6:.1f} MB)")
@@ -517,6 +707,24 @@ def cmd_finalize():
                              f"snapshot seed + LIVE rolling {roll_min:.1f} min window")
             if rec:
                 out[f"kraken__{tag}_USD"] = rec
+    # v0.12: the perp DEX pair — hyperliquid (WS trades) + lighter
+    # (recentTrades polling; empty when the host is WAF-blocked)
+    for coin, trs in st.get("hl_acc", {}).items():
+        if len(trs) >= 50:
+            apply_side_fix(f"hyperliquid {coin}", "hl side=B is taker-buy", trs)
+            rec = write_tape("hyperliquid", f"{coin}_USDC", "perp", trs,
+                             f"WS trades feed, LIVE rolling {roll_min:.1f} min window")
+            if rec:
+                out[f"hyperliquid__{coin}_USDC"] = rec
+    for sym, trs in st.get("lt_acc", {}).items():
+        if len(trs) >= 50:
+            apply_side_fix(f"lighter {sym}", "lighter is_maker_ask ⇒ taker-buy", trs)
+            rec = write_tape("lighter", f"{sym}_USDC", "perp", trs,
+                             f"recentTrades polling, LIVE rolling {roll_min:.1f} min window (zero-fee venue)")
+            if rec:
+                out[f"lighter__{sym}_USDC"] = rec
+        elif trs:
+            print(f"    !! lighter {sym}: only {len(trs)} trades — skipped (needs >= 50)")
 
     # rebuild the manifest from every tape on disk
     manifest = {"captured_at": time.strftime("%Y-%m-%d %H:%M:%S"),
@@ -535,6 +743,41 @@ def cmd_finalize():
     print("done.")
 
 
+def cmd_auto(budget_minutes=20.0):
+    """One-shot driver for long-running hosts (the engine loop):
+    base-if-no-state, then roll internally until the >= 30-min window
+    target is met or the invocation budget is spent, then finalize when
+    the target is met. Fail-closed: a crash mid-way keeps the state, the
+    next invocation picks the window up where it left off."""
+    st = load_state()
+    if st is None:
+        print("auto: no state — running base first")
+        cmd_base()
+        st = load_state()
+        if st is None:
+            print("auto: base failed to create state — aborting")
+            return
+    already = (st.get("roll_seconds") or 0.0) / 60.0
+    if already >= ROLL_TARGET_MIN:
+        print(f"auto: window already {already:.1f} min >= {ROLL_TARGET_MIN:.0f} — finalizing")
+        cmd_finalize()
+        return
+    remaining_window = ROLL_TARGET_MIN - already
+    roll_for = min(budget_minutes, remaining_window)
+    print(f"auto: window {already:.1f}/{ROLL_TARGET_MIN:.0f} min — rolling {roll_for:.1f} min this invocation")
+    cmd_roll(roll_for)
+    st = load_state()
+    if st is None:
+        print("auto: state lost after roll")
+        return
+    now_min = (st.get("roll_seconds") or 0.0) / 60.0
+    if now_min >= ROLL_TARGET_MIN:
+        print(f"auto: window {now_min:.1f} min — finalizing")
+        cmd_finalize()
+    else:
+        print(f"auto: window {now_min:.1f}/{ROLL_TARGET_MIN:.0f} min — state kept, next auto call extends it")
+
+
 def main():
     os.makedirs(DATA, exist_ok=True)
     if len(sys.argv) < 2:
@@ -548,6 +791,9 @@ def main():
         cmd_roll(minutes)
     elif cmd == "finalize":
         cmd_finalize()
+    elif cmd == "auto":
+        budget = float(sys.argv[2]) if len(sys.argv) > 2 else 20.0
+        cmd_auto(budget)
     else:
         print(__doc__)
 

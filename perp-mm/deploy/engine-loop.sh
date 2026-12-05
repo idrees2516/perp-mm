@@ -11,6 +11,11 @@
 # Env (override in /etc/default/perp-mm):
 #   CAPTURE_EVERY_MIN  minutes between tape captures (default: 30)
 #   PYTHON             python3 for the capture script
+#
+# v0.12: the capture script runs in `auto` mode (base-if-needed +
+# roll-until-30-min-window + finalize) and covers the perp DEX pair
+# too — Hyperliquid (WS trades feed) + Lighter (recentTrades polling,
+# auto-skipped on WAF-blocked hosts).
 
 set -uo pipefail
 
@@ -18,6 +23,9 @@ PERP_MM_HOME="${PERP_MM_HOME:-$(cd "$(dirname "$0")/.." && pwd)}"
 CAPTURE_EVERY_MIN="${CAPTURE_EVERY_MIN:-30}"
 CAPTURE_EVERY_S=$(( CAPTURE_EVERY_MIN * 60 ))
 PYTHON="${PYTHON:-python3}"
+LOG_DIR="${PERP_MM_LOG_DIR:-/var/log/perp-mm}"
+mkdir -p "$LOG_DIR" 2>/dev/null || LOG_DIR="$PERP_MM_HOME/logs"
+mkdir -p "$LOG_DIR"
 cd "$PERP_MM_HOME"
 
 LAST_CAPTURE=0
@@ -30,10 +38,12 @@ while true; do
   NOW=$(date +%s)
 
   # ---- 1. refresh the rolling tape captures ----------------------
+  # (auto driver: base-if-no-state, roll toward the >= 30-min window,
+  #  finalize when it lands; state persists across invocations)
   if [ $((NOW - LAST_CAPTURE)) -ge "$CAPTURE_EVERY_S" ] && [ -f scripts/capture_live_pairs.py ]; then
-    log "cycle $CYCLE: refreshing rolling captures (>= 30 min windows)..."
+    log "cycle $CYCLE: refreshing rolling captures (>= 30 min windows, incl. hyperliquid + lighter)..."
     # shellcheck disable=SC2015
-    timeout 1800 "$PYTHON" scripts/capture_live_pairs.py >/dev/null 2>&1 \
+    timeout 1800 "$PYTHON" scripts/capture_live_pairs.py auto 25 >> "$LOG_DIR/capture.log" 2>&1 \
       && LAST_CAPTURE=$NOW \
       || log "capture failed — engine continues on the existing tapes (health shows tape age)"
   fi

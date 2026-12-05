@@ -4,7 +4,7 @@
 // decimals (0.35 = 35%). Sizes are in the venue's natural contract unit
 // (`ctVal` documents the underlying amount per contract).
 
-export type VenueId = "deribit" | "bybit" | "okx" | "binance" | "paradex" | "derive" | "hyperliquid" | "bitget" | "gate";
+export type VenueId = "deribit" | "bybit" | "okx" | "binance" | "paradex" | "derive" | "hyperliquid" | "lighter" | "bitget" | "gate";
 
 export interface LiveLevel {
   p: number;

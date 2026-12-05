@@ -10,3 +10,6 @@ web/dev.log
 web/server.log
 web/.env
 web/next-env.d.ts
+data/live_pairs/state.json
+logs/
+.run/
